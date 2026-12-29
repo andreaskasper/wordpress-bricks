@@ -257,23 +257,47 @@ $popup   = $elementor( 'elementor_library', 'Offer', [ $widget( 'heading', [ 'ti
 $section = $elementor( 'elementor_library', 'Contact', [ $widget( 'heading', [ 'title' => 'Call "us" \\o/' ] ) ], [ '_elementor_template_type' => 'section' ] );
 $tag     = '[elementor-tag id="" name="popup" settings="' . rawurlencode( wp_json_encode( [ 'popup' => (string) $popup ] ) ) . '"]';
 $old     = $elementor( 'page', 'From Elementor', [ $widget( 'heading', [ 'title' => 'Imported', '__globals__' => [ 'title_color' => 'globals/colors?id=accent' ] ] ), $widget( 'template', [ 'template_id' => (string) $section ] ), $widget( 'button', [ 'text' => 'Open', '__dynamic__' => [ 'link' => $tag ] ] ) ], [ '_wp_page_template' => 'elementor_canvas' ] );
-$made    = $rest( 'POST', "import/$old/import" );
+$made    = $rest( 'POST', "import/elementor/$old/import" );
 $copy    = get_posts( [ 'post_type' => 'page', 'post_status' => 'draft', 'meta_key' => '_gwb_source', 'meta_value' => (string) $old ] )[0] ?? null;
 $check( 'the import makes a hidden copy', [ $made->get_status(), $copy?->post_status, get_post( $old )->post_content ], [ 200, 'draft', 'Old text' ] );
 $check( 'sections and popups come along', [ count( get_posts( [ 'post_type' => Parts::TYPE, 'meta_key' => '_gwb_source', 'meta_compare' => 'EXISTS' ] ) ), substr_count( $copy->post_content, "#popup-$popup" ) ], [ 2, 1 ] );
 $check( 'the colors of Elementor belong to the design', in_array( 'e-accent', array_column( Design::get()['colors'], 'id' ), true ) );
-$rest( 'POST', "import/$old/import" );
+$rest( 'POST', "import/elementor/$old/import" );
 $check( 'importing again replaces the copy', count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_gwb_source', 'meta_value' => (string) $old ] ) ), 1 );
-$check( 'the version of Bricks can be used', $rest( 'POST', "import/$old/use" )->get_status(), 200 );
+$check( 'the version of Bricks can be used', $rest( 'POST', "import/elementor/$old/use" )->get_status(), 200 );
 $shown = apply_filters( 'the_content', get_post( $old )->post_content );
 $check( 'the page shows the import with its section and popup', [ substr_count( $shown, 'Imported</h2>' ), substr_count( $shown, ' \\o/</h2>' ), substr_count( $shown, 'Special offer' ) ], [ 1, 1, 1 ] );
 $check( 'Elementor leaves the page alone', [ get_post_meta( $old, '_elementor_edit_mode', true ), get_post_meta( $old, '_wp_page_template', true ) ], [ '', 'gwb-blank' ] );
-$check( 'no import over a page in use', $rest( 'POST', "import/$old/import" )->get_status(), 400 );
-$check( 'the way back', $rest( 'POST', "import/$old/back" )->get_status(), 200 );
+$check( 'no import over a page in use', $rest( 'POST', "import/elementor/$old/import" )->get_status(), 400 );
+$check( 'the way back', $rest( 'POST', "import/elementor/$old/back" )->get_status(), 200 );
 $check( 'everything is as before', [ get_post( $old )->post_content, get_post_meta( $old, '_elementor_edit_mode', true ), get_post_meta( $old, '_wp_page_template', true ), str_contains( get_post_meta( $old, '_elementor_data', true ), 'Imported' ) ], [ 'Old text', 'builder', 'elementor_canvas', true ] );
 $admin = get_current_user_id();
 wp_set_current_user( wp_insert_user( [ 'user_login' => 'importer', 'user_pass' => wp_generate_password(), 'role' => 'editor' ] ) );
-$check( 'only administrators import', [ $rest( 'POST', "import/$old/import" )->get_status(), $rest( 'POST', 'import/design' )->get_status() ], [ 403, 403 ] );
+$check( 'only administrators import', [ $rest( 'POST', "import/elementor/$old/import" )->get_status(), $rest( 'POST', 'import/elementor/design' )->get_status() ], [ 403, 403 ] );
+wp_set_current_user( $admin );
+
+// import from Bricks Builder, whose theme is not active: WordPress does not know its templates
+update_option( 'bricks_global_classes', [ [ 'id' => 'cls001', 'name' => 'lead', 'settings' => [ '_typography' => [ 'font-size' => '30px' ] ] ] ] );
+update_option( 'bricks_color_palette', [ [ 'id' => 'p', 'name' => 'Main', 'colors' => [ [ 'id' => 'sand01', 'name' => 'Sand', 'hex' => '#eeddcc' ] ] ] ] );
+$bricks = function ( string $type, string $title, array $elements, array $meta = [], string $area = 'content' ): int {
+	return wp_insert_post( [ 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $title, 'post_content' => 'Old text', 'meta_input' => wp_slash( [ "_bricks_page_{$area}_2" => $elements ] + $meta ) ] );
+};
+$one   = fn( string $id, string $name, array $settings ) => [ 'id' => $id, 'name' => $name, 'parent' => 0, 'children' => [], 'settings' => $settings ];
+$foot  = $bricks( 'bricks_template', 'Foot', [ $one( 'foot01', 'heading', [ 'text' => 'The "end" \\o/' ] ) ], [ '_bricks_template_type' => 'footer' ], 'footer' );
+$from  = $bricks( 'page', 'From Bricks Builder', [ $one( 'head01', 'heading', [ 'text' => 'Taken over', 'tag' => 'h2', '_cssGlobalClasses' => [ 'cls001' ], '_typography' => [ 'color' => [ 'id' => 'sand01', 'hex' => '#eeddcc' ] ] ] ), $one( 'temp01', 'template', [ 'template' => $foot ] ) ], [ '_bricks_editor_mode' => 'bricks', '_bricks_page_settings' => [ 'headerDisabled' => true, 'footerDisabled' => true ] ] );
+$check( 'a page of Bricks Builder is imported', $rest( 'POST', "import/bricks-builder/$from/import" )->get_status(), 200 );
+$check( 'a template on its own, too', $rest( 'POST', "import/bricks-builder/$foot/import" )->get_status(), 200 );
+$design = Design::get();
+$check( 'its classes and colors belong to the design', [ in_array( 'lead', array_column( $design['classes'], 'name' ), true ), in_array( 'b-sand01', array_column( $design['colors'], 'id' ), true ), in_array( 'e-accent', array_column( $design['colors'], 'id' ), true ) ], [ true, true, true ] );
+$check( 'they can be taken over again', $rest( 'POST', 'import/bricks-builder/design' )->get_status(), 200 );
+$check( 'without doubles', count( array_keys( array_column( Design::get()['classes'], 'name' ), 'lead', true ) ), 1 );
+$check( 'the imported page can be used', $rest( 'POST', "import/bricks-builder/$from/use" )->get_status(), 200 );
+$shown = apply_filters( 'the_content', get_post( $from )->post_content );
+$check( 'it shows the import with its template', [ substr_count( $shown, 'Taken over</h2>' ), substr_count( $shown, ' \\o/</h3>' ), get_post_meta( $from, '_bricks_editor_mode', true ), get_post_meta( $from, '_wp_page_template', true ) ], [ 1, 1, 'wordpress', 'gwb-blank' ] );
+$check( 'the way back to Bricks Builder', $rest( 'POST', "import/bricks-builder/$from/back" )->get_status(), 200 );
+$check( 'its page is as before', [ get_post( $from )->post_content, get_post_meta( $from, '_bricks_editor_mode', true ), get_post_meta( $from, '_wp_page_template', true ), get_post_meta( $from, '_bricks_page_content_2', true )[0]['settings']['text'] ], [ 'Old text', 'bricks', '', 'Taken over' ] );
+wp_set_current_user( get_user_by( 'login', 'importer' )->ID );
+$check( 'only administrators import from it', $rest( 'POST', "import/bricks-builder/$foot/import" )->get_status(), 403 );
 wp_set_current_user( $admin );
 
 // a realistic page for the performance limits: 40 sections with 8 elements each

@@ -5,12 +5,11 @@ namespace Goo1\Builder\Import;
 use Goo1\Builder\Elements;
 
 /**
- * Turns the data of Elementor into a tree of this builder. Knows nothing about WordPress: whatever
- * must be looked up there comes from the functions in $site. What cannot be taken over is noted.
+ * Turns the data of Elementor into a tree of this builder.
  *
- * @phpstan-type Site array{image: \Closure(int, string, string): array<string, string>, icon: \Closure(string, string): string, part: \Closure(int): int, menu: \Closure(string): string, link: \Closure(array<string, mixed>): string}
+ * @phpstan-import-type Site from Converter
  */
-final class Elementor {
+final class Elementor extends Converter {
 
 	private const GAPS    = [ 'no' => 0, 'narrow' => 5, 'default' => 10, 'extended' => 15, 'wide' => 20, 'wider' => 30 ];
 	private const DISPLAY = [ 'container' => 'flex', 'grid' => 'grid', 'posts' => 'grid', 'form' => 'grid', 'button' => 'inline-block', 'icon' => 'inline-flex', 'iconlist' => 'flex', 'iconbox' => 'flex', 'imagebox' => 'flex', 'social' => 'flex', 'search' => 'flex', 'pages' => 'flex' ];
@@ -23,16 +22,10 @@ final class Elementor {
 		'site-url' => 'site.url', 'site-logo' => 'site.logo',
 	];
 
-	/** @var array<string, int> What was lost or needs a look: "code|detail" and how often. */
-	private array $notes = [];
-
-	private string $css = '';
-
-	/** Label of the element being converted, for the notes. */
-	private string $label = '';
-
 	/** @param Site $site */
-	public function __construct( private Elements $elements, private Kit $kit, private array $site ) {}
+	public function __construct( Elements $elements, private Kit $kit, array $site ) {
+		parent::__construct( $elements, $site );
+	}
 
 	/**
 	 * @param array<mixed> $data     The elements as Elementor stores them.
@@ -41,8 +34,7 @@ final class Elementor {
 	 * @return array{root: list<array<string, mixed>>, notes: list<array{code: string, detail: string, count: int}>}
 	 */
 	public function convert( array $data, array $settings = [], string $type = 'page', string $anchor = '' ): array {
-		$this->notes = [];
-		$this->css   = '';
+		$this->reset();
 		$page        = new Settings( $settings, $this->kit );
 		$nodes       = $this->elements_of( $data, null );
 		if ( 'popup' === $type ) {
@@ -64,44 +56,7 @@ final class Elementor {
 			$nodes = $body->styles ? [ $body->add( ...$nodes ) ] : $nodes;
 		}
 		$this->custom_css( $page->text( 'custom_css' ), 'body' );
-		if ( '' !== $this->css ) {
-			$style       = new Node( 'html', [ 'html' => "<style>\n" . str_ireplace( '</style', '', $this->css ) . '</style>' ] );
-			$style->name = 'CSS';
-			$nodes[]     = $style;
-		}
-		$root  = array_map( fn( $node ) => $this->checked( $node )->to_array(), $nodes );
-		$notes = [];
-		foreach ( $this->notes as $key => $count ) {
-			[ $code, $detail ] = explode( '|', $key, 2 );
-			$notes[] = compact( 'code', 'detail', 'count' );
-		}
-		return [ 'root' => $root, 'notes' => $notes ];
-	}
-
-	private function note( string $code, string $detail = '' ): void {
-		$key = "$code|" . ( '' !== $detail ? $detail : $this->label );
-		$this->notes[ $key ] = ( $this->notes[ $key ] ?? 0 ) + 1;
-	}
-
-	/** Notes the styles the format does not know, before they are dropped when saving. */
-	private function checked( Node $node ): Node {
-		$parts = $this->elements->find( $node->type )['styles'] ?? [];
-		foreach ( $node->styles as $key => $set ) {
-			$part = str_contains( $key, '/' ) ? strstr( $key, '/', true ) : '';
-			foreach ( $set as $property => $value ) {
-				if ( ! in_array( $property, $parts[ $part ] ?? [], true ) ) {
-					unset( $node->styles[ $key ][ $property ] );
-				} elseif ( ! $this->elements->valid_style( $property, $value ) ) {
-					unset( $node->styles[ $key ][ $property ] );
-					$this->note( 'value', mb_substr( "$property: $value", 0, 120 ) );
-				}
-			}
-		}
-		$node->styles = array_filter( $node->styles );
-		foreach ( $node->children ?? [] as $child ) {
-			$this->checked( $child );
-		}
-		return $node;
+		return $this->result( $nodes );
 	}
 
 	/**
@@ -369,14 +324,6 @@ final class Elementor {
 		}
 	}
 
-	private static function position( string $value ): string {
-		$words = array_values( array_diff( explode( ' ', $value ), [ 'center', '' ] ) );
-		if ( ! $words ) {
-			return '' === $value ? '' : 'center';
-		}
-		return 2 === count( $words ) && in_array( $words[0], [ 'top', 'bottom' ], true ) ? "$words[1] $words[0]" : implode( ' ', $words );
-	}
-
 	private function gradient( Settings $s, string $p, float $opacity = 1.0, string $suffix = '' ): string {
 		$stops = [];
 		foreach ( [ 'color' => 0, 'color_b' => 100 ] as $key => $place ) {
@@ -411,11 +358,6 @@ final class Elementor {
 		}
 		$color = $s->color( "{$o}color", '', $opacity );
 		return $color && 'transparent' !== $color ? "linear-gradient(0deg, $color, $color)" : '';
-	}
-
-	/** Lays an element behind the content of its container. */
-	private static function layer( Node $node ): Node {
-		return $node->base( [ 'position' => 'absolute', 'top' => '0', 'left' => '0', 'width' => '100%', 'height' => '100%', 'z-index' => '-1' ] );
 	}
 
 	private function video_background( Node $node, Settings $s, string $p ): void {
@@ -827,16 +769,6 @@ final class Elementor {
 		return $this->outside( $node, $s, $parent );
 	}
 
-	private static function level( string $value, string $default ): string {
-		$value = strtolower( $value );
-		return in_array( $value, [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div' ], true ) ? $value : ( 'span' === $value ? 'div' : $default );
-	}
-
-	/** @return array{margin-top: string, margin-bottom: string} Themes give headings space of their own. */
-	private static function flat(): array {
-		return [ 'margin-top' => '0', 'margin-bottom' => '0' ];
-	}
-
 	private function heading( string $type, Settings $s ): Node {
 		$field = [ 'theme-post-title' => 'post.title', 'theme-page-title' => 'post.title', 'woocommerce-product-title' => 'post.title', 'theme-archive-title' => 'archive.title', 'theme-site-title' => 'site.name' ][ $type ] ?? '';
 		$node  = new Node( 'heading', [
@@ -888,15 +820,6 @@ final class Elementor {
 			$this->note( 'style' );
 		}
 		return $node;
-	}
-
-	/** @return array<string, string> */
-	private function picture( mixed $image, string $size = '' ): array {
-		$url = is_array( $image ) && is_string( $image['url'] ?? null ) ? $image['url'] : '';
-		if ( '' === $url || str_contains( $url, '{{' ) ) {
-			return [ 'url' => $url, 'alt' => '' ];
-		}
-		return ( $this->site['image'] )( (int) ( is_scalar( $image['id'] ?? 0 ) ? $image['id'] ?? 0 : 0 ), $url, '' === $size ? 'large' : $size ) + [ 'alt' => '' ];
 	}
 
 	private function image( string $type, Settings $s, ?Node $parent ): Node {
@@ -988,11 +911,7 @@ final class Elementor {
 		if ( ! is_string( $value ) || '' === $value ) {
 			return '';
 		}
-		$path = ( $this->site['icon'] )( $library, $value );
-		if ( '' === $path ) {
-			$this->note( 'icon', $value );
-		}
-		return $path;
+		return $this->glyph( $library, $value );
 	}
 
 	private function icon_list( Settings $s, ?Node $parent ): Node {

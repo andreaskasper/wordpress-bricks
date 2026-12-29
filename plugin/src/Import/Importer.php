@@ -12,12 +12,14 @@ use Goo1\Builder\Start;
 use const Goo1\Builder\PLUGIN_FILE;
 
 /**
- * Takes over pages made with Elementor. An import is a copy, the page itself stays as it is until
+ * Takes over pages made with another builder. An import is a copy, the page itself stays as it is until
  * somebody switches it over. Then it keeps its address, and one click brings the old version back.
+ *
+ * @phpstan-import-type Site from Converter
  */
 final class Importer {
 
-	private const PAGE = 'gwb-import';
+	private const PAGE = 'gwb-import-';
 
 	/** On a copy: the number of the post it was made from. */
 	private const SOURCE = '_gwb_source';
@@ -25,30 +27,41 @@ final class Importer {
 	/** On a copy: what could not be taken over. */
 	private const NOTES = '_gwb_notes';
 
-	/** On a page that was switched over: what is needed to go back. */
-	private const BACKUP = '_gwb_elementor';
-
-	/** The design was imported once. Later pages do not change it again. */
-	private const DESIGN = 'gwb_import_design';
-
-	private ?Kit $kit = null;
-
 	/** @var list<int> popups a page opens */
 	private array $popups = [];
+
+	public function __construct( private Source $source ) {}
+
+	/** @return array<string, self> One for each builder. */
+	public static function all(): array {
+		$all = [];
+		foreach ( [ new ElementorSource(), new BricksSource() ] as $source ) {
+			$all[ $source->key() ] = new self( $source );
+		}
+		return $all;
+	}
+
+	public function name(): string {
+		return $this->source->name();
+	}
 
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'menu' ], 11 );
 		add_action( 'rest_api_init', [ $this, 'routes' ] );
 	}
 
-	public static function url(): string {
-		return admin_url( 'admin.php?page=' . self::PAGE );
+	public function url(): string {
+		return admin_url( 'admin.php?page=' . self::PAGE . $this->source->key() );
 	}
 
 	/** Whether there is anything to import on this website. */
-	public static function available(): bool {
-		global $wpdb;
-		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM $wpdb->postmeta WHERE meta_key IN ('_elementor_edit_mode', %s) LIMIT 1", self::BACKUP ) );
+	public function available(): bool {
+		return $this->source->available();
+	}
+
+	public function title(): string {
+		/* translators: %s: name of another builder */
+		return sprintf( __( 'Import from %s', 'goo1-builder' ), $this->source->name() );
 	}
 
 	private static function allowed(): bool {
@@ -56,28 +69,29 @@ final class Importer {
 	}
 
 	public function menu(): void {
-		if ( ! self::allowed() || ! self::available() ) {
+		if ( ! self::allowed() || ! $this->available() ) {
 			return;
 		}
-		$page = add_submenu_page( Start::MENU, __( 'Import from Elementor', 'goo1-builder' ), __( 'Import from Elementor', 'goo1-builder' ), 'manage_options', self::PAGE, [ $this, 'page' ], 10 );
+		$page = add_submenu_page( Start::MENU, $this->title(), $this->title(), 'manage_options', self::PAGE . $this->source->key(), [ $this, 'page' ], 10 );
 		add_action( "admin_print_scripts-$page", function (): void {
 			$file = 'assets/import.js';
 			wp_enqueue_script( 'gwb-import', plugins_url( $file, PLUGIN_FILE ), [ 'wp-api-fetch' ], (string) filemtime( dirname( PLUGIN_FILE ) . "/$file" ), true );
 			wp_add_inline_script( 'gwb-import', 'window.gwbImport=' . wp_json_encode( [
+				'path'   => $this->source->key(),
 				'again'  => __( 'Import this page again? Your changes to the copy are lost.', 'goo1-builder' ),
 				/* translators: 1: number of pages done, 2: number of all pages */
 				'state'  => __( '%1$s of %2$s imported', 'goo1-builder' ),
 				'failed' => __( 'This did not work:', 'goo1-builder' ),
-				'design' => __( 'Take over the colors and fonts again? Changes to the imported ones are lost, your own stay.', 'goo1-builder' ),
+				'design' => __( 'Take over colors, fonts and classes again? Changes to the imported ones are lost, your own stay.', 'goo1-builder' ),
 			], JSON_HEX_TAG ), 'before' );
 		} );
 	}
 
 	public function routes(): void {
 		foreach ( [ 'import' => $this->import( ... ), 'use' => $this->use( ... ), 'back' => $this->back( ... ) ] as $name => $action ) {
-			register_rest_route( 'gwb/v1', '/import/(?P<id>\d+)/' . $name, [
+			register_rest_route( 'gwb/v1', '/import/' . $this->source->key() . '/(?P<id>\d+)/' . $name, [
 				'methods'             => 'POST',
-				'permission_callback' => fn( \WP_REST_Request $request ) => self::allowed() && current_user_can( 'edit_post', (int) $request['id'] ),
+				'permission_callback' => fn( \WP_REST_Request $request ) => self::allowed() && ( $this->is_template( (int) $request['id'] ) || current_user_can( 'edit_post', (int) $request['id'] ) ),
 				'args'                => [ 'id' => [ 'type' => 'integer' ] ],
 				'callback'            => function ( \WP_REST_Request $request ) use ( $action ) {
 					$done = $action( (int) $request['id'] );
@@ -85,11 +99,11 @@ final class Importer {
 				},
 			] );
 		}
-		register_rest_route( 'gwb/v1', '/import/design', [
+		register_rest_route( 'gwb/v1', '/import/' . $this->source->key() . '/design', [
 			'methods'             => 'POST',
 			'permission_callback' => self::allowed( ... ),
 			'callback'            => function () {
-				$done = $this->design( true );
+				$done = $this->source->design( true );
 				return is_wp_error( $done ) ? $done : [ 'done' => true ];
 			},
 		] );
@@ -97,35 +111,19 @@ final class Importer {
 
 	/* ---------- importing ---------- */
 
-	private function kit(): Kit {
-		if ( ! $this->kit ) {
-			$settings  = get_post_meta( (int) get_option( 'elementor_active_kit' ), '_elementor_page_settings', true );
-			$this->kit = new Kit( is_array( $settings ) ? $settings : [], 'yes' !== get_option( 'elementor_disable_color_schemes' ), 'yes' !== get_option( 'elementor_disable_typography_schemes' ) );
-		}
-		return $this->kit;
-	}
-
-	private function design( bool $again = false ): bool|\WP_Error {
-		if ( ! $again && get_option( self::DESIGN ) ) {
-			return true;
-		}
-		$fresh = ! get_option( self::DESIGN ) && false === get_option( Design::OPTION );
-		$saved = Design::save( $this->kit()->design( Design::get(), $fresh ) );
-		if ( is_wp_error( $saved ) ) {
-			return $saved;
-		}
-		update_option( self::DESIGN, '1', false );
-		return true;
+	/** Its post type may be unknown to WordPress while the other builder is switched off. */
+	private function is_template( int $id ): bool {
+		return get_post_type( $id ) === $this->source->templates();
 	}
 
 	/** The copy of a page or template, 0 if there is none. */
-	private static function copy_of( int $id ): int {
-		$found = get_posts( [ 'post_type' => 'elementor_library' === get_post_type( $id ) ? Parts::TYPE : (string) get_post_type( $id ), 'post_status' => [ 'draft', 'publish', 'private', 'pending', 'future' ], 'meta_key' => self::SOURCE, 'meta_value' => (string) $id, 'numberposts' => 1, 'fields' => 'ids' ] );
+	private function copy_of( int $id ): int {
+		$found = get_posts( [ 'post_type' => $this->is_template( $id ) ? Parts::TYPE : (string) get_post_type( $id ), 'post_status' => [ 'draft', 'publish', 'private', 'pending', 'future' ], 'meta_key' => self::SOURCE, 'meta_value' => (string) $id, 'numberposts' => 1, 'fields' => 'ids' ] );
 		return (int) ( $found[0] ?? 0 );
 	}
 
-	private static function create_copy( \WP_Post $post ): int|\WP_Error {
-		$template = 'elementor_library' === $post->post_type;
+	private function create_copy( \WP_Post $post ): int|\WP_Error {
+		$template = $this->is_template( $post->ID );
 		return wp_insert_post( wp_slash( [
 			'post_type'    => $template ? Parts::TYPE : $post->post_type,
 			// Pages show published sections only. Nobody but editors can open one directly.
@@ -133,33 +131,24 @@ final class Importer {
 			'post_title'   => $post->post_title,
 			'post_excerpt' => $post->post_excerpt,
 			'post_parent'  => $template ? 0 : $post->post_parent,
-			'meta_input'   => array_filter( [ self::SOURCE => (string) $post->ID, '_thumbnail_id' => $template ? '' : get_post_meta( $post->ID, '_thumbnail_id', true ), '_wp_page_template' => self::template( $post->ID ) ] ),
+			'meta_input'   => array_filter( [ self::SOURCE => (string) $post->ID, '_thumbnail_id' => $template ? '' : get_post_meta( $post->ID, '_thumbnail_id', true ), '_wp_page_template' => $template ? '' : $this->source->template( $post->ID ) ] ),
 		] ), true );
-	}
-
-	/** Elementor has its own templates for a page without header and footer. */
-	private static function template( int $id ): string {
-		$template = (string) get_post_meta( $id, '_wp_page_template', true );
-		return [ 'elementor_canvas' => 'gwb-blank', 'elementor_header_footer' => 'default', 'elementor_theme' => 'default' ][ $template ] ?? $template;
 	}
 
 	private function import( int $id ): int|\WP_Error {
 		$post = get_post( $id );
-		$data = get_post_meta( $id, '_elementor_data', true );
-		$data = is_string( $data ) ? json_decode( $data, true ) : $data;
-		if ( ! $post || ! is_array( $data ) || get_post_meta( $id, self::BACKUP, true ) ) {
+		$data = $post ? $this->source->data( $id ) : null;
+		if ( ! $post || ! $data || get_post_meta( $id, $this->source->backup(), true ) ) {
 			return new \WP_Error( 'gwb_import', __( 'There is nothing to import here.', 'goo1-builder' ), [ 'status' => 400 ] );
 		}
-		$design = $this->design();
-		$copy   = is_wp_error( $design ) ? $design : ( self::copy_of( $id ) ?: self::create_copy( $post ) );
+		$design = $this->source->design();
+		$copy   = is_wp_error( $design ) ? $design : ( $this->copy_of( $id ) ?: $this->create_copy( $post ) );
 		if ( is_wp_error( $copy ) ) {
 			return $copy;
 		}
-		$settings = get_post_meta( $id, '_elementor_page_settings', true );
-		$type     = (string) get_post_meta( $id, '_elementor_template_type', true );
-		$popups   = $this->popups;
+		$popups       = $this->popups;
 		$this->popups = [];
-		$result   = ( new Elementor( Elements::get(), $this->kit(), $this->site() ) )->convert( $data, is_array( $settings ) ? $settings : [], 'popup' === $type ? 'popup' : 'page', "popup-$id" );
+		$result       = $this->source->convert( $id, $data, $this->site() );
 		foreach ( array_unique( $this->popups ) as $popup ) {
 			$result['root'][] = [ 'type' => 'part', 'props' => [ 'ref' => (string) $popup ], 'styles' => [] ];
 		}
@@ -181,17 +170,18 @@ final class Importer {
 	 */
 	private function missing_fonts( array $root ): array {
 		$json    = (string) wp_json_encode( $root );
-		$classes = array_filter( $this->kit()->fonts, fn( $font ) => str_contains( $json, "\"{$font['class']}\"" ) );
-		preg_match_all( '/"font-family":"\\\\"([^"\\\\]+)\\\\"/', $json . wp_json_encode( array_column( $classes, 'styles' ) ), $m );
+		preg_match_all( '/"font-family":"\\\\"([^"\\\\]+)\\\\"/', $json . $this->source->styles( $json ), $m );
 		return array_values( array_diff( array_unique( $m[1] ), Design::families(), [ 'Arial', 'Helvetica', 'Tahoma', 'Verdana', 'Times New Roman', 'Trebuchet MS', 'Georgia', 'Courier New' ] ) );
 	}
 
-	/** @return array{image: \Closure(int, string, string): array<string, string>, icon: \Closure(string, string): string, part: \Closure(int): int, menu: \Closure(string): string, link: \Closure(array<string, mixed>): string} */
+	/** @return Site */
 	private function site(): array {
-		$icons = new Icons( WP_PLUGIN_DIR . '/elementor/assets/lib/font-awesome/json' );
+		$icons = new Icons( WP_PLUGIN_DIR . '/elementor/assets/lib/font-awesome/json', dirname( PLUGIN_FILE ) . '/build/icons.json' );
 		return [
 			'image' => self::image( ... ),
 			'icon'  => $icons->get( ... ),
+			'similar' => $icons->similar( ... ),
+			'svg'   => self::svg( ... ),
 			'part'  => $this->part( ... ),
 			'menu'  => function ( string $menu ): string {
 				$found = wp_get_nav_menu_object( is_numeric( $menu ) ? (int) $menu : $menu );
@@ -219,13 +209,19 @@ final class Importer {
 		] );
 	}
 
+	/** The outline of an uploaded drawing. */
+	private static function svg( int $id, string $url ): string {
+		$file = $id ? (string) get_attached_file( $id ) : '';
+		return str_ends_with( strtolower( $file ), '.svg' ) && is_file( $file ) && filesize( $file ) < 200000 ? Icons::svg( (string) file_get_contents( $file ) ) : '';
+	}
+
 	/** Imports a template another page contains. The copy exists before its content, so circles end. */
 	private function part( int $id ): int {
 		$post = get_post( $id );
-		if ( ! $post || 'elementor_library' !== $post->post_type ) {
+		if ( ! $post || ! $this->is_template( $id ) ) {
 			return 0;
 		}
-		$copy = self::copy_of( $id ) ?: $this->import( $id );
+		$copy = $this->copy_of( $id ) ?: $this->import( $id );
 		return is_wp_error( $copy ) ? 0 : $copy;
 	}
 
@@ -251,22 +247,22 @@ final class Importer {
 
 	private function use( int $id ): bool|\WP_Error {
 		$post = get_post( $id );
-		$copy = self::copy_of( $id );
-		if ( $id < 1 || ! $post || ! $copy || 'elementor_library' === $post->post_type || get_post_meta( $id, self::BACKUP, true ) ) {
+		$copy = $this->copy_of( $id );
+		if ( $id < 1 || ! $post || ! $copy || $this->is_template( $id ) || get_post_meta( $id, $this->source->backup(), true ) ) {
 			return new \WP_Error( 'gwb_import', __( 'Import this page first.', 'goo1-builder' ), [ 'status' => 400 ] );
 		}
 		$pages = new Pages();
-		$old   = [ 'content' => $post->post_content, 'mode' => get_post_meta( $id, '_elementor_edit_mode', true ), 'template' => get_post_meta( $id, '_wp_page_template', true ) ];
-		if ( ! update_post_meta( $id, self::BACKUP, wp_slash( $old ) ) ) {
+		$old   = [ 'content' => $post->post_content, 'template' => get_post_meta( $id, '_wp_page_template', true ) ] + $this->source->state( $id );
+		if ( ! update_post_meta( $id, $this->source->backup(), wp_slash( $old ) ) ) {
 			return new \WP_Error( 'gwb_import', __( 'The old version could not be kept, so nothing was changed.', 'goo1-builder' ), [ 'status' => 500 ] );
 		}
 		$saved = $pages->save( $id, $pages->root( $copy ) );
 		if ( is_wp_error( $saved ) ) {
-			delete_post_meta( $id, self::BACKUP );
+			delete_post_meta( $id, $this->source->backup() );
 			return $saved;
 		}
-		delete_post_meta( $id, '_elementor_edit_mode' );
-		update_post_meta( $id, '_wp_page_template', self::template( $id ) ?: 'default' );
+		$this->source->release( $id );
+		update_post_meta( $id, '_wp_page_template', $this->source->template( $id ) ?: 'default' );
 		update_post_meta( $id, self::NOTES, wp_slash( get_post_meta( $copy, self::NOTES, true ) ) );
 		wp_trash_post( $copy );
 		return true;
@@ -274,13 +270,13 @@ final class Importer {
 
 	private function back( int $id ): bool|\WP_Error {
 		$post = get_post( $id );
-		$old  = get_post_meta( $id, self::BACKUP, true );
+		$old  = get_post_meta( $id, $this->source->backup(), true );
 		if ( $id < 1 || ! $post || ! is_array( $old ) ) {
 			return new \WP_Error( 'gwb_import', __( 'There is no older version of this page.', 'goo1-builder' ), [ 'status' => 400 ] );
 		}
 		// What was changed since then stays available as a copy.
 		$pages = new Pages();
-		$copy  = self::copy_of( $id ) ?: self::create_copy( $post );
+		$copy  = $this->copy_of( $id ) ?: $this->create_copy( $post );
 		$saved = is_wp_error( $copy ) ? $copy : $pages->save( $copy, $pages->root( $id ) );
 		if ( is_wp_error( $copy ) || is_wp_error( $saved ) ) {
 			return is_wp_error( $copy ) ? $copy : $saved;
@@ -290,9 +286,9 @@ final class Importer {
 		if ( is_wp_error( $done ) ) {
 			return $done;
 		}
-		update_post_meta( $id, '_elementor_edit_mode', $old['mode'] );
+		$this->source->restore( $id, $old );
 		$old['template'] ? update_post_meta( $id, '_wp_page_template', $old['template'] ) : delete_post_meta( $id, '_wp_page_template' );
-		delete_post_meta( $id, self::BACKUP );
+		delete_post_meta( $id, $this->source->backup() );
 		delete_post_meta( $id, self::NOTES );
 		return true;
 	}
@@ -300,29 +296,35 @@ final class Importer {
 	/* ---------- the page in the admin area ---------- */
 
 	/** @return list<\WP_Post> */
-	private static function sources(): array {
+	private function sources(): array {
 		$types = (array) apply_filters( 'gwb_post_types', [ 'page', 'post' ] );
 		$found = get_posts( [
-			'post_type'   => [ ...$types, 'elementor_library' ],
+			'post_type'   => [ ...$types, $this->source->templates() ],
 			'post_status' => [ 'publish', 'draft', 'private', 'pending', 'future' ],
 			'numberposts' => 1000,
 			'orderby'     => [ 'type' => 'DESC', 'title' => 'ASC' ],
-			'meta_query'  => [ 'relation' => 'OR', [ 'key' => '_elementor_edit_mode', 'value' => 'builder' ], [ 'key' => self::BACKUP, 'compare' => 'EXISTS' ] ],
+			'meta_query'  => [ 'relation' => 'OR', $this->source->query(), [ 'key' => $this->source->backup(), 'compare' => 'EXISTS' ] ],
 		] );
-		return array_values( array_filter( $found, fn( $post ) => $post instanceof \WP_Post && 'kit' !== get_post_meta( $post->ID, '_elementor_template_type', true ) && ! in_array( get_post_meta( $post->ID, '_elementor_data', true ), [ '', '[]' ], true ) ) );
+		return array_values( array_filter( $found, fn( $post ) => $post instanceof \WP_Post && $this->source->data( $post->ID ) ) );
 	}
 
 	public function page(): void {
-		$posts = self::sources();
+		$posts = $this->sources();
 		?>
 		<div class="wrap" id="gwb-import">
-			<h1><?php esc_html_e( 'Import from Elementor', 'goo1-builder' ); ?></h1>
-			<p style="max-width:60em"><?php esc_html_e( 'The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose "Use this version". The page then keeps its address, and you can go back to the version of Elementor at any time.', 'goo1-builder' ); ?></p>
-			<p style="max-width:60em"><?php esc_html_e( 'Colors and fonts of the website are taken over with the first page. Leave Elementor switched on until all pages have been switched over.', 'goo1-builder' ); ?></p>
+			<h1><?php echo esc_html( $this->title() ); ?></h1>
+			<p style="max-width:60em"><?php
+				/* translators: %s: name of another builder */
+				echo esc_html( sprintf( __( 'The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose "Use this version". The page then keeps its address, and you can go back to the version of %s at any time.', 'goo1-builder' ), $this->source->name() ) );
+			?></p>
+			<p style="max-width:60em"><?php
+				/* translators: %s: name of another builder */
+				echo esc_html( sprintf( __( 'Colors, fonts and classes of the website are taken over with the first page. Leave %s switched on until all pages have been switched over.', 'goo1-builder' ), $this->source->name() ) );
+			?></p>
 			<p>
 				<button type="button" class="button button-primary" data-all><?php esc_html_e( 'Import selected', 'goo1-builder' ); ?></button>
-				<?php if ( get_option( self::DESIGN ) ) : ?>
-					<button type="button" class="button" data-design><?php esc_html_e( 'Take over colors and fonts again', 'goo1-builder' ); ?></button>
+				<?php if ( $this->source->has_design() ) : ?>
+					<button type="button" class="button" data-design><?php esc_html_e( 'Take over colors, fonts and classes again', 'goo1-builder' ); ?></button>
 				<?php endif; ?>
 				<span role="status"></span>
 			</p>
@@ -351,14 +353,14 @@ final class Importer {
 			return '';
 		}
 		$id       = $post->ID;
-		$copy     = self::copy_of( $id );
-		$used     = (bool) get_post_meta( $id, self::BACKUP, true );
-		$template = 'elementor_library' === $post->post_type;
+		$copy     = $this->copy_of( $id );
+		$used     = (bool) get_post_meta( $id, $this->source->backup(), true );
+		$template = $this->is_template( $id );
 		$button   = fn( string $action, string $label, string $class = '' ) => sprintf( '<button type="button" class="button %s" data-do="%s">%s</button> ', esc_attr( $class ), esc_attr( $action ), esc_html( $label ) );
 		$link     = fn( string $url, string $label ) => sprintf( '<a class="button" href="%s" target="_blank">%s</a> ', esc_url( $url ), esc_html( $label ) );
 		if ( $used ) {
 			$state = __( 'In use', 'goo1-builder' );
-			$next  = $link( Editor::url( $id ), __( 'Edit with Bricks', 'goo1-builder' ) ) . $button( 'back', __( 'Back to Elementor', 'goo1-builder' ) );
+			$next  = $link( Editor::url( $id ), __( 'Edit with Bricks', 'goo1-builder' ) ) . $button( 'back', sprintf( /* translators: %s: name of another builder */ __( 'Back to %s', 'goo1-builder' ), $this->source->name() ) );
 		} elseif ( $copy ) {
 			$state = $template ? __( 'Imported as section', 'goo1-builder' ) : __( 'Imported as copy', 'goo1-builder' );
 			$next  = $link( $template ? (string) get_permalink( $copy ) : (string) get_preview_post_link( $copy ), __( 'View copy', 'goo1-builder' ) )
@@ -366,7 +368,7 @@ final class Importer {
 				. ( $template ? '' : $button( 'use', __( 'Use this version', 'goo1-builder' ), 'button-primary' ) )
 				. $button( 'import', __( 'Import again', 'goo1-builder' ) );
 		} else {
-			$state = __( 'Elementor', 'goo1-builder' );
+			$state = $this->source->name();
 			$next  = $button( 'import', __( 'Import', 'goo1-builder' ) );
 		}
 		$notes = $copy || $used ? get_post_meta( $used ? $id : $copy, self::NOTES, true ) : [];
@@ -380,7 +382,7 @@ final class Importer {
 		} else {
 			$state = esc_html( $state );
 		}
-		$type = $template ? ucfirst( (string) get_post_meta( $id, '_elementor_template_type', true ) ) : ( get_post_type_object( $post->post_type )->labels->singular_name ?? $post->post_type );
+		$type = $template ? ucfirst( str_replace( '_', ' ', $this->source->kind( $id ) ) ) : ( get_post_type_object( $post->post_type )->labels->singular_name ?? $post->post_type );
 		return sprintf(
 			'<tr data-id="%d"%s><th class="check-column"><input type="checkbox" aria-label="%s"%s></th><td><strong><a href="%s" target="_blank">%s</a></strong></td><td>%s</td><td>%s</td><td>%s</td></tr>',
 			$id,
@@ -406,11 +408,24 @@ final class Importer {
 			/* translators: %s: name of an element */
 			'condition'  => __( 'Important: "%s" was shown only to certain visitors. Everyone sees the copy. Protect or remove it before you use this version.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
-			'css'        => __( 'Own CSS was taken over, please check it: %s. Names of Elementor inside it have no effect.', 'goo1-builder' ),
+			'css'        => __( 'Own CSS was taken over, please check it: %s. Names of the other builder inside it have no effect.', 'goo1-builder' ),
 			/* translators: %s: name of a font */
 			'font'       => __( 'The font "%s" is not installed. Add it under Appearance → Fonts, then it comes from your own server.', 'goo1-builder' ),
 			/* translators: %s: name of an icon */
 			'icon'       => __( 'An icon could not be taken over: %s.', 'goo1-builder' ),
+			/* translators: %s: name of an icon */
+			'similar'    => __( 'An icon was replaced by a similar one: %s.', 'goo1-builder' ),
+			/* translators: %s: name of an element */
+			'extra'      => __( 'Settings the editor does not offer were taken over as CSS. You find them in the element "CSS" at the end: %s.', 'goo1-builder' ),
+			/* translators: %s: name of an element */
+			'attributes' => __( 'HTML attributes are left out: %s.', 'goo1-builder' ),
+			/* translators: %s: name of a setting */
+			'script'     => __( 'Scripts from the page settings are left out: %s.', 'goo1-builder' ),
+			/* translators: %s: name of an element */
+			'code'       => __( 'PHP code is not taken over: %s.', 'goo1-builder' ),
+			/* translators: %s: kind of a list */
+			'loop'       => __( 'A repeated element appears once, because lists of this kind do not exist here: %s.', 'goo1-builder' ),
+			'navigation' => __( 'A menu built from single links stays visible on phones. The element "Menu" folds itself up there.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
 			'video'      => __( 'A background video from YouTube or Vimeo was replaced by its picture: %s.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
@@ -422,7 +437,7 @@ final class Importer {
 			/* translators: %s: name of a service */
 			'action'     => __( 'The form sends an email. This other action is missing: %s.', 'goo1-builder' ),
 			/* translators: %s: name of a dynamic tag */
-			'dynamic'    => __( 'The dynamic value "%s" is not known. The fixed text of Elementor is shown instead.', 'goo1-builder' ),
+			'dynamic'    => __( 'The dynamic value "%s" is not known. Fill the place yourself or remove it.', 'goo1-builder' ),
 			/* translators: %s: name of a custom field */
 			'meta'       => __( 'The custom field "%s" must be allowed under Settings → Bricks.', 'goo1-builder' ),
 			/* translators: %s: number of a template */

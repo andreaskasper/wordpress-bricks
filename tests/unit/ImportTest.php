@@ -31,6 +31,8 @@ final class ImportTest extends TestCase {
 		$made     = ( new Elementor( $elements, new Kit( $kit ), [
 			'image' => fn( $id, $url, $size ) => [ 'url' => $url ],
 			'icon'  => fn( $library, $value ) => 'fas fa-star' === $value ? 'M0 0h16v16H0z' : '',
+			'similar' => fn( $value ) => '',
+			'svg'   => fn( $id, $url ) => '',
 			'part'  => fn( $id ) => 7 === $id ? 70 : 0,
 			'menu'  => fn( $menu ) => $menu,
 			'link'  => fn( $options ) => 'popup' === $options['name'] ? '#popup-7' : '',

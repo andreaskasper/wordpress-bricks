@@ -89,16 +89,17 @@ final class Start {
 			<table class="wp-list-table widefat striped" style="max-width:60em">
 				<thead><tr><th scope="col"><?php esc_html_e( 'Title', 'goo1-builder' ); ?></th><th scope="col"><?php esc_html_e( 'Made with', 'goo1-builder' ); ?></th><th scope="col"><?php esc_html_e( 'Edit', 'goo1-builder' ); ?></th></tr></thead>
 				<tbody>
+				<?php $importers = Import\Importer::all(); ?>
 				<?php foreach ( $pages as $post ) : ?>
-					<?php $elementor = ! Pages::built( $post ) && 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true ); ?>
+					<?php $other = Pages::built( $post ) ? null : $importers[ Pages::other( $post->ID ) ] ?? null; ?>
 					<tr>
 						<td><strong><?php echo esc_html( get_the_title( $post ) ?: __( '(no title)', 'goo1-builder' ) ); ?></strong><?php echo 'publish' === $post->post_status ? '' : ' (' . esc_html( get_post_status_object( $post->post_status )->label ?? '' ) . ')'; ?></td>
-						<td><?php echo Pages::built( $post ) ? 'Bricks' : ( $elementor ? 'Elementor' : 'WordPress' ); ?></td>
+						<td><?php echo Pages::built( $post ) ? 'Bricks' : ( $other ? $other->name() : 'WordPress' ); ?></td>
 						<td>
 							<?php if ( Pages::editable( $post->ID ) ) : ?>
 								<a class="button" href="<?php echo esc_url( Editor::url( $post->ID ) ); ?>"><?php esc_html_e( 'Edit with Bricks', 'goo1-builder' ); ?></a>
-							<?php elseif ( $elementor && current_user_can( 'manage_options' ) ) : ?>
-								<a class="button" href="<?php echo esc_url( Import\Importer::url() ); ?>"><?php esc_html_e( 'Import from Elementor', 'goo1-builder' ); ?></a>
+							<?php elseif ( $other && current_user_can( 'manage_options' ) ) : ?>
+								<a class="button" href="<?php echo esc_url( $other->url() ); ?>"><?php echo esc_html( $other->title() ); ?></a>
 							<?php endif; ?>
 						</td>
 					</tr>

@@ -89,9 +89,17 @@ final class Pages {
 		if ( ! in_array( get_post_type( $id ), $types, true ) || ! current_user_can( 'edit_post', $id ) ) {
 			return false;
 		}
-		// Elementor prints its own version of a page, and our first save would replace the content.
+		// Other builders print their own version of a page, and our first save would replace the content.
 		// Without the whole editor there is nothing to do on a page that has no elements yet.
-		return self::built( get_post( $id ) ) || ( Access::full() && 'builder' !== get_post_meta( $id, '_elementor_edit_mode', true ) );
+		return self::built( get_post( $id ) ) || ( Access::full() && '' === self::other( $id ) );
+	}
+
+	/** The other builder that prints this page, empty if there is none. */
+	public static function other( int $id ): string {
+		if ( 'builder' === get_post_meta( $id, '_elementor_edit_mode', true ) ) {
+			return 'elementor';
+		}
+		return defined( 'BRICKS_VERSION' ) && 'wordpress' !== get_post_meta( $id, '_bricks_editor_mode', true ) && get_post_meta( $id, '_bricks_page_content_2', true ) ? 'bricks-builder' : '';
 	}
 
 	/** @return array<int, array<string, mixed>> The stored tree, empty if there is none. */

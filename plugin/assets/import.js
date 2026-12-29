@@ -1,7 +1,7 @@
-// The page "Import from Elementor": imports one page after the other and shows its new state.
+// The pages for the import from other builders: imports one page after the other and shows its new state.
 (() => {
 	const text = window.gwbImport, root = document.getElementById('gwb-import'), status = root.querySelector('[role=status]');
-	const post = (path) => window.wp.apiFetch({ path: `/gwb/v1/import/${path}`, method: 'POST' });
+	const post = (path) => window.wp.apiFetch({ path: `/gwb/v1/import/${text.path}/${path}`, method: 'POST' });
 	const run = async (row, action) => {
 		row.querySelectorAll('button').forEach((button) => { button.disabled = true; });
 		try {

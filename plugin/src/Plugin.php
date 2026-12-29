@@ -17,7 +17,9 @@ final class Plugin {
 		( new Site() )->register();
 		( new Editor() )->register();
 		( new Start() )->register();
-		( new Import\Importer() )->register();
+		foreach ( Import\Importer::all() as $importer ) {
+			$importer->register();
+		}
 		if ( is_admin() ) {
 			( new Settings() )->register();
 		}
