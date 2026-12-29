@@ -59,6 +59,18 @@ final class Compiler {
 		return $out;
 	}
 
+	/** Empty PHP arrays would become JSON lists, and the editor would lose every value it sets on them. */
+	public static function for_json( array $nodes ): array {
+		return array_map( function ( $node ) {
+			$node['props']  = (object) $node['props'];
+			$node['styles'] = (object) array_map( fn( $set ) => (object) $set, $node['styles'] );
+			if ( isset( $node['children'] ) ) {
+				$node['children'] = self::for_json( $node['children'] );
+			}
+			return $node;
+		}, $nodes );
+	}
+
 	public function html( array $nodes ): string {
 		$html = '';
 		foreach ( $nodes as $node ) {

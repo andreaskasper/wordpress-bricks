@@ -1,6 +1,6 @@
 # Plan: Bricks, ein schneller Website-Builder für WordPress
 
-Stand: 29.12.2026. Noch kein Code. Was entschieden ist und warum, steht in
+Stand: 29.12.2026. Was entschieden ist und warum, steht in
 [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 
 ## Kurzfassung
@@ -115,8 +115,8 @@ Schnittstelle.
 - Globale Farben, Schriften und Abstände als CSS-Variablen.
 - Wiederverwendbare Klassen, damit gleiche Karten nicht zwanzigmal gestaltet werden.
 - Drei Bildschirmgrößen in Version 1, dazu fließende Schriftgrößen.
-- Builder-CSS in einer eigenen Cascade Layer. Offen ist, wie sich das mit
-  Themes ohne Layer verträgt, weil deren Regeln dann immer gewinnen. Das klärt M0.
+- Builder-CSS mit doppelter Klasse statt Cascade Layer, damit es sich auch gegen
+  fremde Themes durchsetzt. Messung in [M0.md](M0.md).
 - Schriften lokal vom eigenen Server, nicht von Google.
 
 ### Shop
@@ -187,7 +187,7 @@ angeboten bekommen.
 
 Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 
-- [ ] **M0 Machbarkeit.** Wegwerf-Prototyp: eine Überschrift und ein Container,
+- [x] **M0 Machbarkeit.** ([Ergebnis](M0.md)) Wegwerf-Prototyp: eine Überschrift und ein Container,
       im iframe bearbeitet, gespeichert, als HTML ausgeliefert. Klärt Speicherort,
       Cascade Layer und Rendern in zwei Sprachen.
 - [ ] **M1 Gerüst.** Plugin und Theme, Auto-Updater, Release-Workflow, Tests, Testumgebung.

@@ -70,8 +70,8 @@ Vorschlag für die Umsetzung:
   für Seiten ohne Builder. Kein JavaScript, kein jQuery.
 - Farben, Schriften und Abstände kommen aus denselben CSS-Variablen wie im Builder.
 - Alle Theme-Stile liegen in einer Cascade Layer unterhalb der Builder-Stile. Damit
-  gewinnt der Builder dort immer, ohne `!important`. Bei fremden Themes bleibt
-  das die offene Frage für M0.
+  gewinnt der Builder dort immer, ohne `!important`. Bei fremden Themes setzt er sich
+  über eine doppelte Klasse durch, siehe [M0.md](M0.md).
 - Der Einrichtungsassistent bietet die Installation an, erzwingt sie aber nicht.
 - Theme und Plugin bekommen eigene Versionen und eigene Update-Kanäle.
 

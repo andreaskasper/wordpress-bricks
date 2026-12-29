@@ -61,7 +61,7 @@ function save( int $post_id, array $root ): array|\WP_Error {
 	$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 	kses_remove_filters();
 	try {
-		$json = wp_json_encode( [ 'v' => 1, 'root' => $root ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		$json = wp_json_encode( [ 'v' => 1, 'root' => Compiler::for_json( $root ) ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		$doc  = wp_insert_post( wp_slash( [ 'ID' => doc_id( $post_id ), 'post_type' => DOC, 'post_status' => 'private', 'post_parent' => $post_id, 'post_title' => "gwb $post_id", 'post_content' => $json ] ), true );
 		if ( is_wp_error( $doc ) ) {
 			return $doc;
@@ -73,7 +73,7 @@ function save( int $post_id, array $root ): array|\WP_Error {
 			kses_init_filters();
 		}
 	}
-	return is_wp_error( $page ) ? $page : [ 'root' => $root, 'html' => compiler()->html( $root ), 'css' => $css ];
+	return is_wp_error( $page ) ? $page : [ 'root' => Compiler::for_json( $root ), 'html' => compiler()->html( $root ), 'css' => $css ];
 }
 
 add_action( 'rest_api_init', function () {
@@ -98,20 +98,14 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 }, 100 );
 
-// Typographic replacement would change compiled HTML behind the editor's back.
-add_filter( 'the_content', function ( $content ) {
-	if ( str_starts_with( $content, '<!-- wp:gwb/page ' ) ) {
-		remove_filter( 'the_content', 'wptexturize' );
-		add_filter( 'the_content', __NAMESPACE__ . '\restore_texturize', 11 );
+// Curly quotes would change compiled HTML behind the editor's back. Block themes run
+// wptexturize over the whole template, so it has to be off for the request.
+add_action( 'wp', function () {
+	if ( is_singular() && css_of( get_queried_object() ) ) {
+		add_filter( 'run_wptexturize', '__return_false' );
+		wptexturize( '', true );
 	}
-	return $content;
-}, 1 );
-
-function restore_texturize( $content ) {
-	remove_filter( 'the_content', __NAMESPACE__ . '\restore_texturize', 11 );
-	add_filter( 'the_content', 'wptexturize' );
-	return $content;
-}
+} );
 
 /* ---------- editor ---------- */
 
@@ -134,7 +128,7 @@ add_action( 'admin_action_gwb_edit', function () {
 		'nonce'  => wp_create_nonce( 'wp_rest' ),
 		'view'   => get_permalink( $id ),
 		'title'  => get_the_title( $id ),
-		'root'   => load( $id ),
+		'root'   => Compiler::for_json( load( $id ) ),
 	], JSON_HEX_TAG | JSON_HEX_AMP );
 	$url  = plugins_url( 'build/', __FILE__ );
 	header( 'Content-Type: text/html; charset=utf-8' );
