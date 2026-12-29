@@ -27,6 +27,33 @@ Folgen aus dem langfristigen Ziel (Vorschlag für die Umsetzung):
 - Der Import aus Elementor (M8) folgt direkt nach Version 1.0, der Import aus
   Bricks danach.
 
+### 2. Zielgruppe: Agenturen und Freelancer, offen für Entwickler (29.12.2026)
+
+Der Editor richtet sich zuerst an Agenturen und Freelancer. Ihre Kunden bekommen
+eine einfache Ansicht, in der sie nur Texte und Bilder ändern. Entwickler können
+eigene Elemente und eigene Klassen beisteuern, ähnlich wie eigene Widgets bei
+Elementor.
+
+Vorschlag für eigene Elemente:
+
+- Ein Element ist eine PHP-Klasse in einem Plugin oder Child-Theme. Sie beschreibt
+  Name, Einstellungen, Ausgabe und die Dateien, die das Element braucht.
+- Die Bedienfelder im Editor entstehen aus dieser Beschreibung. Für ein normales
+  Element ist kein eigenes JavaScript nötig.
+- Die mitgelieferten Elemente nutzen dieselbe Schnittstelle. So fällt sofort auf,
+  wenn ihr etwas fehlt.
+- Ein Element legt fest, ob es statisch ist und beim Speichern übersetzt wird,
+  oder dynamisch und bei jedem Aufruf neu entsteht.
+- CSS und JavaScript eines Elements laden nur auf Seiten, die es verwenden.
+- Der Code kommt immer aus Dateien. Im Editor lässt sich kein PHP eingeben.
+- Wird das Plugin mit dem Element abgeschaltet, bleibt die Seite benutzbar und die
+  Daten des Elements bleiben erhalten.
+
+Eigene CSS-Klassen lassen sich an jedem Element eintragen und im Editor gestalten.
+
+Die Schnittstelle entsteht in M2 zusammen mit den ersten Elementen und wird mit
+Version 1.0 dokumentiert und zugesagt.
+
 ### 4. Plugin und eigenes Theme (29.12.2026)
 
 Der Builder ist ein Plugin. Dazu kommt ein eigenes, sehr schlankes Theme, das
@@ -63,6 +90,5 @@ Quelle: [Detailed Plugin Guidelines](https://developer.wordpress.org/plugins/wor
 
 ## Noch offen
 
-2 Zielgruppe und Bedienung, 3 Bauweise, 5 Umfang von Version 1, 6 Name und Slug,
-7 Lizenz und Vertrieb, 8 Mindestversionen, 9 Sprache der Oberfläche,
-10 Testumgebung.
+3 Bauweise, 5 Umfang von Version 1, 6 Name und Slug, 7 Lizenz und Vertrieb,
+8 Mindestversionen, 9 Sprache der Oberfläche, 10 Testumgebung.
