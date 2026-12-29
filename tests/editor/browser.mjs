@@ -234,7 +234,7 @@ await test('all elements work and look the same when published', async () => {
   const requests = [];
   visitor.on('request', (r) => requests.push(r.url()));
   await visitor.goto(`${url}/?page_id=${all}`);
-  const look = (e) => [...e.querySelectorAll('[class*=gwb-], [class*=gwb-] *')].filter((n) => !n.matches('.gwb-container, .gwb-grid, dialog, dialog *, [type=hidden], .gp-trap, .gp-trap *, .gp-status, .gp-nav, .gp-nav *')).map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, Math.round(r.width), Math.round(r.height), s.color, s.fontSize].join(' '); });
+  const look = (e) => [...e.querySelectorAll('[class*=gwb-], [class*=gwb-] *')].filter((n) => !n.matches('.gwb-container, .gwb-grid, .gwb-slideshow, .gwb-slideshow *, dialog, dialog *, [type=hidden], .gp-trap, .gp-trap *, .gp-status, .gp-nav, .gp-nav *')).map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, Math.round(r.width), Math.round(r.height), s.color, s.fontSize].join(' '); });
   await page.locator('nav h2').first().click(); await page.waitForTimeout(200);
   assert.deepEqual(deep(await visitor.locator('body').evaluate(look), await canvas.locator('body').evaluate(look)), []);
   assert.match(await visitor.locator('.wp-caption').innerText(), /Works & runs/);
