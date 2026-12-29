@@ -1,0 +1,10 @@
+=== Bricks ===
+Tested up to: 7.2
+License: GPL-2.0-or-later
+
+Visual website builder that compiles pages to plain HTML and CSS when you save.
+
+== Changelog ==
+
+= 0.1.0-alpha.1 =
+* Plugin scaffold with settings page and signed updates from GitHub. No editor yet.

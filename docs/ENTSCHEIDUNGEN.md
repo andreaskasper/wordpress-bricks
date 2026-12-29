@@ -73,7 +73,8 @@ Vorschlag für die Umsetzung:
   gewinnt der Builder dort immer, ohne `!important`. Bei fremden Themes setzt er sich
   über eine doppelte Klasse durch, siehe [M0.md](M0.md).
 - Der Einrichtungsassistent bietet die Installation an, erzwingt sie aber nicht.
-- Theme und Plugin bekommen eigene Versionen und eigene Update-Kanäle.
+- Theme und Plugin erscheinen gemeinsam mit derselben Versionsnummer (geändert in M1,
+  ursprünglich waren getrennte Versionen vorgeschlagen).
 
 Das Theme entsteht in M1 als Gerüst und wird in M6 fertig.
 

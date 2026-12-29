@@ -165,23 +165,29 @@ Shop-Seiten bekommen in M9 eigene Grenzen.
 Plugin und Theme erscheinen kostenlos unter GPL-2.0-or-later, vorerst nur über
 GitHub. Beide aktualisieren sich über die normale Update-Ansicht von WordPress.
 
-Vorlage ist PrivacyPilot: Plugin Update Checker im ZIP, ein GitHub-Workflow baut
-das Release, die Seiten fragen eine JSON-Datei im Repo ab. Das übernehmen wir
-mit vier Änderungen:
+Der Updater nutzt den Mechanismus, den WordPress dafür selbst mitbringt
+(`Update URI` im Plugin- und Theme-Kopf). Der ursprüngliche Plan sah die Bibliothek
+Plugin Update Checker vor, wie bei PrivacyPilot. Ohne sie gibt es keinen fremden
+Code im ZIP und keinen Konflikt mit Plugins, die eine andere Version davon mitbringen.
 
-1. **Reihenfolge.** Der bisherige Workflow veröffentlicht die neue Version in der
-   JSON, bevor das ZIP hochgeladen ist. Schlägt der Upload fehl, bieten alle
-   Seiten ein Update an, das es nicht gibt. Neu: erst Release, dann Download
-   prüfen, dann JSON.
-2. **Version 6.0** des Update Checkers (Tag vom 06.11.2026) statt 5.7. Vor der
-   Übernahme auf einer Seite mit goo1-omni und goo1-mcp testen, die beide 4.x mitbringen.
-3. **Fester Commit** statt nur Versions-Tag für die fremde Bibliothek, weil Tags
-   nachträglich verschoben werden können.
-4. **Signatur.** Das ZIP wird mit Ed25519 signiert und vor der Installation
-   geprüft. PrivacyPilot macht das bereits für seine Textbibliothek.
+- **Eine Version, ein Release.** Plugin und Theme erscheinen immer gemeinsam mit
+  derselben Versionsnummer. Den Updater für beide enthält das Plugin. Wer nur das
+  Theme nutzt, bekommt keine Updates angeboten.
+- **Reihenfolge.** Der Workflow lädt alle Dateien in einen Release-Entwurf und
+  veröffentlicht ihn erst danach. Eine Version wird nie angeboten, bevor ihr ZIP da ist.
+- **Signatur.** Jedes ZIP ist mit Ed25519 signiert. Das Plugin prüft Signatur und
+  Prüfsumme vor der Installation. Solange im Plugin kein öffentlicher Schlüssel
+  steht, bietet es keine Updates an.
+- **Zwei Kanäle.** Normale Seiten sehen nur stabile Versionen. Vorabversionen
+  schaltet man unter Einstellungen → Bricks ein.
 
-Vorabversionen laufen über einen eigenen Kanal, damit normale Seiten sie nicht
-angeboten bekommen.
+Ein Release entsteht, sobald auf `main` eine Versionsnummer steht, zu der es noch
+keines gibt. Dafür braucht das Repo das Secret `GWB_SIGNING_KEY`:
+
+    php tools/keygen.php | gh secret set GWB_SIGNING_KEY --repo andreaskasper/wordpress-bricks
+
+Der Befehl zeigt danach den öffentlichen Schlüssel an. Er gehört in
+`Updater::KEYS`. Der geheime Teil steht nur im Secret.
 
 ## Etappen
 

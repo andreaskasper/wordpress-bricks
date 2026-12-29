@@ -1,0 +1,110 @@
+#!/bin/bash
+# Installs the built packages into a real WordPress and updates them through WordPress' own updater.
+# Usage: WP_SRC=<dir with WordPress files> DB_HOST=localhost DB_USER=.. DB_PASS=.. DB_NAME=.. tests/integration/run.sh
+# Everything in the database DB_NAME is deleted.
+set -euo pipefail
+export WP_CLI_ALLOW_ROOT=1
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+WORK=$(mktemp -d); SITE=$WORK/site; REL=$WORK/web/releases; PORT=${PORT:-8099}; SPORT=${SPORT:-8098}
+trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$WORK"' EXIT
+BASE=http://localhost:$PORT/releases/
+pass=0
+ok() { pass=$((pass + 1)); echo "ok   $1"; }
+die() { echo "FAIL $1"; tail -5 "$WORK/php.log" 2>/dev/null || true; exit 1; }
+is() { [ "$2" = "$3" ] && ok "$1" || die "$1: expected '$3', got '$2'"; }
+w() { wp --path="$SITE" "$@"; }
+
+php "$ROOT/tools/keygen.php" >"$WORK/key" 2>"$WORK/pub"; PUB=$(sed 's/.*: //' "$WORK/pub"); export GWB_SIGNING_KEY=$(cat "$WORK/key")
+
+# release <version> <channel dirs...>: builds that version from a copy of the source
+release() {
+	local v=$1; shift
+	rm -rf "$WORK/src"; mkdir "$WORK/src"; cp -r "$ROOT"/{plugin,theme,tools,LICENSE} "$WORK/src"
+	sed -i -E "s/^( \* Version: +).*/\1$v/" "$WORK/src/plugin/goo1-builder.php"
+	sed -i -E "s/^(Version: +).*/\1$v/" "$WORK/src/theme/style.css"
+	printf '\n= %s =\n* Test <b>release</b> %s.\n' "$v" "$v" >>"$WORK/src/plugin/readme.txt"
+	php "$WORK/src/tools/build.php" "$REL/download/v$v" "$BASE" >/dev/null
+	for c in "$@"; do mkdir -p "$REL/$c"; cp "$REL/download/v$v/"*.json "$REL/$c/"; done
+}
+release 0.0.1 latest/download download/channel-beta
+php -S "localhost:$PORT" -t "$WORK/web" >/dev/null 2>&1 &
+
+mkdir "$SITE"; cp -r "$WP_SRC"/{wp-admin,wp-includes,*.php} "$SITE"; rm -f "$SITE/wp-config.php"
+mkdir -p "$SITE"/wp-content/{plugins,themes,mu-plugins}
+cat >"$SITE/wp-content/mu-plugins/test.php" <<'PHP'
+<?php
+// WordPress.org is not part of this test, and WordPress refuses local addresses for downloads.
+add_filter( 'pre_http_request', fn( $r, $a, $url ) => str_contains( $url, '//api.wordpress.org/' ) ? [ 'headers' => [], 'cookies' => [], 'response' => [ 'code' => 200, 'message' => 'OK' ], 'body' => '{"plugins":[],"themes":[],"no_update":[],"translations":[],"offers":[]}' ] : $r, 10, 3 );
+add_filter( 'http_allowed_safe_ports', fn( $ports ) => [ ...$ports, (int) parse_url( GWB_UPDATE_BASE, PHP_URL_PORT ) ] );
+add_filter( 'http_request_host_is_external', '__return_true' );
+PHP
+w config create --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="${DB_HOST:-localhost}" --skip-check --extra-php <<PHP
+define( 'WP_DEBUG', true ); define( 'WP_DEBUG_DISPLAY', false ); define( 'WP_DEBUG_LOG', '$WORK/php.log' );
+define( 'DISABLE_WP_CRON', true );
+define( 'GWB_UPDATE_BASE', '$BASE' ); define( 'GWB_UPDATE_KEYS', '$PUB' );
+PHP
+w db reset --yes >/dev/null
+w core install --url="http://localhost:$SPORT" --title=Test --admin_user=admin --admin_password=admin --admin_email=a@example.org --skip-email >/dev/null
+w plugin install "$REL/download/v0.0.1/goo1-builder.zip" --activate >/dev/null
+w theme install "$REL/download/v0.0.1/goo1-base.zip" --activate >/dev/null
+pv() { w plugin get goo1-builder --field=version; }; tv() { w theme get goo1-base --field=version; }
+check() { w eval 'Goo1\Builder\Updater\Updater::forget(); wp_update_plugins(); wp_update_themes();'; }
+offer() { check; w eval 'echo get_site_transient("update_plugins")->response["goo1-builder/goo1-builder.php"]->new_version ?? "none", " ", get_site_transient("update_themes")->response["goo1-base"]["new_version"] ?? "none";'; }
+is 'packages install' "$(pv) $(tv)" '0.0.1 0.0.1'
+is 'no offer for the installed version' "$(offer)" 'none none'
+
+release 0.0.2 latest/download
+is 'new version is offered' "$(offer)" '0.0.2 0.0.2'
+w plugin update goo1-builder >/dev/null; w theme update goo1-base >/dev/null
+is 'plugin and theme update' "$(pv) $(tv)" '0.0.2 0.0.2'
+is 'plugin stays active' "$(w plugin get goo1-builder --field=status)" active
+is 'no second folder' "$(ls "$SITE/wp-content/plugins" | tr '\n' ' ')" 'goo1-builder '
+
+release 0.1.0-beta.1 download/channel-beta
+is 'stable channel ignores previews' "$(offer)" 'none none'
+w option update gwb_update_channel beta >/dev/null
+is 'beta channel offers previews' "$(offer)" '0.1.0-beta.1 0.1.0-beta.1'
+is 'details window shows escaped changelog' "$(w eval 'require_once ABSPATH."wp-admin/includes/plugin-install.php"; $d = plugins_api("plugin_information", ["slug"=>"goo1-builder"]); echo $d->version, str_contains($d->sections["changelog"], "&lt;b&gt;") ? " escaped" : " raw";')" '0.1.0-beta.1 escaped'
+
+# a ZIP changed after signing
+cp "$REL/download/v0.1.0-beta.1/goo1-builder.zip" "$WORK/good.zip"; echo x >>"$REL/download/v0.1.0-beta.1/goo1-builder.zip"
+out=$(w plugin update goo1-builder 2>&1 || true)
+grep -q 'does not match its signature' <<<"$out" && ok 'changed ZIP is refused' || die "changed ZIP: $out"
+is 'installed version is untouched' "$(pv) $(w plugin get goo1-builder --field=status)" '0.0.2 active'
+cp "$WORK/good.zip" "$REL/download/v0.1.0-beta.1/goo1-builder.zip"
+
+# the offer was cached, then a newer release replaced the manifest
+check; release 0.1.0-beta.2 download/channel-beta
+out=$(w eval 'require_once ABSPATH."wp-admin/includes/class-wp-upgrader.php"; $u = new Plugin_Upgrader(new Automatic_Upgrader_Skin()); $r = $u->upgrade("goo1-builder/goo1-builder.php"); echo is_wp_error($r) ? $r->get_error_message() : var_export($r, true);' 2>&1 || true)
+is 'outdated offer keeps the site intact' "$(pv)" '0.0.2'
+is 'next check offers the newer release' "$(offer)" '0.1.0-beta.2 0.1.0-beta.2'
+
+# a manifest signed with a foreign key
+GWB_SIGNING_KEY=$(php "$ROOT/tools/keygen.php" 2>/dev/null) release 9.0.0 download/channel-beta
+is 'foreign key is ignored' "$(offer)" 'none none'
+release 0.1.0 latest/download download/channel-beta
+is 'beta channel moves on to the stable version' "$(offer)" '0.1.0 0.1.0'
+w plugin update goo1-builder >/dev/null; w theme update goo1-base >/dev/null
+is 'update from beta channel' "$(pv) $(tv)" '0.1.0 0.1.0'
+
+# unreachable server
+mv "$REL" "$REL.off"; is 'unreachable server gives no offer and no error' "$(offer)" 'none none'; mv "$REL.off" "$REL"
+
+# front end
+php -S "localhost:$SPORT" -t "$SITE" >/dev/null 2>&1 &
+sleep 1
+id=$(w post create --post_type=page --post_status=publish --post_title='Built page' --post_content='<!-- wp:gwb/page {"css":"1-000000000000"} --><h1>Built</h1><!-- /wp:gwb/page -->' --porcelain)
+for url in / '/?p=1' "/?page_id=$id" '/?s=hello' '/?s=nothinghere' '/?p=99999' '/?cat=1'; do
+	want=200; [ "$url" = '/?p=99999' ] && want=404
+	code=$(curl -s -o "$WORK/page.html" -w '%{http_code}' "http://localhost:$SPORT$url")
+	is "theme renders $url" "$code $(grep -c '</html>' "$WORK/page.html") $(grep -c '<h1' "$WORK/page.html" | sed 's/^[1-9]$/h1/')" "$want 1 $([ "$url" = / ] && echo 0 || echo h1)"
+done
+curl -s "http://localhost:$SPORT/?page_id=$id" >"$WORK/page.html"
+is 'built page has no script files' "$(grep -c '<script[^>]*src=' "$WORK/page.html" || true)" 0
+is 'built page shows only its own heading' "$(grep -o '<h1[^<]*' "$WORK/page.html")" '<h1>Built'
+
+w plugin uninstall goo1-builder --deactivate >/dev/null
+is 'uninstall removes the setting' "$(w option get gwb_update_channel 2>/dev/null || echo gone)" gone
+if [ -s "$WORK/php.log" ]; then cat "$WORK/php.log"; die 'PHP log is not empty'; fi
+ok 'no PHP notices'
+echo "$pass checks passed"

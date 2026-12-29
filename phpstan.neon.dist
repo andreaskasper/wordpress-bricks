@@ -1,0 +1,9 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+	level: 8
+	phpVersion:
+		min: 80100
+		max: 80500
+	paths: [plugin, theme, tools]
+	treatPhpDocTypesAsCertain: false

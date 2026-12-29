@@ -1,0 +1,73 @@
+# Copyright (C) 2026 Andreas Kasper
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-29T04:02:08+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
+"X-Domain: goo1-builder\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: goo1-builder.php:3
+msgid "Bricks"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: goo1-builder.php:4
+msgid "https://github.com/andreaskasper/wordpress-bricks"
+msgstr ""
+
+#. Description of the plugin
+#: goo1-builder.php:5
+msgid "Visual website builder that compiles pages to plain HTML and CSS when you save."
+msgstr ""
+
+#. Author of the plugin
+#: goo1-builder.php:9
+msgid "Andreas Kasper"
+msgstr ""
+
+#. Author URI of the plugin
+#: goo1-builder.php:10
+msgid "https://goo1.de"
+msgstr ""
+
+#: src/Settings.php:38
+msgid "Settings"
+msgstr ""
+
+#: src/Settings.php:51
+#: src/Settings.php:54
+msgid "Updates"
+msgstr ""
+
+#: src/Settings.php:55
+msgid "Stable versions"
+msgstr ""
+
+#: src/Settings.php:56
+msgid "Preview versions too"
+msgstr ""
+
+#: src/Settings.php:57
+msgid "Preview versions can contain bugs. Use them on test sites only."
+msgstr ""
+
+#: src/Updater/Updater.php:75
+msgid "The update information could not be loaded."
+msgstr ""
+
+#: src/Updater/Updater.php:107
+msgid "This version is no longer offered. Please check for updates again."
+msgstr ""
+
+#: src/Updater/Updater.php:116
+msgid "The downloaded file does not match its signature and was not installed."
+msgstr ""

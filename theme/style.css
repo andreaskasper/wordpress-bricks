@@ -1,0 +1,47 @@
+/*
+Theme Name:        Bricks Base
+Theme URI:         https://github.com/andreaskasper/wordpress-bricks
+Description:       Minimal theme for the Bricks website builder. No JavaScript.
+Version:           0.1.0-alpha.1
+Requires at least: 7.1
+Tested up to:      7.2
+Requires PHP:      8.1
+Author:            Andreas Kasper
+Author URI:        https://goo1.de
+License:           GPL-2.0-or-later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:       goo1-base
+Update URI:        https://github.com/andreaskasper/wordpress-bricks/goo1-base
+*/
+@layer goo1-base{
+*,::before,::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;color:var(--gwb-color-text,#1f1f24);background:var(--gwb-color-background,#fff);font:1.0625rem/1.65 var(--gwb-font-body,system-ui,sans-serif);overflow-wrap:break-word}
+h1,h2,h3,h4,h5,h6{margin:2em 0 .6em;font-family:var(--gwb-font-heading,inherit);line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,1.5rem + 2vw,3rem)}h2{font-size:1.75rem}h3{font-size:1.35rem}h4,h5,h6{font-size:1.0625rem}
+p,ul,ol,dl,figure,blockquote,pre,table{margin:0 0 1.25em}
+a{color:var(--gwb-color-link,#b83200)}
+img,video,svg,iframe{max-width:100%;vertical-align:middle}img,video{height:auto}
+figcaption,.meta{font-size:.875rem;color:#5c5c66}
+blockquote{padding-inline-start:1.25em;border-inline-start:3px solid currentColor}
+pre{overflow:auto;padding:1em;background:#f4f4f6}code,pre{font-size:.9em}
+table{width:100%;border-collapse:collapse}th,td{padding:.5em;border-bottom:1px solid #d9d9de;text-align:start}
+button,input,select,textarea{font:inherit;color:inherit}
+input:not([type=checkbox],[type=radio],[type=submit]),select,textarea{max-width:100%;padding:.5em .7em;border:1px solid #85858f;border-radius:4px;background:#fff}
+button,[type=submit]{padding:.55em 1.1em;border:0;border-radius:4px;background:var(--gwb-color-link,#b83200);color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid #1769ff;outline-offset:2px}
+.site-header,.site-footer,.content{width:min(100% - 2.5rem,45rem);margin-inline:auto}
+.site-header{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-content:space-between;width:min(100% - 2.5rem,75rem);padding-block:1.5rem}
+.site-header a{color:inherit;text-decoration:none}.site-header a:hover,.site-header [aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.site-title{font-weight:700;font-size:1.25rem}
+.menu,.menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:0;padding:0;list-style:none}
+.site-footer{width:min(100% - 2.5rem,75rem);padding-block:3rem 2rem;font-size:.875rem;color:#5c5c66}
+.content>:first-child{margin-top:1.5rem}.entry>:first-child{margin-top:0}.entry+.entry{margin-top:3rem}
+.alignwide{width:min(100vw - 2.5rem,75rem);max-width:none;margin-inline:calc(50% - min(50vw - 1.25rem,37.5rem))}
+.alignfull{width:100vw;max-width:none;margin-inline:calc(50% - 50vw)}
+.aligncenter{display:block;margin-inline:auto}.alignleft{float:left;margin:0 1.5em 1em 0}.alignright{float:right;margin:0 0 1em 1.5em}
+.content::after{content:"";display:block;clear:both}
+.comment-list,.comment-list .children{list-style:none;padding:0}.comment-list .children{padding-inline-start:1.5rem}
+.screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed!important;z-index:9;inset:1rem auto auto 1rem;width:auto;height:auto;clip-path:none;padding:.5em 1em;background:#fff}
+}

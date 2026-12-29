@@ -1,0 +1,81 @@
+name: Release
+
+# Publishes a release when main carries a version that has none yet. Sites read the
+# manifests from the release itself, so a version is offered only once its files exist.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BASE: https://github.com/${{ github.repository }}/releases/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Is this version new?
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's/^ \* Version: +//p' plugin/goo1-builder.php)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A draft left behind by a failed run does not count as published.
+          published=$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"v$version\" and .draft == false) | .id")
+          if [ -n "$published" ]; then echo "v$version is already published."; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        if: steps.version.outputs.new
+        with: { php-version: '8.3', extensions: 'sodium, zip', coverage: none }
+
+      - name: Build and sign
+        if: steps.version.outputs.new
+        env: { GWB_SIGNING_KEY: '${{ secrets.GWB_SIGNING_KEY }}' }
+        run: |
+          php tools/build.php build "$BASE"
+          php tools/verify.php build "$BASE"
+
+      - name: Publish
+        if: steps.version.outputs.new
+        env: { VERSION: '${{ steps.version.outputs.version }}' }
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          flags=(--latest); [[ "$VERSION" == *-* ]] && flags=(--prerelease)
+          for id in $(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$tag\" and .draft) | .id"); do
+            gh api -X DELETE "repos/$GH_REPO/releases/$id"
+          done
+          # As a draft nobody sees it until all files are uploaded.
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Bricks $VERSION" --notes-file build/notes.md "${flags[@]}" build/*.zip build/*.json
+          gh release edit "$tag" --draft=false "${flags[@]}"
+
+      - name: Check the public files and move the preview channel
+        if: steps.version.outputs.new
+        env: { VERSION: '${{ steps.version.outputs.version }}' }
+        run: |
+          set -euo pipefail
+          mkdir public
+          for f in goo1-builder goo1-base; do
+            curl -fsSL --retry 5 --retry-all-errors -o "public/$f.zip" "${BASE}download/v$VERSION/$f.zip"
+            curl -fsSL --retry 5 --retry-all-errors -o "public/$f.json" "${BASE}download/v$VERSION/$f.json"
+          done
+          php tools/verify.php public "$BASE"
+          gh release view channel-beta >/dev/null 2>&1 || gh release create channel-beta --prerelease --title 'Preview channel' --notes 'Points sites on the preview channel to the newest version. Not a release.'
+          gh release upload channel-beta public/*.json --clobber

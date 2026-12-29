@@ -1,0 +1,18 @@
+{
+    "name": "andreaskasper/wordpress-bricks",
+    "description": "Development tools. The plugin itself has no Composer dependencies.",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "php": ">=8.1",
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^2.0",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "php-stubs/wordpress-stubs": "*"
+    },
+    "autoload-dev": { "psr-4": { "Goo1\\Builder\\": "plugin/src/" } },
+    "config": { "platform": { "php": "8.1.0" }, "sort-packages": true },
+    "scripts": {
+        "unit": "phpunit",
+        "stan": "phpstan analyse --memory-limit=1G"
+    }
+}
