@@ -1,1 +1,1 @@
-{ "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": false, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2022", "DOM", "DOM.Iterable"], "noEmit": true }, "include": ["editor/src"] }
+{ "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": false, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM", "DOM.Iterable"], "noEmit": true, "jsx": "react-jsx", "jsxImportSource": "preact" }, "include": ["editor/src"] }

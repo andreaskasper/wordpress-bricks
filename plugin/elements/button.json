@@ -2,8 +2,8 @@
   "type": "button",
   "label": "Button",
   "props": {
-    "text": { "kind": "inline", "default": "Button" },
-    "link": { "kind": "link", "default": { "url": "#" } }
+    "text": { "label": "Text", "kind": "inline", "default": "Button" },
+    "link": { "label": "Link", "kind": "link", "default": { "url": "#" } }
   },
   "view": [{
     "tag": "a",
@@ -11,5 +11,9 @@
     "body": [{ "prop": "text" }]
   }],
   "base": { "": { "display": "inline-block", "align-self": "flex-start", "padding": "0.75em 1.5em", "text-decoration": "none" } },
+  "start": {
+    "base": { "background-color": "#1f2024", "color": "#ffffff", "border-radius": "6px" },
+    "base:hover": { "background-color": "#43454d" }
+  },
   "styles": { "": ["@place", "@box", "@text"] }
 }

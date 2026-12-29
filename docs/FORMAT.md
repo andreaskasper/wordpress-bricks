@@ -65,6 +65,8 @@ add_action( 'gwb_elements', fn( $elements ) => $elements->register( __DIR__ . '/
 }
 ```
 
+`start` (optional) holds styles a new element gets in the editor, with the same keys as in the tree, for example `{ "base": { "row-gap": "16px" } }`. They are stored with the element and can be changed or removed like any other style. `label` names an element or a property in the editor.
+
 | Kind | Value | Printed |
 |---|---|---|
 | `text`, `number` | text | escaped |

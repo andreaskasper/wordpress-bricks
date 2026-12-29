@@ -1,0 +1,140 @@
+import type { Compiler, Node } from './compiler';
+import { contains, find, listOf, placeOf, type Place } from './tree';
+
+export interface Box { x: number; y: number; width: number; height: number }
+
+const own = `
+[data-gwb-empty]{min-height:72px;outline:1px dashed #8d8d99;outline-offset:-1px;background:repeating-linear-gradient(45deg,#8d8d9914 0 8px,transparent 8px 16px)}
+[data-gwb-page-empty]{min-height:60vh}
+body.gwb-dragging *{cursor:grabbing!important;user-select:none!important}
+[contenteditable]{outline:none;cursor:text}`;
+
+/**
+ * The real page in the iframe. The compiled HTML goes between two comments the plugin prints
+ * instead of the content, so the page has the same structure as for visitors.
+ */
+export class Canvas {
+  private ids = new WeakMap<Element, string>();
+  private elements = new Map<string, HTMLElement>();
+  private texts = new Map<string, { element: HTMLElement; prop: string }>();
+  private style: HTMLStyleElement;
+  private range: Range;
+  readonly body: Element;
+
+  private constructor(readonly doc: Document, private compiler: Compiler, start: Comment, end: Comment) {
+    this.style = doc.createElement('style');
+    const helper = doc.createElement('style');
+    helper.textContent = own;
+    doc.head.append(this.style, helper);
+    this.range = doc.createRange();
+    this.range.setStartAfter(start);
+    this.range.setEndBefore(end);
+    this.body = start.parentElement!;
+  }
+
+  /** Null when the theme does not print the page content. */
+  static open(doc: Document, compiler: Compiler): Canvas | null {
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
+    let start: Comment | null = null;
+    while (walker.nextNode()) {
+      const comment = walker.currentNode as Comment;
+      if (comment.data === 'gwb:start') start = comment;
+      if (comment.data === 'gwb:end' && start && start.parentNode === comment.parentNode) return new Canvas(doc, compiler, start, comment);
+    }
+    return null;
+  }
+
+  styles(root: Node[]) {
+    this.style.textContent = this.compiler.css(root);
+  }
+
+  render(root: Node[]) {
+    this.styles(root);
+    // Scripts parsed through a template never run.
+    const template = this.doc.createElement('template');
+    template.innerHTML = this.compiler.html(root, true);
+    const content = this.doc.importNode(template.content, true);
+    this.elements.clear();
+    this.texts.clear();
+    for (const element of content.querySelectorAll<HTMLElement>('[data-gwb-id],[data-gwb-text]')) {
+      const id = element.dataset.gwbId, text = element.dataset.gwbText?.split(' ');
+      const node = id ? find(root, id) : null;
+      if (id && node && !this.elements.has(id)) {
+        this.ids.set(element, id);
+        this.elements.set(id, element);
+        if (node.children ? !node.children.length : !element.childNodes.length && element.tagName !== 'IMG' && !this.hasSize(node)) element.dataset.gwbEmpty = '';
+      }
+      if (text && !this.texts.has(text[0])) this.texts.set(text[0], { element, prop: text[1] });
+      element.removeAttribute('data-gwb-id');
+      element.removeAttribute('data-gwb-text');
+    }
+    this.body.toggleAttribute('data-gwb-page-empty', !root.length);
+    const scroller = this.doc.scrollingElement!, top = scroller.scrollTop;
+    this.range.deleteContents();
+    this.range.insertNode(content);
+    scroller.scrollTop = top;
+  }
+
+  private hasSize(node: Node) {
+    return ['min-height', 'height', 'aspect-ratio', 'padding-top', 'padding-bottom'].some((name) => node.styles.base?.[name]);
+  }
+
+  textOf(id: string) { return this.texts.get(id); }
+  idAt(target: EventTarget | null): string {
+    let element = target as Element | null;
+    while (element && !this.ids.has(element)) element = element.parentElement;
+    return element ? this.ids.get(element)! : '';
+  }
+  box(id: string): Box | null {
+    const rect = this.elements.get(id)?.getBoundingClientRect();
+    return rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null;
+  }
+  reveal(id: string) { this.elements.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+
+  private sideways(parent: string): boolean {
+    const element = parent ? this.elements.get(parent) : this.body;
+    if (!element) return false;
+    const style = this.doc.defaultView!.getComputedStyle(element);
+    if (style.display.endsWith('flex')) return style.flexDirection.startsWith('row');
+    return style.display.endsWith('grid') && style.gridTemplateColumns.split(' ').length > 1;
+  }
+
+  /** Where something dropped at this point goes, and the line that shows it. */
+  dropAt(root: Node[], x: number, y: number, dragged: Node | null): { place: Place; line: Box } | null {
+    let id = this.idAt(this.doc.elementFromPoint(x, y));
+    if (id && dragged && contains(dragged, id)) return null;
+    let parent = '';
+    if (id) {
+      const box = this.box(id)!, node = find(root, id)!, sideways = this.sideways(placeOf(root, id)!.parent);
+      // Near its edge a container is a neighbour, further in it takes the element.
+      const edge = Math.min(12, (sideways ? box.width : box.height) / 4);
+      const near = sideways ? x < box.x + edge || x > box.x + box.width - edge : y < box.y + edge || y > box.y + box.height - edge;
+      parent = node.children && !near ? id : placeOf(root, id)!.parent;
+    }
+    const list = listOf(root, parent)!, sideways = this.sideways(parent);
+    const boxes = list.map((node) => this.box(node.id));
+    let index = list.length;
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      if (!box) continue;
+      const row = sideways && y < box.y + box.height;
+      if (sideways ? (row && x < box.x + box.width / 2) || y < box.y : y < box.y + box.height / 2) { index = i; break; }
+    }
+    const before = boxes[index - 1], after = boxes[index];
+    const outer = parent ? this.box(parent)! : this.contentBox();
+    let line: Box;
+    if (sideways) {
+      const near = after ?? before ?? outer;
+      line = { x: after ? after.x - 2 : before ? before.x + before.width : outer.x + 4, y: near.y, width: 3, height: near.height };
+    } else {
+      const near = after ?? before;
+      line = { x: near?.x ?? outer.x + 4, y: after ? (before ? (before.y + before.height + after.y) / 2 : after.y) - 1 : before ? before.y + before.height : outer.y + outer.height / 2, width: near?.width ?? outer.width - 8, height: 3 };
+    }
+    return { place: { parent, index }, line };
+  }
+
+  private contentBox(): Box {
+    const { x, y, width, height } = this.body.getBoundingClientRect();
+    return { x, y, width, height };
+  }
+}

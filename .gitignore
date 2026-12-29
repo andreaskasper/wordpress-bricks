@@ -1,4 +1,5 @@
 /build/
+/plugin/build/
 /public/
 /vendor/
 /node_modules/

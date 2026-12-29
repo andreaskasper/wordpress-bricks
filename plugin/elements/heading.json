@@ -2,9 +2,9 @@
   "type": "heading",
   "label": "Heading",
   "props": {
-    "text": { "kind": "inline", "default": "Heading" },
-    "level": { "kind": "enum", "values": ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div"], "default": "h2" },
-    "link": { "kind": "link" }
+    "text": { "label": "Text", "kind": "inline", "default": "Heading" },
+    "level": { "label": "HTML tag", "kind": "enum", "values": ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div"], "default": "h2" },
+    "link": { "label": "Link", "kind": "link" }
   },
   "view": [{
     "tag": { "prop": "level" },

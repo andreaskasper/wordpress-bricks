@@ -5,7 +5,7 @@ namespace Goo1\Builder;
 /**
  * The known elements and style properties. Loaded for saving and editing, never for visitors.
  *
- * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, script: string}
+ * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, script: string}
  */
 final class Elements {
 
@@ -26,6 +26,9 @@ final class Elements {
 	/** @var array<string, string|list<string>> pattern or allowed values */
 	private array $rules = [];
 
+	/** @var array<string, string> name of the pattern, so the editor can pick a fitting field */
+	private array $kinds = [];
+
 	/** @var array<string, list<string>> */
 	private array $groups;
 
@@ -36,6 +39,7 @@ final class Elements {
 			$patterns[ "<$name>" ] = '(?:' . strtr( $pattern, $patterns ) . ')';
 		}
 		foreach ( $styles['props'] as $name => $rule ) {
+			$this->kinds[ $name ] = is_array( $rule ) ? 'choice' : $rule;
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
@@ -81,7 +85,7 @@ final class Elements {
 		if ( isset( $this->all[ $def['type'] ] ) ) {
 			throw new \InvalidArgumentException( 'the type exists already' );
 		}
-		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'script' => '' ];
+		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'script' => '' ];
 		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
 			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
 		}
@@ -100,6 +104,16 @@ final class Elements {
 		foreach ( $def['styles'] as $part => $names ) {
 			$def['styles'][ $part ] = $this->expand( $names );
 		}
+		foreach ( $def['start'] as $key => $values ) {
+			if ( ! preg_match( '~^(?:([a-z][a-z0-9]*)/)?(?:base|md|sm)(?::hover)?$~D', $key, $match ) ) {
+				throw new \InvalidArgumentException( "start has an invalid key $key" );
+			}
+			foreach ( $values as $property => $value ) {
+				if ( ! in_array( $property, $def['styles'][ $match[1] ?? '' ] ?? [], true ) || ! $this->valid_style( $property, $value ) ) {
+					throw new \InvalidArgumentException( "start has an invalid value for $property" );
+				}
+			}
+		}
 		/** @var Definition $def */
 		$this->all[ $def['type'] ] = $def;
 	}
@@ -115,7 +129,12 @@ final class Elements {
 	 * @return array<string, mixed>
 	 */
 	public function export(): array {
-		return [ 'elements' => array_values( $this->all ), 'rules' => $this->rules ];
+		return [
+			'elements' => array_values( array_map( fn( $def ) => [ 'props' => (object) $def['props'], 'base' => (object) $def['base'], 'styles' => (object) $def['styles'], 'start' => (object) $def['start'] ] + $def, $this->all ) ),
+			'rules'    => $this->rules,
+			'kinds'    => $this->kinds,
+			'groups'   => $this->groups,
+		];
 	}
 
 	public function valid_style( string $property, string $value ): bool {

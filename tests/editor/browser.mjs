@@ -1,0 +1,204 @@
+// Walks through the editor in a real browser: node tests/editor/browser.mjs http://localhost:8080 admin password
+// Needs Playwright. Creates its own pages and deletes them again.
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+
+const require = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url);
+const { chromium } = require('playwright');
+const [url, user, password, shots = ''] = process.argv.slice(2);
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1 });
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url });
+context.setDefaultTimeout(4000);
+const errors = [];
+const watch = (p) => { p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept()); return p; };
+const page = watch(await context.newPage());
+await page.goto(`${url}/wp-login.php`);
+await page.fill('#user_login', user);
+await page.fill('#user_pass', password);
+await Promise.all([page.waitForURL(/wp-admin/), page.click('#wp-submit')]);
+await page.goto(`${url}/wp-admin/post-new.php?post_type=page`);
+const nonce = await page.evaluate(() => wpApiSettings.nonce);
+const api = (path, method = 'GET', data) => context.request.fetch(`${url}/index.php?rest_route=${path}`, { method, headers: { 'X-WP-Nonce': nonce }, ...(data ? { data } : {}) }).then((r) => r.json());
+const pages = [];
+const create = async (data) => { const p = await api('/wp/v2/pages', 'POST', data); pages.push(p.id); return p.id; };
+
+const edit = async (p, id) => { await p.goto(`${url}/wp-admin/admin.php?action=gwb_edit&post=${id}`); await p.frameLocator('iframe').locator('body').waitFor(); await p.waitForTimeout(500); };
+const canvas = page.frameLocator('iframe');
+const add = (type) => page.locator('.add button').filter({ hasText: type }).click();
+const rows = () => page.locator('nav [data-row]').allTextContents();
+const field = (label) => page.locator('aside').getByLabel(label, { exact: true });
+const output = (text, p = page) => p.locator('output').filter({ hasText: text }).waitFor({ timeout: 8000 });
+const shot = async (name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const middle = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
+const drag = async (from, to, release = true) => {
+  await page.mouse.move(...from); await page.mouse.down();
+  await page.mouse.move(from[0] + 8, from[1] + 8, { steps: 2 }); await page.mouse.move(...to, { steps: 8 });
+  if (release) await page.mouse.up();
+};
+async function test(name, run) {
+  try { await run(); console.log(`ok   ${name}`); }
+  catch (e) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${e.message.split('\n').slice(0, 14).join('\n     ')}`); await page.screenshot({ path: '/tmp/failed.png' }); }
+}
+
+const id = await create({ title: 'Editor test', status: 'draft' });
+await edit(page, id);
+
+await test('adds elements by click', async () => {
+  await add('Container'); await add('Heading'); await add('Text'); await add('Button');
+  assert.deepEqual(await rows(), ['Container', 'Heading', 'Text', 'Button']);
+  assert.equal(await canvas.locator('.gwb-container > *').count(), 3);
+});
+await test('text is typed on the page and in the panel', async () => {
+  await canvas.locator('h2').dblclick();
+  await page.keyboard.type('Hello & <welcome>');
+  await page.keyboard.press('Enter');
+  assert.equal(await canvas.locator('h2').innerText(), 'Hello & <welcome>');
+  assert.equal((await rows())[1], 'Hello & <welcome>');
+  await canvas.locator('.gwb-container > div').dblclick();
+  await page.keyboard.type('First');
+  await page.keyboard.press('Control+a');
+  await page.locator('.format button').first().click();
+  await page.locator('.format button').nth(2).click();
+  await page.locator('#link-address').fill('https://example.org/');
+  await page.getByRole('button', { name: 'Add link' }).click();
+  await canvas.locator('.gwb-container > div a').waitFor();
+  await page.keyboard.press('Escape');
+  assert.match(await canvas.locator('.gwb-container > div').innerHTML(), /<(b|strong)><a href="https:\/\/example.org\/">First|<a href="https:\/\/example.org\/"><(b|strong)>First/);
+  await shot('text');
+});
+await test('undo and redo', async () => {
+  await page.locator('nav [data-row]').first().click();
+  for (let i = 0; i < 9 && (await canvas.locator('.gwb-container > div').innerText()) !== 'Text'; i++) await page.keyboard.press('Control+z');
+  assert.equal(await canvas.locator('.gwb-container > div').innerText(), 'Text');
+  await page.keyboard.press('Control+y'); for (let i = 0; i < 9; i++) await page.keyboard.press('Control+Shift+z');
+  assert.match(await canvas.locator('.gwb-container > div').innerHTML(), /<a href/);
+});
+await test('styles per screen size', async () => {
+  await canvas.locator('h2').click();
+  await page.locator('.tabs button').nth(1).click();
+  await field('Font size').fill('40');
+  await field('Color').fill('#ff0000');
+  assert.equal(await canvas.locator('h2').evaluate((e) => getComputedStyle(e).fontSize), '40px');
+  await page.getByRole('button', { name: 'Phone' }).click();
+  assert.equal(await field('Font size').getAttribute('placeholder'), '40px');
+  await field('Font size').fill('24px');
+  await field('Color').fill('red;}');
+  assert.equal(await field('Color').getAttribute('aria-invalid'), 'true');
+  await page.waitForTimeout(150);
+  assert.equal(await canvas.locator('h2').evaluate((e) => getComputedStyle(e).fontSize), '24px');
+  await shot('phone');
+  await page.getByRole('button', { name: 'Desktop' }).click();
+  await page.waitForTimeout(150);
+  assert.deepEqual(await canvas.locator('h2').evaluate((e) => [getComputedStyle(e).fontSize, getComputedStyle(e).color, innerWidth]), ['40px', 'rgb(255, 0, 0)', 1280]);
+  await page.locator('.tabs button').first().click();
+});
+await test('drags on the page, from the list and in the structure', async () => {
+  const [x, y] = await middle(canvas.locator('.gwb-button'));
+  const [hx, , box] = await middle(canvas.locator('h2'));
+  await drag([x, y], [hx, box.y + 3], false);
+  assert.equal(await page.locator('.line').count(), 1);
+  await shot('drag');
+  await page.mouse.up();
+  assert.deepEqual((await rows()).slice(0, 2), ['Container', 'Button']);
+  const [, , text] = await middle(canvas.locator('.gwb-container > div'));
+  await drag((await middle(page.locator('.add button').nth(1))).slice(0, 2), [text.x + 100, text.y + text.height - 2]);
+  assert.deepEqual(await rows(), ['Container', 'Button', 'Hello & <welcome>', 'First', 'Heading']);
+  const [rx, , row] = await middle(page.locator('nav [data-row]').nth(1));
+  await drag((await middle(page.locator('nav [data-row]').nth(4))).slice(0, 2), [rx, row.y + 2]);
+  assert.deepEqual(await rows(), ['Container', 'Heading', 'Button', 'Hello & <welcome>', 'First']);
+  await drag((await middle(page.locator('nav [data-row]').nth(4))).slice(0, 2), [rx, row.y + 2], false);
+  await page.keyboard.press('Escape'); await page.mouse.up();
+  assert.equal((await rows()).length, 5);
+  // A container cannot go into itself.
+  await drag((await middle(page.locator('nav [data-row]').first())).slice(0, 2), [rx, row.y + 2]);
+  assert.equal((await rows())[0], 'Container');
+});
+await test('keyboard: duplicate, move, delete, parent', async () => {
+  await page.locator('nav [data-row]').nth(1).click();
+  await page.keyboard.press('Control+d');
+  assert.equal((await rows()).length, 6);
+  await page.keyboard.press('Delete');
+  await page.locator('nav [data-row]').nth(1).click();
+  await page.keyboard.press('Alt+ArrowDown');
+  assert.deepEqual((await rows()).slice(0, 3), ['Container', 'Button', 'Heading']);
+  await page.keyboard.press('Delete');
+  assert.equal((await rows()).length, 4);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('nav [aria-current=true]').textContent(), 'Container');
+});
+await test('copy and paste, also of foreign content', async () => {
+  await page.keyboard.press('Control+c'); await page.keyboard.press('Control+v');
+  assert.equal((await rows()).filter((r) => r === 'Container').length, 2);
+  assert.equal(await page.locator('nav > ul > li').count(), 2);
+  await page.keyboard.press('Control+z');
+  const evil = { gwb: 1, nodes: [{ id: 'x', type: 'text', props: { text: '<img src=x onerror="window.top.hacked=1"><b>ok</b>' }, styles: { base: { color: 'red;}*{display:none' } } }, { type: 'nope' }] };
+  await page.evaluate((t) => navigator.clipboard.writeText(t), JSON.stringify(evil));
+  await page.keyboard.press('Control+v');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.hacked), undefined);
+  await page.keyboard.press('Control+z');
+  assert.equal((await rows()).length, 4);
+});
+await test('image from the media library', async () => {
+  await add('Image');
+  await page.locator('aside').getByRole('button', { name: 'Choose image' }).click();
+  writeFileSync('/tmp/gwb-pixel.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC', 'base64'));
+  await page.locator('dialog input[type=file]').setInputFiles('/tmp/gwb-pixel.png');
+  await page.locator('aside .preview').waitFor();
+  assert.equal(await canvas.locator('img').getAttribute('width'), '10');
+  await field('Alternative text').fill('A dot');
+  await page.locator('aside').getByRole('button', { name: 'Replace image' }).click();
+  await page.locator('dialog .grid button').first().waitFor();
+  await shot('media');
+  await page.locator('dialog').getByRole('button', { name: 'Close' }).click();
+});
+await test('unsaved changes are kept and restored', async () => {
+  await output('Changes kept');
+  const before = await rows();
+  await edit(page, id);
+  assert.equal((await rows()).length, 0);
+  await page.getByRole('button', { name: 'Restore' }).click();
+  assert.deepEqual(await rows(), before);
+});
+await test('published page looks like the editor', async () => {
+  await page.locator('.title').fill('Editor test 2');
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await output('Published');
+  const visitor = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await visitor.goto(`${url}/?page_id=${id}`);
+  await page.locator('nav').click({ position: { x: 5, y: 5 } });
+  const look = (e) => [...e.querySelectorAll('*')].map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, n.className, Math.round(r.width), Math.round(r.height), s.color, s.fontSize]; });
+  assert.deepEqual(await visitor.locator('.gwb-container').first().evaluate(look), await canvas.locator('.gwb-container').first().evaluate(look));
+  assert.match(await visitor.title(), /Editor test 2/);
+  assert.equal(await visitor.locator('script[src*=goo1-builder]').count(), 0);
+  await shot('saved');
+  await edit(page, id);
+  assert.equal(await page.getByRole('button', { name: 'Restore' }).count(), 0);
+});
+await test('a second editor is noticed, nothing is overwritten silently', async () => {
+  const other = watch(await context.newPage());
+  await edit(other, id);
+  await other.locator('.add button').nth(1).click();
+  await other.keyboard.press('Control+s');
+  await output('Saved', other);
+  await other.close();
+  await add('Text');
+  await page.keyboard.press('Control+s');
+  await page.getByRole('button', { name: 'Overwrite with my version' }).waitFor();
+  await shot('conflict');
+  await page.getByRole('button', { name: 'Overwrite with my version' }).click();
+  await output('Saved');
+});
+await test('warns before replacing content of the WordPress editor', async () => {
+  const old = await create({ title: 'Old', status: 'publish', content: '<!-- wp:paragraph --><p>Old text</p><!-- /wp:paragraph -->' });
+  await edit(page, old);
+  assert.match(await page.locator('.notes').innerText(), /replaces it/);
+});
+await test('no errors in the console', async () => assert.deepEqual(errors, []));
+
+const media = await api('/wp/v2/media&search=gwb-pixel');
+for (const m of media) await api(`/wp/v2/media/${m.id}&force=true`, 'DELETE');
+for (const p of pages) await api(`/wp/v2/pages/${p}&force=true`, 'DELETE');
+await browser.close();

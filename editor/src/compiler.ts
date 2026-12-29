@@ -12,7 +12,7 @@ export interface Node {
   classes?: string[];
   children?: Node[];
 }
-export interface Rule { kind: string; default?: Value; values?: string[]; props?: Record<string, Rule> }
+export interface Rule { kind: string; label?: string; default?: Value; values?: string[]; props?: Record<string, Rule> }
 export type Source = string | { prop: string; map?: Record<string, string>; keep?: boolean };
 export interface View {
   if?: string; else?: View[];
@@ -26,6 +26,7 @@ export interface Definition {
   view: View[];
   base: Record<string, Record<string, string>>;
   styles: Record<string, string[]>;
+  start: Record<string, Record<string, string>>;
 }
 
 export const breakpoints = { base: '', md: '(max-width:1024px)', sm: '(max-width:767px)' };
@@ -39,7 +40,7 @@ const typeClass = (type: string) => 'gwb-' + type.replace('/', '-');
 const selector = (name: string, part: string, state: string) => `.${name}.${name}${part && ` .gp-${part}`}${state && `:${state}`}`;
 export const styleKey = (part: string, breakpoint: Breakpoint, state: string) => `${part && `${part}/`}${breakpoint}${state && `:${state}`}`;
 
-function read(props: Record<string, Rule>, values: Values, path: string): string {
+export function read(props: Record<string, Rule>, values: Values, path: string): string {
   const [name, field] = path.split('.');
   let value: Value = values[name] ?? props[name]?.default ?? '';
   if (field !== undefined) value = typeof value === 'object' && !Array.isArray(value) ? value[field] ?? '' : '';
@@ -75,10 +76,15 @@ export class Compiler {
     return Array.isArray(rule) ? rule.includes(value) : value.length <= 4000 && new RegExp(`^${rule}$`).test(value);
   }
 
-  html(nodes: Node[]): string {
+  /**
+   * With mark, every element carries its id and the name of the text it holds, so the editor
+   * can find its way back from the page to the tree. The editor removes both after reading.
+   */
+  html(nodes: Node[], mark = false): string {
     return nodes.map((node) => {
       const def = this.elements.get(node.type);
-      return def ? this.view(def.view, def.props, node.props, node, def, true) : this.html(node.children ?? []);
+      const html = def ? this.view(def.view, def.props, node.props, node, def, true, mark) : this.html(node.children ?? [], mark);
+      return mark && def && !html ? `<div data-gwb-id="${node.id}"></div>` : html;
     }).join('');
   }
 
@@ -108,15 +114,19 @@ export class Compiler {
     return css;
   }
 
-  private view(views: View[], props: Record<string, Rule>, values: Values, node: Node, def: Definition, outer = false): string {
+  private view(views: View[], props: Record<string, Rule>, values: Values, node: Node, def: Definition, outer = false, mark = false): string {
     let html = '';
     for (const view of views) {
       if (view.if !== undefined && read(props, values, view.if) === '') {
-        html += this.view(view.else ?? [], props, values, node, def, outer);
+        html += this.view(view.else ?? [], props, values, node, def, outer, mark);
       } else if (view.tag !== undefined) {
         const tag = typeof view.tag === 'string' ? view.tag : read(props, values, view.tag.prop);
         const classes = outer ? this.classes(node, def) : view.part ? `gp-${view.part}` : '';
         html += `<${tag}${classes && ` class="${classes}"`}`;
+        if (mark) {
+          const text = this.textOf(view.body ?? [], props, values);
+          html += (outer ? ` data-gwb-id="${node.id}"` : '') + (text && values === node.props ? ` data-gwb-text="${node.id} ${text}"` : '');
+        }
         if (outer && node.anchor !== undefined) html += ` id="${node.anchor}"`;
         for (const [name, source] of Object.entries(view.attrs ?? {})) {
           const plain = typeof source === 'string';
@@ -125,18 +135,26 @@ export class Compiler {
           if (value !== '' || (!plain && source.keep)) html += ` ${name}="${escape(value)}"`;
         }
         html += '>';
-        if (!voids.includes(tag)) html += `${this.view(view.body ?? [], props, values, node, def)}</${tag}>`;
+        if (!voids.includes(tag)) html += `${this.view(view.body ?? [], props, values, node, def, false, mark)}</${tag}>`;
       } else if (view.each !== undefined) {
         const rule = props[view.each];
-        for (const item of (values[view.each] ?? rule.default ?? []) as Fields[]) html += this.view(view.body ?? [], rule.props!, item, node, def);
+        for (const item of (values[view.each] ?? rule.default ?? []) as Fields[]) html += this.view(view.body ?? [], rule.props!, item, node, def, false, mark);
       } else if (view.prop !== undefined) {
         const value = read(props, values, view.prop);
         html += ['inline', 'rich', 'html'].includes(props[view.prop]?.kind) ? value : escape(value);
       } else {
-        html += view.children ? this.html(node.children ?? []) : view.raw;
+        html += view.children ? this.html(node.children ?? [], mark) : view.raw;
       }
     }
     return html;
+  }
+
+  /** The property a tag shows as its only content, if it is a text people can type into. */
+  private textOf(body: View[], props: Record<string, Rule>, values: Values): string {
+    if (body.length !== 1) return '';
+    const [view] = body;
+    if (view.if !== undefined && read(props, values, view.if) === '') return this.textOf(view.else ?? [], props, values);
+    return view.prop !== undefined && view.tag === undefined && ['text', 'inline', 'rich'].includes(props[view.prop]?.kind) ? view.prop : '';
   }
 
   private classes(node: Node, def: Definition): string {

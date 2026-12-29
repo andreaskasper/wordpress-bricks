@@ -56,19 +56,34 @@ final class Pages {
 			$args + [ 'methods' => 'GET', 'callback' => fn( \WP_REST_Request $request ) => $this->load( (int) $request['id'] ) ],
 			array_replace( $args, [
 				'methods'  => 'POST',
-				'callback' => fn( \WP_REST_Request $request ) => $this->save( (int) $request['id'], $request['root'], $request['version'] ),
+				'callback' => fn( \WP_REST_Request $request ) => $this->save( (int) $request['id'], $request['root'], $request['version'], array_filter( [ 'post_title' => $request['title'], 'post_status' => $request['publish'] ? 'publish' : null ], 'is_string' ) ),
 				'args'     => $args['args'] + [
 					'root'    => [ 'type' => 'array', 'required' => true ],
 					'version' => [ 'type' => 'string', 'required' => true, 'description' => 'The version this change is based on, empty for a new page.' ],
+					'title'   => [ 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
+					'publish' => [ 'type' => 'boolean', 'default' => false ],
 				],
 			] ),
 		] );
+		register_rest_route( 'gwb/v1', '/pages/(?P<id>\d+)/draft', [
+			array_replace( $args, [
+				'methods'  => 'POST',
+				'callback' => fn( \WP_REST_Request $request ) => $this->save_draft( (int) $request['id'], $request['root'] ),
+				'args'     => $args['args'] + [ 'root' => [ 'type' => 'array', 'required' => true ] ],
+			] ),
+			$args + [ 'methods' => 'DELETE', 'callback' => fn( \WP_REST_Request $request ) => $this->delete_draft( (int) $request['id'] ) ],
+		] );
+		register_rest_route( 'gwb/v1', '/pages/(?P<id>\d+)/lock', $args + [ 'methods' => 'POST', 'callback' => fn( \WP_REST_Request $request ) => [ 'user' => self::lock( (int) $request['id'] ) ] ] );
 	}
 
 	public static function editable( int $id ): bool {
 		/** Post types the builder can edit. */
 		$types = (array) apply_filters( 'gwb_post_types', [ 'page', 'post' ] );
-		return in_array( get_post_type( $id ), $types, true ) && current_user_can( 'edit_post', $id );
+		if ( ! in_array( get_post_type( $id ), $types, true ) || ! current_user_can( 'edit_post', $id ) ) {
+			return false;
+		}
+		// Elementor prints its own version of a page, and our first save would replace the content.
+		return self::built( get_post( $id ) ) || 'builder' !== get_post_meta( $id, '_elementor_edit_mode', true );
 	}
 
 	/** @return array<string, mixed>|\WP_Error */
@@ -79,25 +94,94 @@ final class Pages {
 		} catch ( \UnexpectedValueException $e ) {
 			return new \WP_Error( 'gwb_document', $e->getMessage(), [ 'status' => 409 ] );
 		}
-		return [ 'root' => Document::for_json( $root ), 'version' => $tree ? self::hash( $tree->post_content ) : '' ];
+		$draft = $tree ? self::draft( $tree ) : null;
+		return [
+			'root'    => Document::for_json( $root ),
+			'version' => $tree ? self::hash( $tree->post_content ) : '',
+			'draft'   => $draft && $draft->post_content !== $tree->post_content ? [
+				'root' => Document::for_json( Document::decode( $draft->post_content ) ),
+				'time' => get_post_modified_time( 'c', true, $draft ),
+			] : null,
+		];
+	}
+
+	/** Unsaved changes of the current user, if they are newer than the page. */
+	private static function draft( \WP_Post $tree ): ?\WP_Post {
+		$draft = wp_get_post_autosave( $tree->ID, get_current_user_id() );
+		return $draft && $draft->post_modified_gmt >= $tree->post_modified_gmt ? $draft : null;
+	}
+
+	/**
+	 * Keeps unsaved changes without touching the page visitors see.
+	 *
+	 * @param array<mixed> $root
+	 * @return array{saved: bool}|\WP_Error
+	 */
+	private function save_draft( int $id, array $root ): array|\WP_Error {
+		try {
+			$json = Document::encode( self::clean( $root ) );
+		} catch ( \LengthException ) {
+			return self::too_large();
+		}
+		return self::unfiltered( function () use ( $id, $json ) {
+			$tree = $this->tree( $id );
+			if ( ! $tree ) {
+				$created = wp_insert_post( wp_slash( self::tree_fields( $id, Document::encode( [] ) ) ), true );
+				$tree    = is_wp_error( $created ) ? null : get_post( $created );
+			}
+			if ( ! $tree instanceof \WP_Post ) {
+				return new \WP_Error( 'gwb_draft', __( 'The changes could not be stored.', 'goo1-builder' ), [ 'status' => 500 ] );
+			}
+			$old   = wp_get_post_autosave( $tree->ID, get_current_user_id() );
+			$saved = $old
+				? wp_update_post( wp_slash( [ 'ID' => $old->ID, 'post_content' => $json ] ), true )
+				: _wp_put_post_revision( [ 'ID' => $tree->ID, 'post_content' => $json, 'post_author' => get_current_user_id() ] + $tree->to_array(), true );
+			return is_wp_error( $saved ) ? $saved : [ 'saved' => true ];
+		} );
+	}
+
+	/** @return array{deleted: bool} */
+	private function delete_draft( int $id ): array {
+		$tree  = $this->tree( $id );
+		$draft = $tree ? wp_get_post_autosave( $tree->ID, get_current_user_id() ) : false;
+		return [ 'deleted' => $draft && wp_delete_post_revision( $draft->ID ) ];
+	}
+
+	/** Claims the page for the current user. Returns who else is working on it. */
+	public static function lock( int $id ): string {
+		require_once ABSPATH . 'wp-admin/includes/post.php';
+		$other = wp_check_post_lock( $id );
+		if ( $other ) {
+			return get_userdata( $other )->display_name ?? '?';
+		}
+		wp_set_post_lock( $id );
+		return '';
+	}
+
+	/** Whether the page was made with the builder. */
+	public static function built( ?\WP_Post $post ): bool {
+		return $post && self::attributes( $post );
 	}
 
 	/**
 	 * @param array<mixed> $root
 	 * @param string|null  $version The version the change is based on. Null overwrites whatever is there.
+	 * @param array{post_title?: string, post_status?: string} $fields More fields of the page to change.
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	public function save( int $id, array $root, ?string $version = null ): array|\WP_Error {
+	public function save( int $id, array $root, ?string $version = null, array $fields = [] ): array|\WP_Error {
 		$tree = $this->tree( $id );
 		if ( null !== $version && $version !== ( $tree ? self::hash( $tree->post_content ) : '' ) ) {
 			return new \WP_Error( 'gwb_conflict', __( 'Someone else has changed this page in the meantime.', 'goo1-builder' ), [ 'status' => 409 ] );
 		}
-		$elements = Elements::get();
-		$compiler = new Compiler( $elements );
+		if ( isset( $fields['post_status'] ) && ! current_user_can( 'publish_post', $id ) ) {
+			return new \WP_Error( 'gwb_publish', __( 'You are not allowed to publish this page.', 'goo1-builder' ), [ 'status' => 403 ] );
+		}
+		$compiler = new Compiler( Elements::get() );
 		try {
-			$root = ( new Cleaner( $elements, self::filter( ... ) ) )->clean( $root );
-		} catch ( \LengthException $e ) {
-			return new \WP_Error( 'gwb_size', __( 'The page has too many or too deeply nested elements.', 'goo1-builder' ), [ 'status' => 413 ] );
+			$root = self::clean( $root );
+		} catch ( \LengthException ) {
+			return self::too_large();
 		}
 		$css  = $compiler->css( $root );
 		$html = $compiler->html( $root );
@@ -110,35 +194,60 @@ final class Pages {
 		$attributes = array_filter( [ 'css' => $file, 'doc' => self::hash( $json ), 'js' => $compiler->scripts( $root ) ] );
 		$content    = get_comment_delimited_block_content( self::BLOCK, $attributes, "\n$html\n" );
 
-		// Every value is checked by now. The core filter would damage the JSON.
-		$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
-		kses_remove_filters();
-		try {
-			$saved = wp_insert_post( wp_slash( [
-				'ID'           => $tree->ID ?? 0,
-				'post_type'    => self::TREE,
-				'post_status'  => 'private',
-				'post_parent'  => $id,
-				'post_title'   => "gwb $id",
-				'post_content' => $json,
-			] ), true );
+		$saved = self::unfiltered( function () use ( $id, $tree, $json, $content, $fields ) {
+			$saved = wp_insert_post( wp_slash( [ 'ID' => $tree->ID ?? 0 ] + self::tree_fields( $id, $json ) ), true );
 			if ( ! is_wp_error( $saved ) ) {
 				if ( ! $tree ) {
 					// WordPress keeps no revision of a first version. Restoring the page needs it.
 					wp_save_post_revision( $saved );
 				}
-				$saved = wp_update_post( wp_slash( [ 'ID' => $id, 'post_content' => $content ] ), true );
+				$saved = wp_update_post( wp_slash( [ 'ID' => $id, 'post_content' => $content ] + $fields ), true );
 			}
+			return $saved;
+		} );
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+		$this->delete_draft( $id );
+		self::clean_up( $id, $file, $previous );
+		return [ 'root' => Document::for_json( $root ), 'version' => self::hash( $json ), 'html' => $html, 'css' => $css, 'status' => get_post_status( $id ) ];
+	}
+
+	/** @return array<string, mixed> */
+	private static function tree_fields( int $id, string $json ): array {
+		return [ 'post_type' => self::TREE, 'post_status' => 'private', 'post_parent' => $id, 'post_title' => "gwb $id", 'post_content' => $json ];
+	}
+
+	/**
+	 * @param array<mixed> $root
+	 * @return list<array<string, mixed>>
+	 */
+	private static function clean( array $root ): array {
+		return ( new Cleaner( Elements::get(), self::filter( ... ) ) )->clean( $root );
+	}
+
+	private static function too_large(): \WP_Error {
+		return new \WP_Error( 'gwb_size', __( 'The page has too many or too deeply nested elements.', 'goo1-builder' ), [ 'status' => 413 ] );
+	}
+
+	/**
+	 * Runs a change without the HTML filter of WordPress. It would damage the JSON, and
+	 * every value has been checked by then.
+	 *
+	 * @template T
+	 * @param \Closure(): T $change
+	 * @return T
+	 */
+	private static function unfiltered( \Closure $change ): mixed {
+		$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		kses_remove_filters();
+		try {
+			return $change();
 		} finally {
 			if ( $filtered ) {
 				kses_init_filters();
 			}
 		}
-		if ( is_wp_error( $saved ) ) {
-			return $saved;
-		}
-		self::clean_up( $id, $file, $previous );
-		return [ 'root' => Document::for_json( $root ), 'version' => self::hash( $json ), 'html' => $html, 'css' => $css ];
 	}
 
 	private static function filter( string $kind, string $html ): string {

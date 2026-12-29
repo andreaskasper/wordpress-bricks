@@ -86,7 +86,7 @@
     "text-shadow": "textshadow"
   },
   "groups": {
-    "place": ["display", "position", "top", "right", "bottom", "left", "z-index", "align-self", "flex-grow", "flex-shrink", "order", "width", "max-width", "min-width", "margin-top", "margin-right", "margin-bottom", "margin-left", "opacity"],
+    "place": ["width", "max-width", "min-width", "margin-top", "margin-right", "margin-bottom", "margin-left", "display", "position", "top", "right", "bottom", "left", "z-index", "align-self", "flex-grow", "flex-shrink", "order", "opacity"],
     "layout": ["flex-direction", "flex-wrap", "grid-template-columns", "align-items", "justify-content", "row-gap", "column-gap", "height", "min-height", "overflow"],
     "box": ["padding-top", "padding-right", "padding-bottom", "padding-left", "background-color", "background-image", "background-size", "background-position", "background-repeat", "background-attachment", "border-style", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-color", "border-radius", "box-shadow"],
     "text": ["color", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "text-transform", "text-decoration", "text-align", "text-shadow"]

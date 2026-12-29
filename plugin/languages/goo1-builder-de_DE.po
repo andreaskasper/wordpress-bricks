@@ -82,3 +82,429 @@ msgstr "Die Seite hat zu viele oder zu tief verschachtelte Elemente."
 
 msgid "The stylesheet could not be written to the uploads folder."
 msgstr "Die CSS-Datei konnte nicht in den Uploads-Ordner geschrieben werden."
+
+msgid "%s is working on this page right now."
+msgstr "%s arbeitet gerade an dieser Seite."
+
+msgid "Add item"
+msgstr "Eintrag hinzufügen"
+
+msgid "Add link"
+msgstr "Link einfügen"
+
+msgid "Add"
+msgstr "Hinzufügen"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Align items"
+msgstr "Ausrichtung quer"
+
+msgid "Align self"
+msgstr "Eigene Ausrichtung"
+
+msgid "Alternative text"
+msgstr "Alternativtext"
+
+msgid "Anchor"
+msgstr "Anker"
+
+msgid "Arrangement"
+msgstr "Anordnung"
+
+msgid "Aspect ratio"
+msgstr "Seitenverhältnis"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Background and border"
+msgstr "Hintergrund und Rahmen"
+
+msgid "Background attachment"
+msgstr "Hintergrund-Verankerung"
+
+msgid "Background color"
+msgstr "Hintergrundfarbe"
+
+msgid "Background image"
+msgstr "Hintergrundbild"
+
+msgid "Background position"
+msgstr "Hintergrund-Position"
+
+msgid "Background repeat"
+msgstr "Hintergrund-Wiederholung"
+
+msgid "Background size"
+msgstr "Hintergrund-Größe"
+
+msgid "Bold"
+msgstr "Fett"
+
+msgid "Border color"
+msgstr "Rahmenfarbe"
+
+msgid "Border radius"
+msgstr "Eckenradius"
+
+msgid "Border style"
+msgstr "Rahmenart"
+
+msgid "Border width"
+msgstr "Rahmenbreite"
+
+msgid "Bottom"
+msgstr "Unten"
+
+msgid "Box shadow"
+msgstr "Schatten"
+
+msgid "Button"
+msgstr "Button"
+
+msgid "CSS classes"
+msgstr "CSS-Klassen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Changes kept, not public yet"
+msgstr "Änderungen gesichert, noch nicht öffentlich"
+
+msgid "Choose image"
+msgstr "Bild auswählen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Color"
+msgstr "Farbe"
+
+msgid "Column gap"
+msgstr "Spaltenabstand"
+
+msgid "Container"
+msgstr "Container"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Design"
+msgstr "Gestaltung"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Discard"
+msgstr "Verwerfen"
+
+msgid "Display"
+msgstr "Darstellung"
+
+msgid "Down"
+msgstr "Runter"
+
+msgid "Drag to move"
+msgstr "Zum Verschieben ziehen"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Edit with Bricks"
+msgstr "Mit Bricks bearbeiten"
+
+msgid "Elements"
+msgstr "Elemente"
+
+msgid "Flex direction"
+msgstr "Richtung"
+
+msgid "Flex grow"
+msgstr "Wachsen"
+
+msgid "Flex shrink"
+msgstr "Schrumpfen"
+
+msgid "Flex wrap"
+msgstr "Umbruch"
+
+msgid "Font family"
+msgstr "Schriftart"
+
+msgid "Font size"
+msgstr "Schriftgröße"
+
+msgid "Font style"
+msgstr "Schriftstil"
+
+msgid "Font weight"
+msgstr "Schriftstärke"
+
+msgid "Grid template columns"
+msgstr "Rasterspalten"
+
+msgid "HTML tag"
+msgstr "HTML-Tag"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Italic"
+msgstr "Kursiv"
+
+msgid "Item %s"
+msgstr "Eintrag %s"
+
+msgid "Justify content"
+msgstr "Ausrichtung längs"
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Letter spacing"
+msgstr "Zeichenabstand"
+
+msgid "Line height"
+msgstr "Zeilenhöhe"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Load the other version"
+msgstr "Andere Version laden"
+
+msgid "Margin"
+msgstr "Außenabstand"
+
+msgid "Max width"
+msgstr "Maximale Breite"
+
+msgid "Min height"
+msgstr "Mindesthöhe"
+
+msgid "Min width"
+msgstr "Mindestbreite"
+
+msgid "Name for screen readers"
+msgstr "Name für Screenreader"
+
+msgid "Name in the structure"
+msgstr "Name in der Struktur"
+
+msgid "Name, anchor and classes"
+msgstr "Name, Anker und Klassen"
+
+msgid "New page"
+msgstr "Neue Seite"
+
+msgid "No images found."
+msgstr "Keine Bilder gefunden."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not saved yet, no connection"
+msgstr "Noch nicht gesichert, keine Verbindung"
+
+msgid "Object fit"
+msgstr "Bildanpassung"
+
+msgid "On hover"
+msgstr "Beim Überfahren"
+
+msgid "Opacity"
+msgstr "Deckkraft"
+
+msgid "Open in new tab"
+msgstr "In neuem Tab öffnen"
+
+msgid "Order"
+msgstr "Reihenfolge"
+
+msgid "Overflow"
+msgstr "Überlauf"
+
+msgid "Overwrite with my version"
+msgstr "Mit meiner Version überschreiben"
+
+msgid "Padding"
+msgstr "Innenabstand"
+
+msgid "Page title"
+msgstr "Seitentitel"
+
+msgid "Page with Bricks"
+msgstr "Seite mit Bricks"
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "Part"
+msgstr "Teil"
+
+msgid "Phone"
+msgstr "Handy"
+
+msgid "Pick a color"
+msgstr "Farbe wählen"
+
+msgid "Position and size"
+msgstr "Position und Größe"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+msgid "Published"
+msgstr "Veröffentlicht"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Replace image"
+msgstr "Bild ersetzen"
+
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+msgid "Right"
+msgstr "Rechts"
+
+msgid "Row gap"
+msgstr "Zeilenabstand"
+
+msgid "Same on all sides"
+msgstr "Auf allen Seiten gleich"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid "Saved. Content that is not allowed was removed."
+msgstr "Gespeichert. Nicht erlaubte Inhalte wurden entfernt."
+
+msgid "Saving failed. Your changes are still here."
+msgstr "Speichern fehlgeschlagen. Deine Änderungen sind noch da."
+
+msgid "Saving…"
+msgstr "Speichert …"
+
+msgid "Screen size"
+msgstr "Bildschirmgröße"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Select an element on the page. Double-click a text to change it."
+msgstr "Wähle ein Element auf der Seite aus. Texte änderst du mit einem Doppelklick."
+
+msgid "Someone else has saved this page since you opened it."
+msgstr "Jemand anderes hat diese Seite gespeichert, seit du sie geöffnet hast."
+
+msgid "State"
+msgstr "Zustand"
+
+msgid "Structure"
+msgstr "Struktur"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Text align"
+msgstr "Textausrichtung"
+
+msgid "Text decoration"
+msgstr "Unterstreichung"
+
+msgid "Text shadow"
+msgstr "Textschatten"
+
+msgid "Text transform"
+msgstr "Großschreibung"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "The changes could not be stored."
+msgstr "Die Änderungen konnten nicht gesichert werden."
+
+msgid "The page is empty. Click an element above or drag it onto the page."
+msgstr "Die Seite ist leer. Klicke oben auf ein Element oder ziehe es auf die Seite."
+
+msgid "The plugin this element belongs to is not active. Its data is kept."
+msgstr "Das Plugin zu diesem Element ist nicht aktiv. Die Daten bleiben erhalten."
+
+msgid "There are unsaved changes from %s."
+msgstr "Es gibt nicht gespeicherte Änderungen vom %s."
+
+msgid "This page has content from the WordPress editor. Saving here replaces it. You can get it back from the revisions."
+msgstr "Diese Seite hat Inhalt aus dem WordPress-Editor. Speichern ersetzt ihn. Über die Revisionen bekommst du ihn zurück."
+
+msgid "This theme does not show the page content."
+msgstr "Dieses Theme zeigt den Seiteninhalt nicht an."
+
+msgid "Top"
+msgstr "Oben"
+
+msgid "Typography"
+msgstr "Typografie"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Unsaved changes"
+msgstr "Nicht gespeicherte Änderungen"
+
+msgid "Up"
+msgstr "Hoch"
+
+msgid "Upload"
+msgstr "Hochladen"
+
+msgid "Uploading…"
+msgstr "Wird hochgeladen …"
+
+msgid "View page"
+msgstr "Seite ansehen"
+
+msgid "Whole element"
+msgstr "Ganzes Element"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "You are not allowed to edit this page."
+msgstr "Du darfst diese Seite nicht bearbeiten."
+
+msgid "You are not allowed to publish this page."
+msgstr "Du darfst diese Seite nicht veröffentlichen."
+
+msgid "Z index"
+msgstr "Ebene"

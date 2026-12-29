@@ -8,78 +8,490 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T04:18:53+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
+"POT-Creation-Date: 2026-12-29T04:33:40+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.2\n"
+"Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: goo1-builder.php:3
 msgid "Bricks"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: goo1-builder.php:4
 msgid "https://github.com/andreaskasper/wordpress-bricks"
 msgstr ""
 
 #. Description of the plugin
-#: goo1-builder.php:5
 msgid "Visual website builder that compiles pages to plain HTML and CSS when you save."
 msgstr ""
 
 #. Author of the plugin
-#: goo1-builder.php:9
 msgid "Andreas Kasper"
 msgstr ""
 
 #. Author URI of the plugin
-#: goo1-builder.php:10
 msgid "https://goo1.de"
 msgstr ""
 
-#: src/Pages.php:93
+msgid "Edit with Bricks"
+msgstr ""
+
+msgid "Page with Bricks"
+msgstr ""
+
+msgid "You are not allowed to edit this page."
+msgstr ""
+
+msgid "New page"
+msgstr ""
+
+msgid "The changes could not be stored."
+msgstr ""
+
 msgid "Someone else has changed this page in the meantime."
 msgstr ""
 
-#: src/Pages.php:100
-msgid "The page has too many or too deeply nested elements."
+msgid "You are not allowed to publish this page."
 msgstr ""
 
-#: src/Pages.php:107
 msgid "The stylesheet could not be written to the uploads folder."
 msgstr ""
 
-#: src/Settings.php:38
+msgid "The page has too many or too deeply nested elements."
+msgstr ""
+
 msgid "Settings"
 msgstr ""
 
-#: src/Settings.php:51
-#: src/Settings.php:54
 msgid "Updates"
 msgstr ""
 
-#: src/Settings.php:55
 msgid "Stable versions"
 msgstr ""
 
-#: src/Settings.php:56
 msgid "Preview versions too"
 msgstr ""
 
-#: src/Settings.php:57
 msgid "Preview versions can contain bugs. Use them on test sites only."
 msgstr ""
 
-#: src/Updater/Updater.php:75
+#, php-format
+msgid "%s is working on this page right now."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add item"
+msgstr ""
+
+msgid "Add link"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Align items"
+msgstr ""
+
+msgid "Align self"
+msgstr ""
+
+msgid "Alternative text"
+msgstr ""
+
+msgid "Anchor"
+msgstr ""
+
+msgid "Arrangement"
+msgstr ""
+
+msgid "Aspect ratio"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Background and border"
+msgstr ""
+
+msgid "Background attachment"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "Background image"
+msgstr ""
+
+msgid "Background position"
+msgstr ""
+
+msgid "Background repeat"
+msgstr ""
+
+msgid "Background size"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Border color"
+msgstr ""
+
+msgid "Border radius"
+msgstr ""
+
+msgid "Border style"
+msgstr ""
+
+msgid "Border width"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Box shadow"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "CSS classes"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Changes kept, not public yet"
+msgstr ""
+
+msgid "Choose image"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "Column gap"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Design"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Drag to move"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Elements"
+msgstr ""
+
+msgid "Flex direction"
+msgstr ""
+
+msgid "Flex grow"
+msgstr ""
+
+msgid "Flex shrink"
+msgstr ""
+
+msgid "Flex wrap"
+msgstr ""
+
+msgid "Font family"
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Font style"
+msgstr ""
+
+msgid "Font weight"
+msgstr ""
+
+msgid "Grid template columns"
+msgstr ""
+
+msgid "HTML tag"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Height"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+#, php-format
+msgid "Item %s"
+msgstr ""
+
+msgid "Justify content"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Letter spacing"
+msgstr ""
+
+msgid "Line height"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Load the other version"
+msgstr ""
+
+msgid "Margin"
+msgstr ""
+
+msgid "Max width"
+msgstr ""
+
+msgid "Min height"
+msgstr ""
+
+msgid "Min width"
+msgstr ""
+
+msgid "Name for screen readers"
+msgstr ""
+
+msgid "Name in the structure"
+msgstr ""
+
+msgid "Name, anchor and classes"
+msgstr ""
+
+msgid "No images found."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Not saved yet, no connection"
+msgstr ""
+
+msgid "Object fit"
+msgstr ""
+
+msgid "On hover"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Open in new tab"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Overflow"
+msgstr ""
+
+msgid "Overwrite with my version"
+msgstr ""
+
+msgid "Padding"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Page title"
+msgstr ""
+
+msgid "Part"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Pick a color"
+msgstr ""
+
+msgid "Position"
+msgstr ""
+
+msgid "Position and size"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Publish"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Replace image"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Row gap"
+msgstr ""
+
+msgid "Same on all sides"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saved. Content that is not allowed was removed."
+msgstr ""
+
+msgid "Saving failed. Your changes are still here."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Screen size"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Select an element on the page. Double-click a text to change it."
+msgstr ""
+
+msgid "Someone else has saved this page since you opened it."
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Structure"
+msgstr ""
+
+msgid "Tablet"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Text align"
+msgstr ""
+
+msgid "Text decoration"
+msgstr ""
+
+msgid "Text shadow"
+msgstr ""
+
+msgid "Text transform"
+msgstr ""
+
+msgid "The page is empty. Click an element above or drag it onto the page."
+msgstr ""
+
+msgid "The plugin this element belongs to is not active. Its data is kept."
+msgstr ""
+
+#, php-format
+msgid "There are unsaved changes from %s."
+msgstr ""
+
+msgid "This page has content from the WordPress editor. Saving here replaces it. You can get it back from the revisions."
+msgstr ""
+
+msgid "This theme does not show the page content."
+msgstr ""
+
+msgid "Top"
+msgstr ""
+
+msgid "Typography"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Uploading…"
+msgstr ""
+
+msgid "View page"
+msgstr ""
+
+msgid "Whole element"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "Z index"
+msgstr ""
+
 msgid "The update information could not be loaded."
 msgstr ""
 
-#: src/Updater/Updater.php:106
 msgid "The signature of this version could not be loaded, so it was not installed."
 msgstr ""
 
-#: src/Updater/Updater.php:115
 msgid "The downloaded file does not match its signature and was not installed."
 msgstr ""

@@ -20,7 +20,7 @@ $tree    = fn( int $id ) => get_posts( [ 'post_type' => 'gwb_doc', 'post_parent'
 
 wp_set_current_user( 1 );
 $id = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Built', 'post_author' => 1 ] );
-$check( 'a new page loads empty', $call( 'GET', $id )->get_data(), [ 'root' => [], 'version' => '' ] );
+$check( 'a new page loads empty', $call( 'GET', $id )->get_data(), [ 'root' => [], 'version' => '', 'draft' => null ] );
 $first = $call( 'POST', $id, [ 'version' => '', 'root' => [ $heading( 'It\'s "one" \\ & :) Wordpress' ) ] ] )->get_data();
 $check( 'saving returns the compiled page', $first['html'] ?? $first, '<h2 class="g-abc123">It\'s "one" \\ &amp; :) Wordpress</h2>' );
 $check( 'the stored tree is the returned one', $call( 'GET', $id )->get_data()['version'], $first['version'] );
@@ -36,6 +36,42 @@ $check( 'cached pages keep their old stylesheet', is_file( "$dir$old.css" ) );
 touch( "$dir$old.css", time() - YEAR_IN_SECONDS );
 $call( 'POST', $id, [ 'version' => $second['version'], 'root' => [ $heading( 'Three', '#654321' ) ] ] );
 $check( 'after that it is removed', is_file( "$dir$old.css" ), false );
+
+// what the editor needs besides saving
+$sub = function ( string $method, int $id, string $path, array $body = [] ): WP_REST_Response {
+	$request = new WP_REST_Request( $method, "/gwb/v1/pages/$id/$path" );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_body( wp_json_encode( $body ) );
+	return rest_do_request( $request );
+};
+$page    = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Draft', 'post_author' => 1 ] );
+$saved   = $call( 'POST', $page, [ 'version' => '', 'title' => 'Title & more', 'root' => [ $heading( 'Public' ) ] ] )->get_data();
+$check( 'saving changes the title and keeps the status', [ get_post( $page )->post_title, $saved['status'] ?? $saved ], [ 'Title & more', 'draft' ] );
+$check( 'a draft of the changes is kept', $sub( 'POST', $page, 'draft', [ 'root' => [ $heading( 'Unsaved' ) ] ] )->get_status(), 200 );
+$loaded = json_decode( (string) wp_json_encode( $call( 'GET', $page )->get_data() ), true );
+$check( 'the draft is offered and the page unchanged', [ $loaded['draft']['root'][0]['props']['text'] ?? '', $loaded['root'][0]['props']['text'], $loaded['version'] ], [ 'Unsaved', 'Public', $saved['version'] ] );
+$sub( 'POST', $page, 'draft', [ 'root' => [ $heading( 'Unsaved two' ) ] ] );
+$author = wp_insert_user( [ 'user_login' => 'writer', 'user_pass' => 'x', 'role' => 'contributor' ] );
+$editor = wp_insert_user( [ 'user_login' => 'second', 'user_pass' => 'x', 'role' => 'editor' ] );
+$check( 'the page is locked by the first user', $sub( 'POST', $page, 'lock' )->get_data(), [ 'user' => '' ] );
+wp_set_current_user( $editor );
+$check( 'another user sees no foreign draft', $call( 'GET', $page )->get_data()['draft'], null );
+$check( 'another user sees who is working', '' !== $sub( 'POST', $page, 'lock' )->get_data()['user'] );
+wp_set_current_user( $author );
+$check( 'a stranger may do nothing', [ $call( 'GET', $page )->get_status(), $call( 'POST', $page, [ 'version' => $saved['version'], 'root' => [] ] )->get_status(), $sub( 'POST', $page, 'draft', [ 'root' => [] ] )->get_status() ], [ 403, 403, 403 ] );
+$own = wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Own', 'post_author' => $author ] );
+$check( 'a contributor cannot publish', $call( 'POST', $own, [ 'version' => '', 'publish' => true, 'root' => [ $heading( 'x' ) ] ] )->get_status(), 403 );
+$check( 'nothing was saved by that', get_post( $own )->post_content, '' );
+$check( 'without the right to HTML scripts are removed', str_contains( wp_json_encode( $call( 'POST', $own, [ 'version' => '', 'root' => [ [ 'id' => 'aaaaaa', 'type' => 'text', 'props' => [ 'text' => '<p onclick="x()">a</p><script>x()</script>' ], 'styles' => (object) [] ] ] ] )->get_data() ), 'onclick' ), false );
+wp_set_current_user( 1 );
+$done = $call( 'POST', $page, [ 'version' => $saved['version'], 'publish' => true, 'root' => [ $heading( 'Now' ) ] ] )->get_data();
+$check( 'publishing works and removes the draft', [ $done['status'] ?? $done, get_post( $page )->post_status, $call( 'GET', $page )->get_data()['draft'] ], [ 'publish', 'publish', null ] );
+$content = get_post( $page )->post_content;
+wp_update_post( [ 'ID' => $page, 'post_title' => 'Renamed' ] );
+$check( 'changing the title elsewhere keeps the content', get_post( $page )->post_content, $content );
+update_post_meta( $own, '_elementor_edit_mode', 'builder' );
+wp_update_post( [ 'ID' => $own, 'post_content' => 'by Elementor' ] );
+$check( 'pages of Elementor are left alone', $call( 'GET', $own )->get_status(), 403 );
 
 // restoring a revision of the page brings the tree back too
 foreach ( wp_get_post_revisions( $id ) as $revision ) {

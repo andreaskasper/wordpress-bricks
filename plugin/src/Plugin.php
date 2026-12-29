@@ -9,6 +9,7 @@ final class Plugin {
 	public static function boot(): void {
 		( new Updater() )->register();
 		( new Pages() )->register();
+		( new Editor() )->register();
 		if ( is_admin() ) {
 			( new Settings() )->register();
 		}

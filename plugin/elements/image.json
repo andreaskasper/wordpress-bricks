@@ -2,8 +2,8 @@
   "type": "image",
   "label": "Image",
   "props": {
-    "image": { "kind": "image" },
-    "link": { "kind": "link" }
+    "image": { "label": "Image", "kind": "image" },
+    "link": { "label": "Link", "kind": "link" }
   },
   "view": [{
     "if": "link.url",

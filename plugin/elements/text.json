@@ -1,7 +1,7 @@
 {
   "type": "text",
   "label": "Text",
-  "props": { "text": { "kind": "rich", "default": "<p>Text</p>" } },
+  "props": { "text": { "label": "Text", "kind": "rich", "default": "<p>Text</p>" } },
   "view": [{ "tag": "div", "body": [{ "prop": "text" }] }],
   "styles": { "": ["@place", "@box", "@text"] }
 }

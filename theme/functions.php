@@ -31,5 +31,7 @@ add_action( 'wp_enqueue_scripts', static function (): void {
 /** Pages made with the builder bring their own heading and use the full width. */
 function is_builder_page(): bool {
 	$page = is_singular() ? get_queried_object() : null;
-	return $page instanceof \WP_Post && str_starts_with( $page->post_content, '<!-- wp:gwb/page ' );
+	$built = $page instanceof \WP_Post && str_starts_with( $page->post_content, '<!-- wp:gwb/page ' );
+	/** The plugin sets this while a page is being edited. */
+	return (bool) apply_filters( 'gwb_is_builder_page', $built );
 }

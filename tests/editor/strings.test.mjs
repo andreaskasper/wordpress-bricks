@@ -1,0 +1,21 @@
+// Every text of the editor must be in plugin/src/strings.php, or it could not be translated.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+export function used() {
+  const texts = new Set(['Top', 'Right', 'Bottom', 'Left', 'Margin', 'Padding', 'Border width', 'Desktop', 'Tablet', 'Phone', 'Position and size', 'Arrangement', 'Background and border', 'Typography']);
+  for (const file of readdirSync(new URL('../../editor/src', import.meta.url)).filter((f) => f.endsWith('.tsx')))
+    for (const [, inner] of read(`editor/src/${file}`).matchAll(/\bt\(((?:[^()']|\([^()]*\)|'(?:[^'\\]|\\.)*')*)\)/g))
+      for (const [, text] of inner.matchAll(/'((?:[^'\\]|\\.)+)'/g)) if (/^[A-Z%]/.test(text)) texts.add(text);
+  const labels = (value) => { if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) if (k === 'label' && typeof v === 'string') texts.add(v); else labels(v); };
+  for (const file of readdirSync(new URL('../../plugin/elements', import.meta.url))) labels(JSON.parse(read(`plugin/elements/${file}`)));
+  for (const name of Object.keys(JSON.parse(read('plugin/elements/styles.json')).props))
+    if (!/^(margin|padding|border)-(top|right|bottom|left)/.test(name)) texts.add(name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' '));
+  return [...texts].sort();
+}
+test('all texts can be translated', () => {
+  const listed = [...read('plugin/src/strings.php').matchAll(/^\t'(.+?)'\s+=> __\( '(.+?)', 'goo1-builder' \),$/gm)].map(([, key, text]) => { assert.equal(key, text); return key; });
+  assert.deepEqual(listed.sort(), used());
+});

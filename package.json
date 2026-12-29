@@ -2,8 +2,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "esbuild editor/src/editor.tsx --bundle --minify --target=es2022 --outdir=plugin/build --jsx=automatic --jsx-import-source=preact --legal-comments=none",
     "check": "tsc --noEmit",
-    "golden": "node --test tests/golden/*.test.mjs"
+    "golden": "node --test tests/golden/*.test.mjs",
+    "unit": "node --test tests/editor/*.test.mjs"
   },
-  "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.0.0" }
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "preact": "^11.3.0",
+    "typescript": "^5.0.0"
+  }
 }

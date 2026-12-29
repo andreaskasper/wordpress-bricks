@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run golden
+      - run: npm run unit
 
   wordpress:
     name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}
@@ -40,6 +41,7 @@ jobs:
         with: { php-version: '${{ matrix.php }}', extensions: 'mysqli, sodium, zip', tools: 'composer, wp-cli', coverage: none }
       - run: composer install --no-interaction --no-progress
       - run: composer unit
+      - run: npm ci && npm run build
       - name: Install, update and render in a real WordPress
         env: { WP: '${{ matrix.wp }}', DB_HOST: 127.0.0.1, DB_USER: root, DB_PASS: root, DB_NAME: wptest }
         run: |

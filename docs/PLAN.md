@@ -204,7 +204,7 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M2 Übersetzer.** ([Format](FORMAT.md)) Datenformat mit Versionsnummer, Element-Schnittstelle, HTML-
       und CSS-Ausgabe, Leistungsgrenzen im Build. Das Format wird gegen echte
       Elementor-Seiten geprüft.
-- [ ] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.
+- [x] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.
 - [ ] **M4 Grundelemente.** Container, Raster und die 13 Elemente aus der Tabelle, Formular noch ohne Versand.
 - [ ] **M5 Gestaltung.** Globale Stile, Klassen, Bildschirmgrößen, wiederverwendbare
       Abschnitte, einfache Ansicht für Kunden. Danach erste Vorabversion.

@@ -6,12 +6,10 @@ A visual page builder for WordPress whose finished pages carry almost no
 builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
-> **Status: early development.** The plugin and theme install and update, and
-> pages can be compiled, but there is no editor yet. The plan is in
-> [docs/PLAN.md](docs/PLAN.md), the decisions behind it are in
-> [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (both German).
->
-> This project is not affiliated with Bricks Builder (bricksbuilder.io).
+> **Status: early development.** Pages can be built in the visual editor with five
+> elements: container, heading, text, image and button. More elements, colors and fonts
+> for the whole site, headers and footers follow, see the [plan](docs/PLAN.md). The
+> format may still change, so please do not use it on live websites yet.
 
 ## Why
 

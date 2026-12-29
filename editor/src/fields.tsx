@@ -1,0 +1,177 @@
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { validUrl } from './clean';
+import type { Breakpoint, Definition, Fields, Node, Rule, Value, Values } from './compiler';
+import { styleKey } from './compiler';
+import { compiler, data, request, t, words } from './env';
+
+type Set = (value: Value | undefined, key: string) => void;
+
+function Row({ label, id, children }: { label: string; id: string; children: ComponentChildren }) {
+  return <div class="row"><label for={id}>{label}</label>{children}</div>;
+}
+
+/** An input that hands on only valid values and shows when what it holds is not one. */
+function Checked({ id, value, placeholder, label, check, set }: { id?: string; value: string; placeholder?: string; label?: string; check: (v: string) => string | null; set: (v: string) => void }) {
+  const [draft, setDraft] = useState(value), active = useRef(false);
+  useEffect(() => { if (!active.current) setDraft(value); }, [value]);
+  const bad = draft.trim() !== '' && check(draft.trim()) === null;
+  return <input id={id} aria-label={label} value={draft} placeholder={placeholder} aria-invalid={bad} spellcheck={false}
+    onFocus={() => { active.current = true; }}
+    onBlur={() => { active.current = false; setDraft(value); }}
+    onInput={(e) => { const v = e.currentTarget.value; setDraft(v); const ok = v.trim() === '' ? '' : check(v.trim()); if (ok !== null) set(ok); }} />;
+}
+
+/* ---------- content ---------- */
+
+export function Content({ node, def, set }: { node: Node; def: Definition; set: Set }) {
+  return <>{Object.entries(def.props).map(([name, rule]) => <Field key={name} name={name} rule={rule} value={node.props[name]} set={(v, k) => set(v === undefined ? undefined : v, `${name} ${k}`)} />)}</>;
+}
+
+function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Value | undefined; set: Set }) {
+  const id = useId(), label = rule.label ? t(rule.label) : words(name), now = (value ?? rule.default ?? '') as string;
+  switch (rule.kind) {
+    case 'enum':
+      return <Row label={label} id={id}><select id={id} value={now} onChange={(e) => set(e.currentTarget.value, '')}>{rule.values!.map((v) => <option value={v}>{v}</option>)}</select></Row>;
+    case 'bool':
+      return <Row label={label} id={id}><input id={id} type="checkbox" checked={now === '1'} onChange={(e) => set(e.currentTarget.checked ? '1' : '', '')} /></Row>;
+    case 'number':
+      return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/.test(v) ? v : null)} set={(v) => set(v || undefined, 'typing')} /></Row>;
+    case 'url':
+      return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (validUrl(v) ? v : null)} set={(v) => set(v, 'typing')} /></Row>;
+    case 'link':
+      return <Link label={label} value={(value ?? rule.default ?? {}) as Fields} set={set} />;
+    case 'image':
+      return <Image label={label} value={(value ?? rule.default ?? {}) as Fields} set={set} />;
+    case 'list':
+      return <List label={label} rule={rule} items={(value ?? rule.default ?? []) as Fields[]} set={set} />;
+    case 'text':
+      return <Row label={label} id={id}><input id={id} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></Row>;
+    default:
+      return <div class="row tall"><label for={id}>{label}</label><textarea id={id} rows={rule.kind === 'inline' ? 2 : 6} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></div>;
+  }
+}
+
+function Link({ label, value, set }: { label: string; value: Fields; set: Set }) {
+  const id = useId();
+  return <fieldset><legend>{label}</legend>
+    <Row label={t('Address')} id={id}><Checked id={id} value={value.url ?? ''} placeholder="https://" check={(v) => (validUrl(v) ? v : null)} set={(url) => set({ ...value, url }, 'url')} /></Row>
+    <Row label={t('Open in new tab')} id={`${id}t`}><input id={`${id}t`} type="checkbox" checked={value.target === '_blank'} onChange={(e) => { const { target, ...rest } = value; set(e.currentTarget.checked ? { ...rest, target: '_blank' } : rest, 'target'); }} /></Row>
+  </fieldset>;
+}
+
+function Image({ label, value, set }: { label: string; value: Fields; set: Set }) {
+  const id = useId(), [open, setOpen] = useState(false);
+  return <fieldset><legend>{label}</legend>
+    {value.url ? <img class="preview" src={value.url} alt="" /> : null}
+    <div class="buttons"><button onClick={() => setOpen(true)}>{t(value.url ? 'Replace image' : 'Choose image')}</button>
+      {value.url ? <button onClick={() => set({}, '')}>{t('Remove')}</button> : null}</div>
+    {value.url ? <Row label={t('Alternative text')} id={id}><input id={id} value={value.alt ?? ''} onInput={(e) => set({ ...value, alt: e.currentTarget.value }, 'alt')} /></Row> : null}
+    {open ? <MediaPicker close={() => setOpen(false)} pick={(image) => { set(image, ''); setOpen(false); }} /> : null}
+  </fieldset>;
+}
+
+function List({ label, rule, items, set }: { label: string; rule: Rule; items: Fields[]; set: Set }) {
+  const swap = (a: number, b: number) => { const next = [...items]; [next[a], next[b]] = [next[b], next[a]]; set(next, ''); };
+  return <fieldset><legend>{label}</legend>
+    {items.map((item, i) => <details key={i}><summary>{String(Object.values(item).find((v) => typeof v === 'string' && v) ?? t('Item %s', String(i + 1))).replace(/<[^>]*>/g, '')}</summary>
+      {Object.entries(rule.props!).map(([name, sub]) => <Field key={name} name={name} rule={sub} value={(item as Values)[name]} set={(v, k) => { const next = { ...(item as Values) }; if (v === undefined) delete next[name]; else next[name] = v; set(items.with(i, next as Fields), `${i} ${name} ${k}`); }} />)}
+      <div class="buttons"><button disabled={!i} onClick={() => swap(i, i - 1)}>{t('Up')}</button><button disabled={i === items.length - 1} onClick={() => swap(i, i + 1)}>{t('Down')}</button><button onClick={() => set(items.toSpliced(i, 1), '')}>{t('Remove')}</button></div>
+    </details>)}
+    <button onClick={() => set([...items, {}], '')}>{t('Add item')}</button></fieldset>;
+}
+
+interface Media { id: number; source_url: string; alt_text: string; title: { rendered: string }; media_details?: { width?: number; height?: number; sizes?: Record<string, { source_url: string }> } }
+
+function MediaPicker({ pick, close }: { pick: (image: Fields) => void; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null), [items, setItems] = useState<Media[] | null>(null), [search, setSearch] = useState(''), [problem, setProblem] = useState('');
+  const use = (m: Media) => pick({ id: String(m.id), url: m.source_url, alt: m.alt_text, ...(m.media_details?.width ? { width: String(m.media_details.width), height: String(m.media_details.height) } : {}) });
+  const address = (query: string) => `${data.media}${data.media.includes('?') ? '&' : '?'}${query}`;
+  useEffect(() => dialog.current!.showModal(), []);
+  useEffect(() => {
+    let current = true;
+    const wait = setTimeout(() => request<Media[]>(address(`media_type=image&per_page=60&search=${encodeURIComponent(search)}`)).then((list) => { if (current) setItems(list); }, (e) => { if (current) setProblem(e.message); }), search ? 300 : 0);
+    return () => { current = false; clearTimeout(wait); };
+  }, [search]);
+  async function upload(file: File) {
+    setProblem(t('Uploading…'));
+    const form = new FormData();
+    form.append('file', file);
+    try {
+      use(await request<Media>(data.media, 'POST', form));
+    } catch (e) { setProblem((e as Error).message); }
+  }
+  return <dialog ref={dialog} class="media" aria-label={t('Choose image')} onClose={close}>
+    <header><h2>{t('Choose image')}</h2><input type="search" aria-label={t('Search')} placeholder={t('Search')} value={search} onInput={(e) => setSearch(e.currentTarget.value)} />
+      {data.upload ? <label class="button">{t('Upload')}<input type="file" accept="image/*" onChange={(e) => { const file = e.currentTarget.files?.[0]; if (file) upload(file); }} /></label> : null}
+      <button onClick={() => dialog.current!.close()}>{t('Close')}</button></header>
+    {problem ? <p role="status">{problem}</p> : null}
+    {items && !items.length ? <p>{t('No images found.')}</p> : null}
+    <div class="grid">{items?.map((m) => <button key={m.id} title={m.title.rendered} onClick={() => use(m)}><img src={m.media_details?.sizes?.thumbnail?.source_url ?? m.source_url} alt={m.alt_text || m.title.rendered} loading="lazy" /></button>)}</div>
+  </dialog>;
+}
+
+/* ---------- design ---------- */
+
+const sides = ['top', 'right', 'bottom', 'left'];
+const titles: Record<string, string> = { place: 'Position and size', layout: 'Arrangement', box: 'Background and border', text: 'Typography' };
+const larger: Record<Breakpoint, Breakpoint[]> = { base: [], md: ['base'], sm: ['md', 'base'] };
+
+/** 12 becomes 12px where a length is expected. */
+export function styleValue(name: string, value: string): string | null {
+  if (compiler.validStyle(name, value)) return value;
+  const px = `${value.replace(',', '.')}px`;
+  return /^-?[0-9]+([.,][0-9]+)?$/.test(value) && compiler.validStyle(name, px) ? px : null;
+}
+
+export function Design({ node, def, breakpoint, set }: { node: Node; def: Definition; breakpoint: Breakpoint; set: (key: string, changes: Record<string, string>) => void }) {
+  const parts = Object.keys(def.styles);
+  const [chosen, setPart] = useState(''), [state, setState] = useState('');
+  const part = parts.includes(chosen) ? chosen : parts[0] ?? '';
+  const allowed = def.styles[part] ?? [], key = styleKey(part, breakpoint, state), own = node.styles[key] ?? {};
+  const inherited = (name: string) => {
+    for (const bp of state ? [breakpoint, ...larger[breakpoint]] : larger[breakpoint]) {
+      const value = (state && bp !== breakpoint ? node.styles[styleKey(part, bp, state)]?.[name] : undefined) ?? node.styles[styleKey(part, bp, '')]?.[name];
+      if (value) return value;
+    }
+    const base = def.base[part] ?? {}, side = /^(margin|padding)-(top|right|bottom|left)$/.exec(name);
+    if (base[name] || !side || !base[side[1]]) return base[name] ?? '';
+    const all = base[side[1]].split(' '), at = sides.indexOf(side[2]);
+    return all[at] ?? all[at - 2] ?? all[0];
+  };
+  const used = new Set<string>();
+  const groups = Object.entries(data.definition.groups).map(([name, all]) => [titles[name] ?? words(name), all.filter((p) => allowed.includes(p) && !used.has(p) && used.add(p))] as const);
+  const rest = allowed.filter((p) => !used.has(p));
+  if (rest.length) groups[0]?.[1].push(...rest);
+  const put = (changes: Record<string, string>) => set(key, changes);
+  return <>
+    {parts.length > 1 ? <div class="buttons" role="group" aria-label={t('Part')}>{parts.map((p) => <button aria-pressed={p === part} onClick={() => setPart(p)}>{p ? words(p) : t('Whole element')}</button>)}</div> : null}
+    <div class="buttons" role="group" aria-label={t('State')}><button aria-pressed={!state} onClick={() => setState('')}>{t('Normal')}</button><button aria-pressed={state === 'hover'} onClick={() => setState('hover')}>{t('On hover')}</button></div>
+    {groups.filter(([, list]) => list.length).map(([title, list]) => <details key={title} open={title !== titles.place || list.some((p) => own[p])}><summary>{t(title)}</summary>
+      {list.map((name) => {
+        const side = /^(margin|padding|border)-(top|right|bottom|left)(-width)?$/.exec(name);
+        if (side) return side[2] === 'top' ? <Sides key={name + key} kind={side[1]} end={side[3] ?? ''} own={own} inherited={inherited} put={put} /> : null;
+        return <Style key={name + key} name={name} value={own[name] ?? ''} inherited={inherited(name)} set={(v) => put({ [name]: v })} />;
+      })}</details>)}
+  </>;
+}
+
+function Style({ name, value, inherited, set }: { name: string; value: string; inherited: string; set: (v: string) => void }) {
+  const id = useId(), rule = data.definition.rules[name], kind = data.definition.kinds[name];
+  if (Array.isArray(rule)) return <Row label={words(name)} id={id}><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v}</option>)}</select></Row>;
+  const field = <Checked id={id} value={value} placeholder={inherited} check={(v) => styleValue(name, v)} set={set} />;
+  if (kind !== 'color') return <Row label={words(name)} id={id}>{field}</Row>;
+  const shown = value || inherited, hex = /^#[0-9a-f]{6}/i.test(shown) ? shown.slice(0, 7) : /^#[0-9a-f]{3,4}$/i.test(shown) ? `#${[...shown.slice(1, 4)].map((c) => c + c).join('')}` : '#000000';
+  return <Row label={words(name)} id={id}><span class="color"><input type="color" aria-label={t('Pick a color')} class={shown ? '' : 'unset'} value={hex} onInput={(e) => set(e.currentTarget.value)} />{field}</span></Row>;
+}
+
+function Sides({ kind, end, own, inherited, put }: { kind: string; end: string; own: Record<string, string>; inherited: (name: string) => string; put: (changes: Record<string, string>) => void }) {
+  const names = sides.map((side) => `${kind}-${side}${end}`), values = names.map((n) => own[n] ?? '');
+  const [linked, setLinked] = useState(values.every((v) => v === values[0]));
+  const label = words(`${kind}${end}`);
+  return <div class="sides" role="group" aria-label={label}><span>{label}</span>
+    <button class="link" aria-pressed={linked} title={t('Same on all sides')} aria-label={t('Same on all sides')} onClick={() => setLinked(!linked)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 9l2-2M6 5l1.5-1.5a2.5 2.5 0 013.5 3.5L9.500 8.500M10 11l-1.500 1.500A2.500 2.500 0 015 9l1.500-1.500" /></svg></button>
+    {names.map((name, i) => <Checked key={name} label={`${label}: ${words(sides[i])}`} value={values[i]} placeholder={inherited(name) || words(sides[i])} check={(v) => styleValue(name, v)} set={(v) => put(linked ? Object.fromEntries(names.map((n) => [n, v])) : { [name]: v })} />)}
+  </div>;
+}
+
