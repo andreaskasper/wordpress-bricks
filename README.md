@@ -8,8 +8,11 @@ HTML and one small stylesheet.
 
 > **Status: early development.** Pages can be built in the visual editor with five
 > elements: container, heading, text, image and button. More elements, colors and fonts
-> for the whole site, headers and footers follow, see the [plan](docs/PLAN.md). The
+> for the whole site, headers and footers follow, see the
+> [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
+>
+> This project is not affiliated with Bricks Builder (bricksbuilder.io).
 
 ## Why
 
