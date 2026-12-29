@@ -1,54 +1,24 @@
-name: Test
-
-on:
-  pull_request:
-  push:
-    # release.yml runs these tests on main
-    branches-ignore: [main]
-  workflow_call:
-
-permissions:
-  contents: read
-
+name: Debug
+on: { push: { branches: [debug-php81] } }
+permissions: { contents: read }
 jobs:
-  code:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
-        with: { php-version: '8.3', tools: composer }
-      - run: composer install --no-interaction --no-progress
-      - run: composer stan -- --no-progress
-      - run: python3 tools/po.py
-      - run: npm ci
-      - run: npm run check
-      - run: npm run golden
-      - run: npm run unit
-
   wordpress:
-    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}
+    name: jit ${{ matrix.jit }} ${{ matrix.n }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { php: '8.1', wp: '7.1' }
-          - { php: '8.3', wp: '7.2' }
-          - { php: '8.5', wp: '7.2' }
+      matrix: { jit: ['on', 'off'], n: [1, 2, 3, 4, 5] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
-        with: { php-version: '${{ matrix.php }}', extensions: 'mysqli, sodium, zip', tools: 'composer, wp-cli', coverage: none }
-      - run: composer install --no-interaction --no-progress
+        with: { php-version: '8.1', extensions: 'mysqli, sodium, zip', tools: 'composer, wp-cli', coverage: none }
+      - run: php -i | grep -iE 'jit|opcache.enable'
       - run: npm ci && npm run build
-      # Needs the icons of the build
-      - run: composer unit
-      - name: Install, update and render in a real WordPress
-        env: { WP: '${{ matrix.wp }}', DB_HOST: 127.0.0.1, DB_USER: root, DB_PASS: root, DB_NAME: wptest }
+      - env: { SERVER_ARGS: "${{ matrix.jit == 'off' && '-d opcache.jit=disable -d opcache.jit_buffer_size=0' || '' }}", DB_HOST: 127.0.0.1, DB_USER: root, DB_PASS: root, DB_NAME: wptest }
         run: |
           sudo systemctl start mysql
           mysql -h127.0.0.1 -uroot -proot -e 'create database wptest'
-          git clone -q --depth 1 --branch "$WP" https://github.com/WordPress/WordPress "$RUNNER_TEMP/wp"
+          git clone -q --depth 1 --branch 7.1 https://github.com/WordPress/WordPress "$RUNNER_TEMP/wp"
           curl -fsSLo "$RUNNER_TEMP/woo.zip" https://github.com/woocommerce/woocommerce/releases/download/11.4.1/woocommerce.zip
           unzip -q "$RUNNER_TEMP/woo.zip" -d "$RUNNER_TEMP/wp/wp-content/plugins"
           WP_SRC="$RUNNER_TEMP/wp" tests/integration/run.sh

@@ -6,7 +6,7 @@ set -euo pipefail
 export WP_CLI_ALLOW_ROOT=1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=$(mktemp -d); export WP_CLI_CACHE_DIR=$WORK/cache; SITE=$WORK/site; REL=$WORK/web/releases; PORT=${PORT:-8099}; SPORT=${SPORT:-8098}
-trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$WORK"' EXIT
+trap 'c=$?; if [ $c != 0 ] && [ -n "${SERVER:-}" ]; then if ! kill -0 $SERVER 2>/dev/null; then wait $SERVER; echo "SERVER DIED $?"; fi; tail -4 "$WORK/server.log"; fi; kill $(jobs -p) 2>/dev/null; rm -rf "$WORK"' EXIT
 BASE=http://localhost:$PORT/releases/
 pass=0
 ok() { pass=$((pass + 1)); echo "ok   $1"; }
@@ -101,7 +101,8 @@ is 'update from beta channel' "$(pv) $(tv)" '0.1.0 0.1.0'
 mv "$REL" "$REL.off"; is 'unreachable server gives no offer and no error' "$(offer)" 'none none'; mv "$REL.off" "$REL"
 
 # front end
-php -S "localhost:$SPORT" -t "$SITE" >/dev/null 2>&1 &
+php $SERVER_ARGS -S "localhost:$SPORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+SERVER=$!
 sleep 1
 id=$(w post create --post_type=page --post_status=publish --post_title='Built page' --post_content='<!-- wp:gwb/page {"css":"1-000000000000"} --><h1>Built</h1><!-- /wp:gwb/page -->' --porcelain)
 for url in / '/?p=1' "/?page_id=$id" '/?s=hello' '/?s=nothinghere' '/?p=99999' '/?cat=1'; do
