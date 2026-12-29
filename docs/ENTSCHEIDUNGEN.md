@@ -1,14 +1,12 @@
 # Entscheidungen
 
-Ergebnis der Fragerunde zum [Plan](PLAN.md). Wo beide voneinander abweichen,
-gilt diese Datei. Nach der letzten Frage wird der Plan angepasst.
+Ergebnis der Fragerunde vom 29.12.2026 zum [Plan](PLAN.md). Alle zehn Fragen sind
+beantwortet, der Plan ist angepasst.
 
-## Entschieden
-
-### 1. Einsatzgebiet: öffentliches Produkt (29.12.2026)
+### 1. Einsatzgebiet: öffentliches Produkt
 
 Der Builder wird von Anfang an für fremde Websites gebaut. Langfristig soll er
-Elementor und Bricks ablösen.
+Elementor und Bricks Builder ablösen.
 
 Folgen für Version 1:
 
@@ -16,17 +14,15 @@ Folgen für Version 1:
 - Er muss mit fremden Themes und Plugins laufen, nicht nur mit den eigenen.
 - Datenformat und Erweiterungsschnittstelle brauchen feste Zusagen, weil fremde
   Seiten darauf aufbauen.
-- Der Name muss vor der ersten Veröffentlichung geprüft sein.
 
 Folgen aus dem langfristigen Ziel (Vorschlag für die Umsetzung):
 
 - Das Datenformat wird in M2 gegen echte Elementor-Seiten geprüft, damit der
   spätere Import keinen Umbau erzwingt.
-- Der Builder läuft neben Elementor oder Bricks auf derselben Website. So lässt sich
-  Seite für Seite umstellen, und jede Seite kann zurück.
-- Der Import gehört zu Version 1.0, siehe Entscheidung 5.
+- Der Builder läuft neben Elementor oder Bricks Builder auf derselben Website. So
+  lässt sich Seite für Seite umstellen, und jede Seite kann zurück.
 
-### 2. Zielgruppe: Agenturen und Freelancer, offen für Entwickler (29.12.2026)
+### 2. Zielgruppe: Agenturen und Freelancer, offen für Entwickler
 
 Der Editor richtet sich zuerst an Agenturen und Freelancer. Ihre Kunden bekommen
 eine einfache Ansicht, in der sie nur Texte und Bilder ändern. Entwickler können
@@ -53,15 +49,16 @@ Eigene CSS-Klassen lassen sich an jedem Element eintragen und im Editor gestalte
 Die Schnittstelle entsteht in M2 zusammen mit den ersten Elementen und wird mit
 Version 1.0 dokumentiert und zugesagt.
 
-### 3. Bauweise: eigener Editor, eigenes Format (29.12.2026)
+### 3. Bauweise: eigener Editor, eigenes Format
 
-Weg A aus dem Plan. Der Builder bekommt einen eigenen Editor und ein eigenes
-Datenformat. Beim Speichern übersetzt er die Seite in HTML und CSS.
+Der Builder bekommt einen eigenen Editor und ein eigenes Datenformat. Beim
+Speichern übersetzt er die Seite in HTML und CSS. Das bringt die schlanksten
+Seiten und volle Kontrolle über die Bedienung, ist aber am meisten Arbeit.
 
-Nicht gewählt: eine eigene Oberfläche über WordPress-Blöcken und eine reine
-Erweiterung von Gutenberg.
+Nicht gewählt: eine eigene Oberfläche über WordPress-Blöcken, wie Etch sie hat,
+und eine reine Erweiterung von Gutenberg.
 
-### 4. Plugin und eigenes Theme (29.12.2026)
+### 4. Plugin und eigenes Theme
 
 Der Builder ist ein Plugin. Dazu kommt ein eigenes, sehr schlankes Theme, das
 empfohlen wird, ähnlich wie Hello Elementor.
@@ -80,7 +77,7 @@ Vorschlag für die Umsetzung:
 
 Das Theme entsteht in M1 als Gerüst und wird in M6 fertig.
 
-### 5. Umfang von Version 1.0: alles, mit Shop und Import (29.12.2026)
+### 5. Umfang von Version 1.0: alles, mit Shop und Import
 
 Version 1.0 umfasst die ganze Website (Seiten, Kopf- und Fußzeile, Vorlagen,
 Formulare, Popups), WooCommerce und den Import bestehender Seiten. Sie erscheint
@@ -89,28 +86,39 @@ dadurch deutlich später als eine Fassung ohne Shop.
 Vorschlag für die Umsetzung:
 
 - Vor 1.0 gibt es öffentliche Vorabversionen, die erste, sobald einzelne Seiten
-  laufen. Shop und Import kommen in späteren Vorabversionen dazu.
-- Der Import beginnt mit Elementor, danach folgt Bricks.
+  laufen. Import und Shop kommen in späteren Vorabversionen dazu.
+- Der Import beginnt mit Elementor, danach folgt Bricks Builder.
 - Der Shop-Teil ist ein eigenes Modul. Ohne WooCommerce lädt er nichts.
 - Warenkorb, Kasse und Kundenkonto sind immer dynamisch und werden nicht beim
   Speichern übersetzt.
 
-## Neu zu klären
+### 6. Name: Bricks
 
-### Vertrieb und Auto-Updater
+Das Produkt heißt Bricks. Technische Kennungen im Code bleiben davon unabhängig
+(`goo1-builder`, `gwb_`, `Goo1\Builder`), damit das Plugin neben einem
+installierten Bricks Builder läuft.
 
-Das Verzeichnis auf WordPress.org verbietet Plugins, die Updates von anderen
-Servern laden. Der eigene Auto-Updater darf in einer dort angebotenen Fassung
-also nicht enthalten sein. Gesperrte Funktionen, die erst nach Bezahlung
-aufgehen, sind dort ebenfalls nicht erlaubt; ein getrenntes Zusatz-Plugin wäre
-der übliche Weg.
+Das Zeichen liegt als SVG unter [`assets/logo.svg`](../assets/logo.svg).
 
-Empfehlung: zwei Pakete aus demselben Code. Das GitHub-Paket enthält den
-Auto-Updater, das WordPress.org-Paket nicht.
+### 7. Vertrieb: kostenlos, über GitHub
 
-Quelle: [Detailed Plugin Guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/), Punkte 5 und 8.
+Plugin und Theme sind kostenlos und stehen unter GPL-2.0-or-later. Vertrieb und
+Updates laufen vorerst nur über GitHub, nicht über das Verzeichnis von
+WordPress.org. Der Auto-Updater gehört fest zum Paket. Bezahlte Extras sind
+später als eigenes Plugin möglich.
 
-## Noch offen
+### 8. Mindestversionen: PHP 8.1 und WordPress 7.1
 
-6 Name und Slug, 7 Lizenz und Vertrieb, 8 Mindestversionen,
-9 Sprache der Oberfläche, 10 Testumgebung.
+Laut Statistik von WordPress.org liefen am 29.12.2026 rund 79 % der Seiten mit PHP
+8.1 oder neuer und rund 70 % mit WordPress 7.1 oder neuer.
+
+### 9. Sprache der Oberfläche: Englisch und Deutsch
+
+Texte im Code stehen auf Englisch, die deutsche Übersetzung wird mitgeliefert. Der
+Editor folgt der Sprache des WordPress-Profils.
+
+### 10. Testumgebung: Entwicklungsserver, danach eine Testseite
+
+Entwicklung und automatische Tests laufen auf einem eigenen Server mit
+Test-WordPress. Jede fertige Etappe kommt danach auf eine Testseite, auf der sich
+der Editor selbst bedienen lässt.

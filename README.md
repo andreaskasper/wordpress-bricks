@@ -1,16 +1,16 @@
 <img src="assets/logo.svg" alt="" width="96" height="96">
 
-# wordpress-bricks
+# Bricks
 
 A visual page builder for WordPress whose finished pages carry almost no
 builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
 > **Status: planning.** There is no installable plugin yet. The plan is in
-> [docs/PLAN.md](docs/PLAN.md), the decisions made so far are in
+> [docs/PLAN.md](docs/PLAN.md), the decisions behind it are in
 > [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (both German).
-> `wordpress-bricks` is a working title. The final name will be set before the
-> first public release. This project is not affiliated with Bricks Builder.
+>
+> This project is not affiliated with Bricks Builder (bricksbuilder.io).
 
 ## Why
 
@@ -32,10 +32,14 @@ and other plugins are included.
   HTML and CSS once, when you save. Visitors get the result.
 - **No JavaScript by default.** Scripts load only on pages with an element that needs one.
 - **Edit what you get.** The canvas is the real page with your theme's styles.
+- **Open to developers.** Custom elements are PHP classes in a plugin or child theme.
 - **No lock-in.** The compiled HTML lives in the normal WordPress content, so
   the text and structure stay when the plugin is switched off.
 - **Clean markup.** A heading is one `<h2>`, without wrapper `<div>`s.
 - **Automatic updates** from GitHub releases, shown in the normal WordPress update screen.
+
+Version 1.0 is planned to cover whole sites, WooCommerce and importing existing
+Elementor and Bricks Builder pages. A lightweight companion theme is planned too.
 
 ## Performance budget
 
@@ -58,6 +62,10 @@ WordPress 7.1 or newer, PHP 8.1 or newer.
 
 - [Plan and architecture](docs/PLAN.md) (German)
 - [Decisions](docs/ENTSCHEIDUNGEN.md) (German)
+
+## License
+
+Planned: GPL-2.0-or-later.
 
 ## Author
 
