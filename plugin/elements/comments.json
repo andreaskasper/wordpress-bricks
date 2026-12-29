@@ -1,0 +1,21 @@
+{
+  "type": "comments",
+  "label": "Comments",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/comments"
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

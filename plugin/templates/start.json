@@ -1,0 +1,429 @@
+{
+  "header": [
+    {
+      "type": "container",
+      "props": {
+        "tag": "header"
+      },
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "20px",
+          "padding-bottom": "20px",
+          "padding-right": "24px",
+          "padding-left": "24px",
+          "flex-direction": "row",
+          "align-items": "center",
+          "justify-content": "space-between",
+          "column-gap": "32px"
+        }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{site.name}}",
+            "level": "p",
+            "link": {
+              "url": "{{site.url}}"
+            }
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0",
+              "font-size": "1.25rem",
+              "font-weight": "700"
+            }
+          }
+        },
+        {
+          "type": "menu",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "container",
+      "props": {
+        "tag": "footer"
+      },
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "32px",
+          "padding-bottom": "32px",
+          "padding-right": "24px",
+          "padding-left": "24px"
+        }
+      },
+      "children": [
+        {
+          "type": "text",
+          "props": {
+            "text": "<p>© {{site.year}} {{site.name}}</p>"
+          },
+          "styles": {
+            "base": {
+              "font-size": "0.875rem"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "single": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "760px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "48px",
+          "padding-bottom": "48px",
+          "padding-right": "24px",
+          "padding-left": "24px",
+          "row-gap": "32px"
+        }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{post.title}}",
+            "level": "h1"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "text",
+          "props": {
+            "text": "<p>{{post.date}}</p>"
+          },
+          "styles": {
+            "base": {
+              "font-size": "0.875rem"
+            }
+          }
+        },
+        {
+          "type": "image",
+          "props": {
+            "image": {
+              "url": "{{post.image}}",
+              "alt": ""
+            }
+          },
+          "styles": {
+            "base": {
+              "width": "100%"
+            }
+          }
+        },
+        {
+          "type": "content",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "comments",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
+  ],
+  "archive": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "48px",
+          "padding-bottom": "48px",
+          "padding-right": "24px",
+          "padding-left": "24px",
+          "row-gap": "32px"
+        }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{archive.title}}",
+            "level": "h1"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "posts",
+          "props": {
+            "source": "current"
+          },
+          "styles": {
+            "base": {
+              "grid-template-columns": "repeat(3, minmax(0, 1fr))",
+              "row-gap": "32px",
+              "column-gap": "32px"
+            },
+            "md": {
+              "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+            },
+            "sm": {
+              "grid-template-columns": "minmax(0, 1fr)"
+            }
+          },
+          "children": [
+            {
+              "type": "container",
+              "props": {
+                "tag": "article"
+              },
+              "styles": {
+                "base": {
+                  "row-gap": "8px"
+                }
+              },
+              "children": [
+                {
+                  "type": "image",
+                  "props": {
+                    "image": {
+                      "url": "{{post.image}}",
+                      "alt": ""
+                    },
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "aspect-ratio": "16/9",
+                      "object-fit": "cover",
+                      "width": "100%"
+                    }
+                  }
+                },
+                {
+                  "type": "heading",
+                  "props": {
+                    "text": "{{post.title}}",
+                    "level": "h3",
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "margin-top": "0",
+                      "margin-bottom": "0",
+                      "font-size": "1.25rem"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "<p>{{post.excerpt}}</p>"
+                  },
+                  "styles": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
+  ],
+  "search": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "48px",
+          "padding-bottom": "48px",
+          "padding-right": "24px",
+          "padding-left": "24px",
+          "row-gap": "32px"
+        }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{search.query}}",
+            "level": "h1"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "search",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "posts",
+          "props": {
+            "source": "current"
+          },
+          "styles": {
+            "base": {
+              "grid-template-columns": "repeat(3, minmax(0, 1fr))",
+              "row-gap": "32px",
+              "column-gap": "32px"
+            },
+            "md": {
+              "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+            },
+            "sm": {
+              "grid-template-columns": "minmax(0, 1fr)"
+            }
+          },
+          "children": [
+            {
+              "type": "container",
+              "props": {
+                "tag": "article"
+              },
+              "styles": {
+                "base": {
+                  "row-gap": "8px"
+                }
+              },
+              "children": [
+                {
+                  "type": "image",
+                  "props": {
+                    "image": {
+                      "url": "{{post.image}}",
+                      "alt": ""
+                    },
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "aspect-ratio": "16/9",
+                      "object-fit": "cover",
+                      "width": "100%"
+                    }
+                  }
+                },
+                {
+                  "type": "heading",
+                  "props": {
+                    "text": "{{post.title}}",
+                    "level": "h3",
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "margin-top": "0",
+                      "margin-bottom": "0",
+                      "font-size": "1.25rem"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "<p>{{post.excerpt}}</p>"
+                  },
+                  "styles": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
+  ],
+  "notfound": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "760px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "48px",
+          "padding-bottom": "48px",
+          "padding-right": "24px",
+          "padding-left": "24px",
+          "row-gap": "32px"
+        }
+      },
+      "children": [
+        {
+          "type": "heading",
+          "props": {
+            "text": "404",
+            "level": "h1"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "search",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
+  ]
+}

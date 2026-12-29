@@ -1,0 +1,156 @@
+{
+  "type": "posts",
+  "label": "Post list",
+  "props": {
+    "source": {
+      "label": "Which posts",
+      "kind": "enum",
+      "values": [
+        "latest",
+        "current",
+        "related"
+      ],
+      "default": "latest",
+      "names": true
+    },
+    "type": {
+      "label": "Type",
+      "kind": "ref",
+      "from": "types"
+    },
+    "term": {
+      "label": "Category",
+      "kind": "ref",
+      "from": "terms"
+    },
+    "count": {
+      "label": "Number",
+      "kind": "number",
+      "default": "6"
+    },
+    "offset": {
+      "label": "Skip",
+      "kind": "number"
+    },
+    "order": {
+      "label": "Order",
+      "kind": "enum",
+      "values": [
+        "newest",
+        "oldest",
+        "title",
+        "manual",
+        "random"
+      ],
+      "default": "newest",
+      "names": true
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/posts",
+          "attrs": [
+            "source",
+            "type",
+            "term",
+            "count",
+            "offset",
+            "order"
+          ],
+          "body": [
+            {
+              "children": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "grid"
+    }
+  },
+  "start": {
+    "base": {
+      "grid-template-columns": "repeat(3, minmax(0, 1fr))",
+      "row-gap": "32px",
+      "column-gap": "32px"
+    },
+    "md": {
+      "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+    },
+    "sm": {
+      "grid-template-columns": "minmax(0, 1fr)"
+    }
+  },
+  "fill": [
+    {
+      "type": "container",
+      "props": {
+        "tag": "article"
+      },
+      "styles": {
+        "base": {
+          "row-gap": "8px"
+        }
+      },
+      "children": [
+        {
+          "type": "image",
+          "props": {
+            "image": {
+              "url": "{{post.image}}",
+              "alt": ""
+            },
+            "link": {
+              "url": "{{post.url}}"
+            }
+          },
+          "styles": {
+            "base": {
+              "aspect-ratio": "16/9",
+              "object-fit": "cover",
+              "width": "100%"
+            }
+          }
+        },
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{post.title}}",
+            "level": "h3",
+            "link": {
+              "url": "{{post.url}}"
+            }
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0",
+              "font-size": "1.25rem"
+            }
+          }
+        },
+        {
+          "type": "text",
+          "props": {
+            "text": "<p>{{post.excerpt}}</p>"
+          },
+          "styles": {}
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ]
+  }
+}

@@ -109,6 +109,7 @@ final class Cleaner {
 					'url'    => preg_match( self::URL, $value ) ? $value : null,
 					'icon'   => preg_match( self::ICON, $value ) ? $value : null,
 					'srcset' => preg_match( self::SRCSET, $value ) ? $value : null,
+					'ref'    => preg_match( '/^[a-zA-Z0-9_]{1,64}(?:-[a-zA-Z0-9_]+)*$/D', $value ) ? $value : null,
 					'text'   => self::text( $value ),
 					default  => self::without_blocks( ( $this->filter )( $rule['kind'], self::text( $value ) ) ),
 				};

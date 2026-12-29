@@ -7,6 +7,7 @@ export interface Part { id: number; title: string; root: Node[] }
 
 interface Data {
   id: number; full: boolean; css: boolean; site: string; edit: string; fonts: string[]; fontPage: string; parts: Part[];
+  options: Record<string, [string, string][]>; fields: Record<string, string>; values: Record<string, string>;
   design: { design: Site; version: string }; designDraft: Site | null;
   page: { root: Node[]; version: string; draft: { root: Node[]; time: string } | null };
   title: string; status: string; publish: boolean; upload: boolean; replaces: boolean; lockedBy: string;

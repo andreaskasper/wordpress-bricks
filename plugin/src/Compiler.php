@@ -44,6 +44,7 @@ final class Compiler {
 				}
 				$css .= self::selector( self::type_class( $type ), $part, '' ) . '{' . implode( ';', $list ) . '}';
 			}
+			$css .= $def['css'];
 		}
 		foreach ( Elements::BREAKPOINTS as $breakpoint => $media ) {
 			if ( '' !== $rules[ $breakpoint ] ) {
@@ -140,6 +141,16 @@ final class Compiler {
 				foreach ( $values[ $view['each'] ] ?? $props[ $view['each'] ]['default'] ?? [] as $item ) {
 					$html .= $this->view( $view['body'], $props[ $view['each'] ]['props'], $item, $node, $def );
 				}
+			} elseif ( isset( $view['block'] ) ) {
+				$list = [];
+				foreach ( $view['attrs'] ?? [] as $name ) {
+					$value = self::value( $props, $values, $name );
+					if ( '' !== $value ) {
+						$list[] = "\"$name\":\"$value\"";
+					}
+				}
+				$open  = "<!-- wp:{$view['block']} " . ( $list ? '{' . implode( ',', $list ) . '} ' : '' );
+				$html .= isset( $view['body'] ) ? "$open-->" . $this->view( $view['body'], $props, $values, $node, $def ) . "<!-- /wp:{$view['block']} -->" : "$open/-->";
 			} elseif ( isset( $view['prop'] ) ) {
 				$value = self::value( $props, $values, $view['prop'] );
 				$html .= in_array( $props[ $view['prop'] ]['kind'] ?? '', [ 'inline', 'rich', 'html' ], true ) ? $value : str_replace( [ '&', '<', '>' ], [ '&amp;', '&lt;', '&gt;' ], $value );
@@ -217,7 +228,7 @@ final class Compiler {
 	 */
 	private function classes( array $node, array $def ): string {
 		$list = $node['classes'] ?? [];
-		if ( $def['base'] ) {
+		if ( $def['base'] || '' !== $def['css'] ) {
 			array_unshift( $list, self::type_class( $node['type'] ) );
 		}
 		if ( $node['styles'] ) {

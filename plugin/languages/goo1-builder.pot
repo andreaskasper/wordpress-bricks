@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T05:41:19+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.5\n"
+"POT-Creation-Date: 2026-12-29T05:51:20+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.6\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -34,6 +34,24 @@ msgstr ""
 msgid "https://goo1.de"
 msgstr ""
 
+msgid "Menu"
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "The comments of the post appear here."
+msgstr ""
+
+msgid "Unknown element."
+msgstr ""
+
 msgid "Someone else has changed the design in the meantime."
 msgstr ""
 
@@ -50,6 +68,63 @@ msgid "You are not allowed to edit this page."
 msgstr ""
 
 msgid "New page"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Excerpt"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Last change"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Number of comments"
+msgstr ""
+
+msgid "Address of the post"
+msgstr ""
+
+msgid "Address of the author"
+msgstr ""
+
+msgid "Featured image"
+msgstr ""
+
+msgid "Title of the archive"
+msgstr ""
+
+msgid "Description of the archive"
+msgstr ""
+
+msgid "Search term"
+msgstr ""
+
+msgid "Name of the website"
+msgstr ""
+
+msgid "Tagline of the website"
+msgstr ""
+
+msgid "Current year"
+msgstr ""
+
+msgid "Address of the website"
+msgstr ""
+
+msgid "Logo of the website"
 msgstr ""
 
 msgid "The changes could not be stored."
@@ -98,6 +173,52 @@ msgid "Whole editor for"
 msgstr ""
 
 msgid "Administrators always have it. All others change only texts, links and images on pages they may edit, so they cannot break the layout."
+msgstr ""
+
+msgid "Custom fields"
+msgstr ""
+
+msgid "Names of custom fields that may be shown on the website, separated by commas. The editor then offers them as dynamic values."
+msgstr ""
+
+msgid "Parts of the website"
+msgstr ""
+
+msgid "Sections made with Bricks can replace the header, the footer and the templates of the theme."
+msgstr ""
+
+msgid "From the theme"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Bricks: without header and footer"
+msgstr ""
+
+msgid "Header"
+msgstr ""
+
+msgid "Footer"
+msgstr ""
+
+#. translators: %s: type of post, for example "Post"
+#, php-format
+msgid "Single view: %s"
+msgstr ""
+
+#. translators: %s: type of post, for example "Posts"
+#, php-format
+msgid "List: %s"
+msgstr ""
+
+msgid "Search results"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "You are not allowed to do this."
 msgstr ""
 
 #, php-format
@@ -150,6 +271,9 @@ msgstr ""
 msgid "Alternative text"
 msgstr ""
 
+msgid "Always"
+msgstr ""
+
 msgid "Anchor"
 msgstr ""
 
@@ -157,6 +281,9 @@ msgid "Arrangement"
 msgstr ""
 
 msgid "Aspect ratio"
+msgstr ""
+
+msgid "Automatic"
 msgstr ""
 
 msgid "Back"
@@ -213,6 +340,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Category"
+msgstr ""
+
 msgid "Change the design of"
 msgstr ""
 
@@ -249,6 +379,9 @@ msgstr ""
 msgid "Column gap"
 msgstr ""
 
+msgid "Comments"
+msgstr ""
+
 msgid "Container"
 msgstr ""
 
@@ -256,6 +389,9 @@ msgid "Content"
 msgstr ""
 
 msgid "Copied"
+msgstr ""
+
+msgid "Current"
 msgstr ""
 
 msgid "Delete"
@@ -288,6 +424,9 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
+msgid "Dynamic value"
+msgstr ""
+
 msgid "Elements"
 msgstr ""
 
@@ -295,6 +434,9 @@ msgid "Extra large"
 msgstr ""
 
 msgid "Facebook"
+msgstr ""
+
+msgid "Field"
 msgstr ""
 
 msgid "File as silent background"
@@ -366,6 +508,9 @@ msgstr ""
 msgid "Image box"
 msgstr ""
 
+msgid "Insert dynamic value"
+msgstr ""
+
 msgid "Instagram"
 msgstr ""
 
@@ -394,6 +539,9 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
+msgid "Latest"
+msgstr ""
+
 msgid "Left"
 msgstr ""
 
@@ -412,6 +560,9 @@ msgstr ""
 msgid "Load the other version"
 msgstr ""
 
+msgid "Manual"
+msgstr ""
+
 msgid "Margin"
 msgstr ""
 
@@ -419,6 +570,9 @@ msgid "Max width"
 msgstr ""
 
 msgid "Medium"
+msgstr ""
+
+msgid "Menu button from"
 msgstr ""
 
 msgid "Min height"
@@ -439,7 +593,13 @@ msgstr ""
 msgid "Name in the structure"
 msgstr ""
 
+msgid "Never"
+msgstr ""
+
 msgid "New"
+msgstr ""
+
+msgid "Newest"
 msgstr ""
 
 msgid "No icons found."
@@ -457,7 +617,13 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
+msgid "Number"
+msgstr ""
+
 msgid "Object fit"
+msgstr ""
+
+msgid "Oldest"
 msgstr ""
 
 msgid "On hover"
@@ -490,6 +656,9 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
+msgid "Page numbers"
+msgstr ""
+
 msgid "Page title"
 msgstr ""
 
@@ -502,6 +671,9 @@ msgstr ""
 msgid "Pick a color"
 msgstr ""
 
+msgid "Placeholder"
+msgstr ""
+
 msgid "Play"
 msgstr ""
 
@@ -509,6 +681,12 @@ msgid "Position"
 msgstr ""
 
 msgid "Position and size"
+msgstr ""
+
+msgid "Post content"
+msgstr ""
+
+msgid "Post list"
 msgstr ""
 
 msgid "Preview"
@@ -526,7 +704,13 @@ msgstr ""
 msgid "Published"
 msgstr ""
 
+msgid "Random"
+msgstr ""
+
 msgid "Redo"
+msgstr ""
+
+msgid "Related"
 msgstr ""
 
 msgid "Remove"
@@ -590,6 +774,9 @@ msgid "Shortcode"
 msgstr ""
 
 msgid "Sizes"
+msgstr ""
+
+msgid "Skip"
 msgstr ""
 
 msgid "Small"
@@ -657,16 +844,19 @@ msgstr ""
 msgid "This theme does not show the page content."
 msgstr ""
 
-msgid "Title"
+msgid "Title for screen readers"
 msgstr ""
 
-msgid "Title for screen readers"
+msgid "Toggle"
 msgstr ""
 
 msgid "Top"
 msgstr ""
 
 msgid "Turn into a copy"
+msgstr ""
+
+msgid "Type"
 msgstr ""
 
 msgid "Typography"
@@ -694,6 +884,9 @@ msgid "Video"
 msgstr ""
 
 msgid "View page"
+msgstr ""
+
+msgid "Which posts"
 msgstr ""
 
 msgid "Whole element"

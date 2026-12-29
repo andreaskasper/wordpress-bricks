@@ -1,0 +1,21 @@
+{
+  "type": "content",
+  "label": "Post content",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/content"
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

@@ -12,13 +12,15 @@ export interface Node {
   classes?: string[];
   children?: Node[];
 }
-export interface Rule { kind: string; label?: string; default?: Value; values?: string[]; props?: Record<string, Rule> }
+export interface Rule { kind: string; label?: string; default?: Value; values?: string[]; names?: boolean; from?: string; props?: Record<string, Rule> }
 export type Source = string | { prop: string; map?: Record<string, string>; keep?: boolean };
 export interface View {
   if?: string; else?: View[];
-  tag?: string | { prop: string }; attrs?: Record<string, Source>; part?: string;
+  tag?: string | { prop: string }; attrs?: Record<string, Source> | string[]; part?: string;
   each?: string; body?: View[];
   prop?: string; children?: true; raw?: string;
+  /** Something the server prints on every request, for example a menu. */
+  block?: string; parts?: string[];
 }
 export interface Definition {
   type: string; label: string; script: string;
@@ -27,6 +29,9 @@ export interface Definition {
   base: Record<string, Record<string, string>>;
   styles: Record<string, string[]>;
   start: Record<string, Record<string, string>>;
+  /** What a new element contains. */
+  fill: Omit<Node, 'id'>[];
+  css: string;
 }
 
 export const breakpoints = { base: '', md: '(max-width:1024px)', sm: '(max-width:767px)' };
@@ -85,15 +90,26 @@ export class Compiler {
     return nodes.map((node) => {
       if (node.type === 'part') {
         const ref = Number.parseInt(String(node.props.ref ?? '')) || 0, id = ` data-gwb-id="${node.id}"`;
-        if (!mark) return ref > 0 ? `<!-- wp:gwb/part {"id":${ref}} /-->` : '';
+        if (!this.live) return ref > 0 ? `<!-- wp:gwb/part {"id":${ref}} /-->` : '';
         // Its first tag stands for the section in the editor. What is inside is changed in the section itself.
         const inner = this.partHtml(ref);
+        if (!mark) return inner;
         return inner.startsWith('<') ? inner.replace(/^<[a-z0-9-]+/, (tag) => tag + id) : `<div${id}>${inner}</div>`;
       }
       const def = this.elements.get(node.type);
       const html = def ? this.view(def.view, def.props, node.props, node, def, true, mark) : this.html(node.children ?? [], mark);
       return mark && def && !html ? `<div data-gwb-id="${node.id}"></div>` : html;
     }).join('');
+  }
+
+  /** What a block shows in the editor. */
+  block: (name: string, attributes: Record<string, string>, body: string) => string = () => '';
+  private live = false;
+
+  /** The page as the editor shows it, with everything the server would add later. */
+  preview(nodes: Node[]): string {
+    this.live = true;
+    try { return this.html(nodes, true); } finally { this.live = false; }
   }
 
   /** Trees of the reusable sections, so the editor can show them. */
@@ -103,7 +119,7 @@ export class Compiler {
   private partHtml(ref: number): string {
     if (this.open.has(ref)) return '';
     this.open.add(ref);
-    const html = this.html(this.parts.get(ref) ?? []).replace(/<!-- wp:gwb\/part {"id":(\d+)} \/-->/g, (_, id) => this.partHtml(Number(id)));
+    const html = this.html(this.parts.get(ref) ?? []);
     this.open.delete(ref);
     return html;
   }
@@ -135,8 +151,9 @@ export class Compiler {
     });
     walk(nodes);
     let css = '';
-    for (const def of types) for (const [part, set] of Object.entries(def.base)) {
-      css += `${selector(typeClass(def.type), part, '')}{${Object.entries(set).map((d) => d.join(':')).join(';')}}`;
+    for (const def of types) {
+      for (const [part, set] of Object.entries(def.base)) css += `${selector(typeClass(def.type), part, '')}{${Object.entries(set).map((d) => d.join(':')).join(';')}}`;
+      css += def.css;
     }
     for (const breakpoint of names) {
       const media = breakpoints[breakpoint];
@@ -159,7 +176,7 @@ export class Compiler {
           html += (outer ? ` data-gwb-id="${node.id}"` : '') + (text && values === node.props ? ` data-gwb-text="${node.id} ${text}"` : '');
         }
         if (outer && node.anchor !== undefined) html += ` id="${node.anchor}"`;
-        for (const [name, source] of Object.entries(view.attrs ?? {})) {
+        for (const [name, source] of Object.entries((view.attrs ?? {}) as Record<string, Source>)) {
           const plain = typeof source === 'string';
           let value = plain ? source : read(props, values, source.prop);
           if (!plain && source.map) value = source.map[value] ?? '';
@@ -170,6 +187,11 @@ export class Compiler {
       } else if (view.each !== undefined) {
         const rule = props[view.each];
         for (const item of (values[view.each] ?? rule.default ?? []) as Fields[]) html += this.view(view.body ?? [], rule.props!, item, node, def, false, mark);
+      } else if (view.block !== undefined) {
+        const list = ((view.attrs ?? []) as string[]).map((name) => [name, read(props, values, name)]).filter(([, value]) => value !== '');
+        const body = view.body && this.view(view.body, props, values, node, def, false, mark);
+        const open = `<!-- wp:${view.block} ${list.length ? `{${list.map(([name, value]) => `"${name}":"${value}"`).join(',')}} ` : ''}`;
+        html += this.live ? this.block(view.block, Object.fromEntries(list), body ?? '') : body === undefined ? `${open}/-->` : `${open}-->${body}<!-- /wp:${view.block} -->`;
       } else if (view.prop !== undefined) {
         const value = read(props, values, view.prop);
         html += ['inline', 'rich', 'html'].includes(props[view.prop]?.kind) ? value : escape(value, false);
@@ -190,7 +212,7 @@ export class Compiler {
 
   private classes(node: Node, def: Definition): string {
     const list = [...(node.classes ?? [])];
-    if (Object.keys(def.base).length) list.unshift(typeClass(node.type));
+    if (Object.keys(def.base).length || def.css) list.unshift(typeClass(node.type));
     if (Object.keys(node.styles).length) list.unshift(`g-${node.id}`);
     return list.join(' ');
   }

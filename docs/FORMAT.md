@@ -54,6 +54,31 @@ A section is a post of the type `gwb_part` with a tree like a page. Pages contai
 `{"type": "part", "props": {"ref": "123"}}`, which is saved as the block `<!-- wp:gwb/part {"id":123} /-->`
 and filled in on every request.
 
+## Dynamic values
+
+A text or address can contain names like `{{post.title}}`, `{{post.url}}`, `{{site.year}}` or
+`{{post.meta.price}}`. They are filled in on every request and always escaped. Custom fields need
+permission: a plugin registered them with `show_in_rest`, they are listed under Settings → Bricks, or the
+filter `gwb_meta_keys` adds them. Own values:
+
+```php
+add_filter( 'gwb_field_names', fn( $names ) => $names + [ 'shop.phone' => 'Phone' ] );
+add_filter( 'gwb_field', fn( $value, $name ) => 'shop.phone' === $name ? '+49 30 1234' : $value, 10, 2 );
+```
+
+## Elements that differ on every request
+
+An entry `{"block": "acme/events", "attrs": ["count"]}` in the view is saved as a block comment. Register
+the block with a `render_callback` in PHP, and the editor shows its output too. Attributes come from
+properties of the kinds `enum`, `bool`, `number` and `ref`. With `body` the block gets content,
+for example a template for each entry of a list.
+
+## Header, footer and templates
+
+The option `gwb_places` maps places to sections: `header`, `footer`, `single-TYPE`, `archive-TYPE`, `search`
+and `notfound`. Pages made with the builder keep their own layout, other posts get the template of their type around
+their content. The page template `gwb-blank` shows a page without header and footer.
+
 ## Who may change what
 
 Administrators have the whole editor. Under Settings → Bricks other roles can get it too, or a filter decides:

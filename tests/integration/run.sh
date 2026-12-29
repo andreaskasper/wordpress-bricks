@@ -137,6 +137,27 @@ is 'the design comes before the page' "$(grep -oE "id=['\"]gwb-[a-z0-9]+(-inline
 uses=$(get "$USES")
 is 'a section brings its stylesheet' "$(grep -cE "gwb-$PART(-inline)?-css" <<<"$uses")$(grep -c Changed <<<"$uses")" 11
 is 'visitors do not see a section on its own' "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$SPORT/?post_type=gwb_part&p=$PART")" 404
+is 'a page does not contain itself' "$(get "$SELF" | grep -o '>Once<' | wc -l)" 1
+w eval 'update_option("gwb_places", get_option("gwb_test_places"), true);'
+for theme in goo1-base ${THEMES:-}; do
+	# Others come from the WordPress folder: THEMES="twentytwentyfive neve"
+	[ -e "$SITE/wp-content/themes/$theme" ] || cp -r "$WP_SRC/wp-content/themes/$theme" "$SITE/wp-content/themes/"
+	w theme activate "$theme" >/dev/null 2>&1
+	for url in "/?p=$SECOND" '/?s=second' '/?p=99999' '/?cat=1' "/?page_id=$LARGE"; do
+		html=$(curl -s "http://localhost:$SPORT$url")
+		is "$theme $url: one header, footer, menu, document" "$(grep -c '<html' <<<"$html") $(grep -o '<header[^>]*>' <<<"$html" | grep -vc 'entry-header') $(grep -o '<footer[^>]*>' <<<"$html" | wc -l) $(grep -o '>Menu entry<' <<<"$html" | wc -l) $(grep -c '</html>' <<<"$html")" '1 1 1 1 1'
+	done
+	is "$theme: single template" "$(curl -s "http://localhost:$SPORT/?p=$SECOND" | grep -oE '<h1[^>]*>Second|Body of the second post|id="commentform"' | sed 's/<h1[^>]*>/h1 /' | tr '\n' '|')" 'h1 Second|Body of the second post|id="commentform"|'
+	is "$theme: archive lists posts" "$(curl -s "http://localhost:$SPORT/?cat=1" | grep -oE '<h3[^>]*><a[^>]*>Second' | wc -l)" 1
+	is "$theme: page without header" "$(curl -s "http://localhost:$SPORT/?page_id=$BLANK" | grep -cE '<header|<footer|Menu entry')" 0
+	# Notices of foreign themes are not ours.
+	if [ "$theme" != goo1-base ] && [ -e "$WORK/php.log" ]; then
+		if grep -q 'plugins/goo1-builder' "$WORK/php.log"; then die "$theme: PHP log"; fi
+		rm "$WORK/php.log"
+	fi
+done
+w theme activate goo1-base >/dev/null 2>&1
+w eval 'delete_option("gwb_places");'
 rm "$SITE"/wp-content/uploads/gwb/"$LARGE"-*; get "$LARGE" >/dev/null
 is 'a lost stylesheet comes back' "$(ls "$SITE"/wp-content/uploads/gwb/"$LARGE"-* | wc -l)" 1
 

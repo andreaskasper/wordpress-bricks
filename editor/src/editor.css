@@ -46,3 +46,5 @@ svg.solid{fill:currentColor;stroke:none}.icons .grid{grid-template-columns:repea
 .chip{display:inline-flex}.chip button:first-child{border-radius:5px 0 0 5px}.chip button+button{border-radius:0 5px 5px 0;border-left:0;padding-inline:6px}
 .add-class{display:flex;gap:4px;margin:0 0 12px}.add-class input{flex:1}.code{font:12px/1.5 ui-monospace,monospace}
 .sections{display:grid;gap:4px}.sections button{display:flex;gap:6px;align-items:center;touch-action:none;text-align:left}.sections span{overflow:hidden;text-overflow:ellipsis}nav details{margin-top:12px}
+.row .dynamic,.buttons .dynamic{width:38px;flex:none;padding-inline:6px 0;color:#5c5c66}.row:has(>.dynamic){grid-template-columns:104px minmax(0,1fr) auto}.row.tall:has(>.dynamic){grid-template-columns:1fr auto}.row.tall>textarea{grid-column:1/-1}
+.add button{min-width:0}.add span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

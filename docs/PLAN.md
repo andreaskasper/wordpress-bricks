@@ -210,8 +210,9 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M5 Gestaltung.** Farben, Schriften, Größen und Klassen für die ganze Website,
       wiederverwendbare Abschnitte, einfache Ansicht für Kunden. Schriften kommen aus der
       Schriftbibliothek von WordPress und damit vom eigenen Server.
-- [ ] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
-      Archive, dynamische Felder, Beitragslisten. Theme fertig.
+- [x] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
+      Archive, dynamische Felder, Beitragslisten. Vorlagen sind wiederverwendbare Abschnitte,
+      die unter Einstellungen → Bricks einem Bereich zugeordnet werden. Sie laufen auch in fremden Themes.
 - [ ] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
 - [ ] **M8 Elementor-Import.**
 - [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.

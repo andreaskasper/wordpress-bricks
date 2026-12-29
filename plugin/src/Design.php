@@ -229,7 +229,7 @@ final class Design {
 	}
 
 	public function enqueue(): void {
-		if ( ! Pages::built( is_singular() ? get_post( get_queried_object_id() ) : null ) && 'goo1-base' !== get_template() && ! apply_filters( 'gwb_is_builder_page', false ) ) {
+		if ( ! Pages::built( is_singular() ? get_post( get_queried_object_id() ) : null ) && 'goo1-base' !== get_template() && ! apply_filters( 'gwb_is_builder_page', false ) && ! apply_filters( 'gwb_has_design', false ) ) {
 			return;
 		}
 		if ( Editor::is_canvas() ) {

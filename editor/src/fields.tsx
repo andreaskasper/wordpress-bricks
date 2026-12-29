@@ -33,15 +33,19 @@ export function Content({ node, def, set }: { node: Node; def: Definition; set: 
 
 function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Value | undefined; set: Set }) {
   const id = useId(), label = rule.label ? t(rule.label) : words(name), now = (value ?? rule.default ?? '') as string;
+  const box = () => document.getElementById(id) as HTMLInputElement;
+  const insert = (field: string) => { const { selectionStart: from, selectionEnd: to } = box(); set(now.slice(0, from ?? now.length) + field + now.slice(to ?? now.length), ''); };
   switch (rule.kind) {
+    case 'ref':
+      return <Row label={label} id={id}><select id={id} value={now} onChange={(e) => set(e.currentTarget.value || undefined, '')}><option value="">{t('Automatic')}</option>{(data.options[rule.from!] ?? []).map(([v, name]) => <option value={v}>{name}</option>)}</select></Row>;
     case 'enum':
-      return <Row label={label} id={id}><select id={id} value={now} onChange={(e) => set(e.currentTarget.value, '')}>{rule.values!.map((v) => <option value={v}>{v}</option>)}</select></Row>;
+      return <Row label={label} id={id}><select id={id} value={now} onChange={(e) => set(e.currentTarget.value, '')}>{rule.values!.map((v) => <option value={v}>{rule.names ? words(v) : v}</option>)}</select></Row>;
     case 'bool':
       return <Row label={label} id={id}><input id={id} type="checkbox" checked={now === '1'} onChange={(e) => set(e.currentTarget.checked ? '1' : '', '')} /></Row>;
     case 'number':
       return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/.test(v) ? v : null)} set={(v) => set(v || undefined, 'typing')} /></Row>;
     case 'url':
-      return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (validUrl(v) ? v : null)} set={(v) => set(v, 'typing')} /></Row>;
+      return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (validUrl(v) ? v : null)} set={(v) => set(v, 'typing')} /><Dynamic kind="url" pick={(v) => set(v, '')} /></Row>;
     case 'link':
       return <Link label={label} value={(value ?? rule.default ?? {}) as Fields} set={set} />;
     case 'icon':
@@ -51,16 +55,25 @@ function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Va
     case 'list':
       return <List label={label} rule={rule} items={(value ?? rule.default ?? []) as Fields[]} set={set} />;
     case 'text':
-      return <Row label={label} id={id}><input id={id} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></Row>;
+      return <Row label={label} id={id}><input id={id} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /><Dynamic kind="text" pick={insert} /></Row>;
     default:
-      return <div class="row tall"><label for={id}>{label}</label><textarea id={id} rows={rule.kind === 'inline' ? 2 : 6} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></div>;
+      return <div class="row tall"><label for={id}>{label}</label>{rule.kind === 'html' ? null : <Dynamic kind="text" pick={insert} />}<textarea id={id} rows={rule.kind === 'inline' ? 2 : 6} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></div>;
   }
+}
+
+/** Offers values that differ from post to post, like the title. */
+function Dynamic({ kind, pick }: { kind: 'text' | 'url' | 'image'; pick: (field: string) => void }) {
+  const kindOf = (name: string) => (/^(post\.image|site\.logo)$/.test(name) ? 'image' : /url$/.test(name) ? 'url' : 'text');
+  const list = Object.entries(data.fields).filter(([name]) => kindOf(name) === kind || (kind === 'url' && (name === 'post.image' || name.startsWith('post.meta.'))));
+  if (!data.full) return null;
+  return <select class="dynamic" value="" aria-label={t('Insert dynamic value')} title={t('Insert dynamic value')} onChange={(e) => { if (e.currentTarget.value) pick(`{{${e.currentTarget.value}}}`); e.currentTarget.value = ''; }}>
+    <option value="">{'{ }'}</option>{list.map(([name, label]) => <option value={name}>{label}</option>)}</select>;
 }
 
 function Link({ label, value, set }: { label: string; value: Fields; set: Set }) {
   const id = useId();
   return <fieldset><legend>{label}</legend>
-    <Row label={t('Address')} id={id}><Checked id={id} value={value.url ?? ''} placeholder="https://" check={(v) => (validUrl(v) ? v : null)} set={(url) => set({ ...value, url }, 'url')} /></Row>
+    <Row label={t('Address')} id={id}><Checked id={id} value={value.url ?? ''} placeholder="https://" check={(v) => (validUrl(v) ? v : null)} set={(url) => set({ ...value, url }, 'url')} /><Dynamic kind="url" pick={(url) => set({ ...value, url }, '')} /></Row>
     <Row label={t('Open in new tab')} id={`${id}t`}><input id={`${id}t`} type="checkbox" checked={value.target === '_blank'} onChange={(e) => { const { target, ...rest } = value; set(e.currentTarget.checked ? { ...rest, target: '_blank' } : rest, 'target'); }} /></Row>
   </fieldset>;
 }
@@ -68,9 +81,9 @@ function Link({ label, value, set }: { label: string; value: Fields; set: Set })
 function Image({ label, value, set }: { label: string; value: Fields; set: Set }) {
   const id = useId(), [open, setOpen] = useState(false);
   return <fieldset><legend>{label}</legend>
-    {value.url ? <img class="preview" src={value.url} alt="" /> : null}
+    {value.url?.startsWith('{{') ? <p>{t('Dynamic value')}: {data.fields[value.url.slice(2, -2)] ?? value.url}</p> : value.url ? <img class="preview" src={value.url} alt="" /> : null}
     <div class="buttons"><button onClick={() => setOpen(true)}>{t(value.url ? 'Replace image' : 'Choose image')}</button>
-      {value.url ? <button onClick={() => set({}, '')}>{t('Remove')}</button> : null}</div>
+      {value.url ? <button onClick={() => set({}, '')}>{t('Remove')}</button> : null}<Dynamic kind="image" pick={(url) => set({ url, alt: '' }, '')} /></div>
     {value.url ? <Row label={t('Alternative text')} id={id}><input id={id} value={value.alt ?? ''} onInput={(e) => set({ ...value, alt: e.currentTarget.value }, 'alt')} /></Row> : null}
     {open ? <MediaPicker close={() => setOpen(false)} pick={(image) => { set(image, ''); setOpen(false); }} /> : null}
   </fieldset>;

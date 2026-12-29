@@ -736,3 +736,192 @@ msgstr "Wert"
 
 msgid "Whole editor for"
 msgstr "Vollständiger Editor für"
+
+msgid "Address of the author"
+msgstr "Adresse des Autors"
+
+msgid "Address of the post"
+msgstr "Adresse des Beitrags"
+
+msgid "Address of the website"
+msgstr "Adresse der Website"
+
+msgid "Always"
+msgstr "Immer"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Bricks: without header and footer"
+msgstr "Bricks: ohne Kopf- und Fußzeile"
+
+msgid "Categories"
+msgstr "Kategorien"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Comments"
+msgstr "Kommentare"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Current year"
+msgstr "Aktuelles Jahr"
+
+msgid "Current"
+msgstr "Aus dem Archiv"
+
+msgid "Custom fields"
+msgstr "Eigene Felder"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Description of the archive"
+msgstr "Beschreibung des Archivs"
+
+msgid "Dynamic value"
+msgstr "Dynamischer Wert"
+
+msgid "Excerpt"
+msgstr "Textauszug"
+
+msgid "Featured image"
+msgstr "Beitragsbild"
+
+msgid "Field"
+msgstr "Feld"
+
+msgid "Footer"
+msgstr "Fußzeile"
+
+msgid "From the theme"
+msgstr "Aus dem Theme"
+
+msgid "Header"
+msgstr "Kopfzeile"
+
+msgid "Insert dynamic value"
+msgstr "Dynamischen Wert einfügen"
+
+msgid "Last change"
+msgstr "Letzte Änderung"
+
+msgid "Latest"
+msgstr "Neueste"
+
+msgid "List: %s"
+msgstr "Liste: %s"
+
+msgid "Logo of the website"
+msgstr "Logo der Website"
+
+msgid "Manual"
+msgstr "Eigene Reihenfolge"
+
+msgid "Menu button from"
+msgstr "Menü-Knopf ab"
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Name of the website"
+msgstr "Name der Website"
+
+msgid "Names of custom fields that may be shown on the website, separated by commas. The editor then offers them as dynamic values."
+msgstr "Namen eigener Felder, die auf der Website erscheinen dürfen, durch Kommas getrennt. Der Editor bietet sie dann als dynamische Werte an."
+
+msgid "Never"
+msgstr "Nie"
+
+msgid "Newest"
+msgstr "Neueste zuerst"
+
+msgid "Next page"
+msgstr "Nächste Seite"
+
+msgid "Nothing found."
+msgstr "Nichts gefunden."
+
+msgid "Number of comments"
+msgstr "Anzahl der Kommentare"
+
+msgid "Number"
+msgstr "Anzahl"
+
+msgid "Oldest"
+msgstr "Älteste zuerst"
+
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+msgid "Page numbers"
+msgstr "Seitenzahlen"
+
+msgid "Parts of the website"
+msgstr "Bereiche der Website"
+
+msgid "Placeholder"
+msgstr "Platzhalter"
+
+msgid "Post content"
+msgstr "Beitragsinhalt"
+
+msgid "Post list"
+msgstr "Beitragsliste"
+
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+msgid "Random"
+msgstr "Zufällig"
+
+msgid "Related"
+msgstr "Ähnliche"
+
+msgid "Search results"
+msgstr "Suchergebnisse"
+
+msgid "Search term"
+msgstr "Suchbegriff"
+
+msgid "Sections made with Bricks can replace the header, the footer and the templates of the theme."
+msgstr "Mit Bricks gebaute Abschnitte können Kopfzeile, Fußzeile und Vorlagen des Themes ersetzen."
+
+msgid "Single view: %s"
+msgstr "Einzelansicht: %s"
+
+msgid "Skip"
+msgstr "Überspringen"
+
+msgid "Tagline of the website"
+msgstr "Untertitel der Website"
+
+msgid "Tags"
+msgstr "Schlagwörter"
+
+msgid "The comments of the post appear here."
+msgstr "Hier erscheinen die Kommentare des Beitrags."
+
+msgid "Title of the archive"
+msgstr "Titel des Archivs"
+
+msgid "Toggle"
+msgstr "Menü-Knopf"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Unknown element."
+msgstr "Unbekanntes Element."
+
+msgid "Which posts"
+msgstr "Welche Beiträge"
+
+msgid "You are not allowed to do this."
+msgstr "Dazu fehlt dir die Berechtigung."

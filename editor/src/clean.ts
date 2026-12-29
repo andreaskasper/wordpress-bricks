@@ -32,6 +32,7 @@ function props(rules: Record<string, Rule>, given: unknown): Values {
       const ok: Value | null = rule.kind === 'enum' ? (rule.values!.includes(value) ? value : null)
         : rule.kind === 'url' ? (url.test(value) ? value : null)
           : rule.kind === 'icon' ? (icon.test(value) ? value : null)
+          : rule.kind === 'ref' ? (/^[a-zA-Z0-9_]{1,64}(?:-[a-zA-Z0-9_]+)*$/.test(value) ? value : null)
           : rule.kind === 'srcset' ? (srcset.test(value) ? value : null)
           : rule.kind === 'number' ? (/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/.test(value) ? value : null)
             : ['inline', 'rich', 'html'].includes(rule.kind) ? harmless(value) : value;

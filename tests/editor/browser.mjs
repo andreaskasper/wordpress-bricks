@@ -13,7 +13,8 @@ await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 
 context.setDefaultTimeout(4000);
 const deep = (a, b) => a.map((x, i) => (x === b[i] ? null : `${x} | ${b[i]}`)).filter(Boolean);
 const errors = [];
-const watch = (p) => { p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept()); return p; };
+// The admin area of WordPress reports view transitions it has cancelled.
+const watch = (p) => { p.on('pageerror', (e) => { if (!/ViewTransition/.test(e.message)) errors.push(e.message); }); p.on('dialog', (d) => d.accept()); return p; };
 const page = watch(await context.newPage());
 await page.goto(`${url}/wp-login.php`);
 await page.fill('#user_login', user);
@@ -22,7 +23,7 @@ await Promise.all([page.waitForURL(/wp-admin/), page.click('#wp-submit')]);
 await page.goto(`${url}/wp-admin/post-new.php?post_type=page`);
 const nonce = await page.evaluate(() => wpApiSettings.nonce);
 const api = (path, method = 'GET', data) => context.request.fetch(`${url}/index.php?rest_route=${path}`, { method, headers: { 'X-WP-Nonce': nonce }, ...(data ? { data } : {}) }).then((r) => r.json());
-const pages = [];
+const pages = [], parts = [];
 const create = async (data) => { const p = await api('/wp/v2/pages', 'POST', data); pages.push(p.id); return p.id; };
 
 const edit = async (p, id) => { await p.goto(`${url}/wp-admin/admin.php?action=gwb_edit&post=${id}`); await p.frameLocator('iframe').locator('body').waitFor(); await p.waitForTimeout(500); };
@@ -196,7 +197,8 @@ await test('a second editor is noticed, nothing is overwritten silently', async 
 await test('all elements work and look the same when published', async () => {
   const all = await create({ title: 'All elements', status: 'publish' });
   await edit(page, all);
-  for (const type of await page.locator('.add button').allTextContents()) { await add(type); await page.keyboard.press('Escape'); }
+  for (const type of await page.locator('.add button').allTextContents()) { if (/^(Post list|Page numbers|Comments)$/.test(type)) continue; await add(type); // they show samples in the editor
+    await page.keyboard.press('Escape'); }
   const select = (name) => page.locator('nav [data-row]').filter({ has: page.locator('span').getByText(name, { exact: true }) }).first().click();
   await select('Video');
   await field('YouTube or Vimeo address').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42');
@@ -292,10 +294,71 @@ await test('design of the website, classes and sections', async () => {
     await page.keyboard.press('Control+z');
     assert.deepEqual(await rows(), ['Hero']);
   } finally {
-    for (const part of await api('/gwb/v1/parts')) if (part.title === 'Hero') pages.push(part.id);
+    for (const part of await api('/gwb/v1/parts')) if (part.title === 'Hero') parts.push(part.id);
     const now = await api('/gwb/v1/design');
     await api('/gwb/v1/design', 'POST', { design: before.design, version: now.version });
   }
+});
+await test('post lists, dynamic values and menus', async () => {
+  const posts = [];
+  for (const title of ['Zebra & co', 'Yak']) posts.push((await api('/wp/v2/posts', 'POST', { title, status: 'publish', excerpt: `About ${title}` })).id);
+  const list = await create({ title: 'Blog', status: 'publish' });
+  try {
+    await edit(page, list);
+    await add('Post list');
+    await canvas.getByText('Zebra & co', { exact: true }).waitFor();
+    assert.equal(await canvas.locator('.gwb-posts > article').first().locator('h3').innerText(), 'Yak');
+    await field('Number').fill('2');
+    await page.waitForTimeout(400);
+    assert.equal(await canvas.locator('.gwb-posts > article').count(), 2);
+    await shot('posts');
+    await canvas.locator('.gwb-posts h3').first().dblclick();
+    await page.keyboard.press('End'); await page.keyboard.type('!'); await page.keyboard.press('Escape');
+    assert.deepEqual(await canvas.locator('.gwb-posts h3').allInnerTexts(), ['Yak!', 'Zebra & co!']);
+    await page.locator('nav').click({ position: { x: 3, y: 3 } });
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await add('Heading');
+    await page.locator('aside').getByLabel('Text', { exact: true }).fill('From ');
+    await page.locator('aside').getByLabel('Insert dynamic value').first().selectOption('site.year');
+    await canvas.getByText(`From ${new Date().getFullYear()}`).waitFor();
+    await page.keyboard.press('Control+s');
+    await output('Saved');
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto(`${url}/?page_id=${list}`);
+    assert.deepEqual(await visitor.locator('.gwb-posts h3').allInnerTexts(), ['Yak!', 'Zebra & co!']);
+    assert.equal(await visitor.locator('h2').last().innerText(), `From ${new Date().getFullYear()}`);
+  } finally { for (const p of posts) await api(`/wp/v2/posts/${p}&force=true`, 'DELETE'); }
+});
+await test('header made with the builder', async () => {
+  const menu = await api('/wp/v2/menus', 'POST', { name: `Test ${Date.now()}` });
+  for (const title of ['Home', 'About us']) await api('/wp/v2/menu-items', 'POST', { title, url: `${url}/#${title.length}`, menus: menu.id, status: 'publish' });
+  try {
+    await page.goto(`${url}/wp-admin/options-general.php?page=goo1-builder`);
+    await shot('places');
+    await page.locator('tr').filter({ hasText: 'Header' }).last().getByRole('link', { name: 'Create' }).click();
+    await page.waitForURL(/gwb_edit/);
+    parts.push(Number(new URL(page.url()).searchParams.get('post')));
+    await page.frameLocator('iframe').locator('.gwb-menu .gp-link').first().waitFor();
+    await page.locator('nav [data-row]').filter({ hasText: 'Menu' }).click();
+    await field('Menu').selectOption(String(menu.id));
+    await canvas.getByText('About us').waitFor();
+    await shot('header');
+    await page.keyboard.press('Control+s');
+    await output('Saved');
+    const phone = await (await browser.newContext({ viewport: { width: 390, height: 700 } })).newPage();
+    await phone.goto(`${url}/?page_id=${id}`);
+    await phone.goto(`${url}/`);
+    assert.equal(await phone.locator('header').count(), 1);
+    assert.equal(await phone.getByText('About us').isVisible(), false);
+    await phone.getByRole('button', { name: 'Menu' }).click();
+    await phone.getByText('About us').waitFor();
+    if (shots) await phone.screenshot({ path: `${shots}/menu-phone.png` });
+    await phone.keyboard.press('Escape');
+    await phone.getByText('About us').waitFor({ state: 'hidden' });
+    await phone.setViewportSize({ width: 1300, height: 700 });
+    assert.equal(await phone.getByText('About us').isVisible(), true);
+    assert.equal(await phone.getByRole('button', { name: 'Menu' }).isVisible(), false);
+  } finally { await api(`/wp/v2/menus/${menu.id}&force=true`, 'DELETE'); }
 });
 await test('clients change texts only', async () => {
   const name = `client${Date.now()}`, person = await api('/wp/v2/users', 'POST', { username: name, email: `${name}@example.org`, password: name, roles: ['editor'], locale: 'en_US' });
@@ -326,6 +389,10 @@ await test('warns before replacing content of the WordPress editor', async () =>
 });
 await test('no errors in the console', async () => assert.deepEqual(errors, []));
 
+for (const part of parts) {
+  await page.goto(`${url}/wp-admin/edit.php?post_type=gwb_part`);
+  await page.goto(await page.locator(`#post-${part} .trash a`).evaluate((a) => a.href));
+}
 const media = await api('/wp/v2/media&search=gwb-pixel');
 for (const m of media) await api(`/wp/v2/media/${m.id}&force=true`, 'DELETE');
 for (const p of pages) await api(`/wp/v2/pages/${p}&force=true`, 'DELETE');

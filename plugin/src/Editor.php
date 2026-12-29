@@ -114,7 +114,12 @@ final class Editor {
 		if ( ! $post || ! Pages::editable( $id ) ) {
 			wp_die( esc_html__( 'You are not allowed to edit this page.', 'goo1-builder' ), 403 );
 		}
-		$page = ( new Pages() )->load( $id );
+		$page   = ( new Pages() )->load( $id );
+		$sample = Blocks::sample( $id );
+		if ( $sample ) {
+			$GLOBALS['post'] = $sample;
+		}
+		$type = $sample->post_type ?? 'post';
 		if ( is_wp_error( $page ) ) {
 			wp_die( $page );
 		}
@@ -148,6 +153,9 @@ final class Editor {
 			'site'       => rest_url( 'gwb/v1' ),
 			'edit'       => self::url( 0 ),
 			'parts'      => Parts::all(),
+			'options'    => Blocks::options(),
+			'fields'     => Fields::names( $type ),
+			'values'     => (object) Fields::values( $type ),
 			'definition' => Elements::get()->export(),
 			'strings'    => self::strings(),
 		];

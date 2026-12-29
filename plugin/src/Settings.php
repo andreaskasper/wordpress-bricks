@@ -28,6 +28,8 @@ final class Settings {
 			'default'           => 'stable',
 			'sanitize_callback' => static fn( $value ): string => 'beta' === $value ? 'beta' : 'stable',
 		] );
+		register_setting( 'goo1-builder', Site::option(), [ 'type' => 'array', 'default' => [], 'sanitize_callback' => [ Site::class, 'clean' ] ] );
+		register_setting( 'goo1-builder', 'gwb_meta_keys', [ 'type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ] );
 		register_setting( 'goo1-builder', Access::ROLES, [
 			'type'              => 'array',
 			'default'           => [],
@@ -55,7 +57,8 @@ final class Settings {
 	}
 
 	public function page(): void {
-		$channel = get_option( self::CHANNEL, 'stable' );
+		$channel  = get_option( self::CHANNEL, 'stable' );
+		$sections = get_posts( [ 'post_type' => Parts::TYPE, 'post_status' => 'publish', 'numberposts' => 200, 'orderby' => 'title', 'order' => 'ASC' ] );
 		?>
 		<div class="wrap">
 			<h1>Bricks</h1>
@@ -85,6 +88,37 @@ final class Settings {
 							</fieldset>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><label for="gwb-meta"><?php esc_html_e( 'Custom fields', 'goo1-builder' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text" id="gwb-meta" name="gwb_meta_keys" value="<?php echo esc_attr( (string) get_option( 'gwb_meta_keys', '' ) ); ?>">
+							<p class="description"><?php esc_html_e( 'Names of custom fields that may be shown on the website, separated by commas. The editor then offers them as dynamic values.', 'goo1-builder' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<h2><?php esc_html_e( 'Parts of the website', 'goo1-builder' ); ?></h2>
+				<p><?php esc_html_e( 'Sections made with Bricks can replace the header, the footer and the templates of the theme.', 'goo1-builder' ); ?></p>
+				<table class="form-table" role="presentation">
+
+					<?php foreach ( Site::places() as $place => $name ) : ?>
+						<?php $assigned = Site::section( $place ); ?>
+						<tr>
+							<th scope="row"><label for="gwb-<?php echo esc_attr( $place ); ?>"><?php echo esc_html( $name ); ?></label></th>
+							<td>
+								<select id="gwb-<?php echo esc_attr( $place ); ?>" name="<?php echo esc_attr( Site::option() . "[$place]" ); ?>">
+									<option value="0"><?php esc_html_e( 'From the theme', 'goo1-builder' ); ?></option>
+									<?php foreach ( $sections as $section ) : ?>
+										<option value="<?php echo (int) $section->ID; ?>" <?php selected( $assigned, $section->ID ); ?>><?php echo esc_html( $section->post_title ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<?php if ( $assigned ) : ?>
+									<a class="button" href="<?php echo esc_url( Editor::url( $assigned ) ); ?>"><?php esc_html_e( 'Edit with Bricks', 'goo1-builder' ); ?></a>
+								<?php else : ?>
+									<a class="button" href="<?php echo esc_url( Site::create_url( $place ) ); ?>"><?php esc_html_e( 'Create', 'goo1-builder' ); ?></a>
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
 				</table>
 				<?php submit_button(); ?>
 			</form>

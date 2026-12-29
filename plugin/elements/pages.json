@@ -1,0 +1,40 @@
+{
+  "type": "pages",
+  "label": "Page numbers",
+  "props": {
+    "label": {
+      "label": "Name for screen readers",
+      "kind": "text"
+    }
+  },
+  "view": [
+    {
+      "tag": "nav",
+      "attrs": {
+        "aria-label": {
+          "prop": "label"
+        }
+      },
+      "body": [
+        {
+          "block": "gwb/pages"
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "flex-wrap": "wrap",
+      "gap": "0.75em"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ]
+  }
+}

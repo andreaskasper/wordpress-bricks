@@ -11,6 +11,8 @@ final class Plugin {
 		( new Pages() )->register();
 		( new Design() )->register();
 		( new Parts() )->register();
+		( new Blocks() )->register();
+		( new Site() )->register();
 		( new Editor() )->register();
 		if ( is_admin() ) {
 			( new Settings() )->register();

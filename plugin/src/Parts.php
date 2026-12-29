@@ -76,7 +76,7 @@ final class Parts {
 		register_rest_route( 'gwb/v1', '/parts', [
 			'methods'             => 'POST',
 			'permission_callback' => fn() => Access::full() && current_user_can( 'publish_pages' ),
-			'callback'            => fn( \WP_REST_Request $request ) => $this->create( $request['title'], $request['root'] ),
+			'callback'            => fn( \WP_REST_Request $request ) => self::create( $request['title'], $request['root'] ),
 			'args'                => [
 				'title' => [ 'type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ],
 				'root'  => [ 'type' => 'array', 'required' => true ],
@@ -88,7 +88,7 @@ final class Parts {
 	 * @param array<mixed> $root
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	private function create( string $title, array $root ): array|\WP_Error {
+	public static function create( string $title, array $root ): array|\WP_Error {
 		$id = wp_insert_post( wp_slash( [ 'post_type' => self::TYPE, 'post_status' => 'publish', 'post_title' => $title ] ), true );
 		if ( is_wp_error( $id ) ) {
 			return $id;

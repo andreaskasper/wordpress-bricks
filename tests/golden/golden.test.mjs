@@ -35,6 +35,7 @@ const make = (rule) => {
   if (rule.kind === 'list') return Array.from({ length: rnd(4) }, () => props(rule.props));
   if (rule.kind === 'link') return { url: pick(urls), target: pick(['_blank', 'x']), rel: pick(texts) };
   if (rule.kind === 'image') return rnd(4) ? { url: pick(urls), alt: pick(texts), width: pick(['10', 'x']), srcset: pick(['https://a.b/c-300x200.jpg 300w, https://a.b/c.jpg 900w', 'javascript:x 1w', 'x" y']), sizes: '100vw' } : {};
+  if (rule.kind === 'ref') return pick(['3', 'post', 'my-type', 'a--b', '-->', 'x"y', '']);
   if (rule.kind === 'icon') return pick(['M1 2l3-4z', 'M0 0" onload="x', '<']);
   if (rule.kind === 'enum') return pick([...rule.values, 'script']);
   return pick(rule.kind === 'url' ? urls : rule.kind === 'number' ? ['5', 'x', '0', '-3', '12a'] : rule.kind === 'bool' ? ['1', '', 'x'] : texts);
@@ -93,9 +94,11 @@ test('the trees cover the whole format and nothing dangerous gets through', () =
   for (const text of ['@media (max-width:767px)', ':hover{', ' .gp-item{', '.gwb-test-list.gwb-test-list .gp-item{display:flex}', 'clamp(', 'url("/b.jpg")', 'repeat(auto-fit']) assert.ok(css.includes(text), text);
   assert.doesNotMatch(html, /(href|src)="[^"]*(script:|data:)/i);
   assert.match(html, / class="[^"]*\bcard/);
+  for (const text of ['<!-- wp:gwb/content /-->', '"type":"my-type"', '<!-- /wp:gwb/posts -->']) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /"[a-z]+":"[^"]*--/);
   assert.match(html, /<!-- wp:gwb\/part {"id":5} \/-->/);
   assert.ok(site.parts.some((ids) => ids.includes(5)));
-  assert.doesNotMatch(html.replace(/<!-- wp:gwb\/part {"id":\d+} \/-->/g, ''), /<!--|onload="x|javascript:x/);
+  assert.doesNotMatch(html.replace(/<!-- \/?wp:gwb\/[a-z]+ ({("[a-z]+":("[\w.-]*"|\d+),?)+} )?\/?-->/g, ''), /<!--|onload="x|javascript:x/);
   for (const bad of values.bad) assert.ok(!css.includes(`:${bad}`), bad);
   assert.equal((css.match(/{/g) ?? []).length, (css.match(/}/g) ?? []).length);
 });

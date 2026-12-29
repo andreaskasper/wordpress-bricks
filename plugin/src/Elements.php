@@ -5,7 +5,7 @@ namespace Goo1\Builder;
 /**
  * The known elements and style properties. Loaded for saving and editing, never for visitors.
  *
- * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, script: string}
+ * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, script: string}
  */
 final class Elements {
 
@@ -18,7 +18,7 @@ final class Elements {
 		'link'  => [ 'url' => [ 'kind' => 'url' ], 'target' => [ 'kind' => 'enum', 'values' => [ '_blank' ] ], 'rel' => [ 'kind' => 'text' ] ],
 		'image' => [ 'id' => [ 'kind' => 'number' ], 'url' => [ 'kind' => 'url' ], 'alt' => [ 'kind' => 'text' ], 'width' => [ 'kind' => 'number' ], 'height' => [ 'kind' => 'number' ], 'srcset' => [ 'kind' => 'srcset' ], 'sizes' => [ 'kind' => 'text' ] ],
 	];
-	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list' ];
+	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list', 'ref' ];
 
 	/** @var array<string, Definition> */
 	private array $all = [];
@@ -43,7 +43,7 @@ final class Elements {
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
-		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part' ] as $type ) {
+		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part', 'menu', 'posts', 'pages', 'content', 'comments', 'search' ] as $type ) {
 			$this->add( "$dir/$type.json" );
 		}
 	}
@@ -85,9 +85,12 @@ final class Elements {
 		if ( isset( $this->all[ $def['type'] ] ) ) {
 			throw new \InvalidArgumentException( 'the type exists already' );
 		}
-		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'script' => '' ];
+		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'script' => '' ];
 		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
 			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
+		}
+		if ( ! is_string( $def['css'] ) || str_contains( $def['css'], '<' ) ) {
+			throw new \InvalidArgumentException( 'css must be a text without tags' );
 		}
 		self::check_props( $def['props'] );
 		if ( ! is_array( $def['view'] ?? null ) || 1 !== count( $def['view'] ) ) {
@@ -135,6 +138,18 @@ final class Elements {
 			'kinds'    => $this->kinds,
 			'groups'   => $this->groups,
 		];
+	}
+
+	/** @return list<string> Names of the blocks the elements use. */
+	public function blocks(): array {
+		$names = [];
+		$views = array_column( $this->all, 'view' );
+		array_walk_recursive( $views, function ( $value, $key ) use ( &$names ): void {
+			if ( 'block' === $key ) {
+				$names[] = $value;
+			}
+		} );
+		return array_values( array_unique( $names ) );
 	}
 
 	/** @return list<string> Every style property, in the order it is printed. */
@@ -225,6 +240,23 @@ final class Elements {
 					throw new \InvalidArgumentException( 'each needs a property of kind list' );
 				}
 				self::check_view( $view['body'] ?? [], $rule['props'], $parts );
+			} elseif ( isset( $view['block'] ) ) {
+				if ( ! is_string( $view['block'] ) || ! preg_match( '~^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$~D', $view['block'] ) ) {
+					throw new \InvalidArgumentException( 'a block needs its full name, for example "acme/events"' );
+				}
+				foreach ( $view['attrs'] ?? [] as $name ) {
+					// Their values cannot end the block comment.
+					if ( ! in_array( self::rule( $props, $name )['kind'], [ 'enum', 'bool', 'number', 'ref' ], true ) || preg_grep( '/[^a-zA-Z0-9_.-]|--/', $props[ $name ]['values'] ?? [] ) ) {
+						throw new \InvalidArgumentException( "block attribute $name needs a property of kind enum, bool, number or ref" );
+					}
+				}
+				foreach ( $view['parts'] ?? [] as $part ) {
+					if ( ! is_string( $part ) || ! preg_match( '/^[a-z][a-z0-9]*$/D', $part ) ) {
+						throw new \InvalidArgumentException( 'a part needs a lowercase name' );
+					}
+					$parts[] = $part;
+				}
+				self::check_view( $view['body'] ?? [], $props, $parts );
 			} elseif ( isset( $view['prop'] ) ) {
 				self::rule( $props, $view['prop'] );
 			} elseif ( ! isset( $view['children'] ) && ! isset( $view['raw'] ) ) {

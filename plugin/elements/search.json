@@ -1,0 +1,78 @@
+{
+  "type": "search",
+  "label": "Search",
+  "props": {
+    "placeholder": {
+      "label": "Placeholder",
+      "kind": "text",
+      "default": "Search"
+    },
+    "button": {
+      "label": "Button",
+      "kind": "text",
+      "default": "Search"
+    }
+  },
+  "view": [
+    {
+      "tag": "form",
+      "attrs": {
+        "role": "search",
+        "action": "{{site.url}}"
+      },
+      "body": [
+        {
+          "tag": "input",
+          "part": "field",
+          "attrs": {
+            "type": "search",
+            "name": "s",
+            "required": "required",
+            "placeholder": {
+              "prop": "placeholder"
+            },
+            "aria-label": {
+              "prop": "placeholder"
+            },
+            "value": "{{search.query}}"
+          }
+        },
+        {
+          "if": "button",
+          "tag": "button",
+          "part": "button",
+          "body": [
+            {
+              "prop": "button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "gap": "8px"
+    },
+    "field": {
+      "flex": "1",
+      "min-width": "0"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box"
+    ],
+    "field": [
+      "@box",
+      "@text"
+    ],
+    "button": [
+      "@box",
+      "@text"
+    ]
+  }
+}

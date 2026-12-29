@@ -43,7 +43,7 @@ final class Pages {
 				'parts' => [ 'type' => 'array' ],
 			],
 			'supports'        => [ 'inserter' => false, 'className' => false ],
-			'render_callback' => fn( array $attributes, string $content ): string => trim( $content, "\n" ),
+			'render_callback' => fn( array $attributes, string $content ): string => Fields::fill( trim( $content, "\n" ) ),
 		] );
 	}
 

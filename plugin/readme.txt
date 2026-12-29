@@ -8,6 +8,13 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.6 =
+
+* Build the header, the footer and templates for posts, archives, search results and missing pages. Choose them under Settings, Bricks. This works in other themes too.
+* New elements: menu, post list, page numbers, post content, comments and search.
+* Dynamic values in texts, links and images, for example the title or the picture of a post.
+* The menu for phones works without JavaScript.
+
 = 0.1.0-alpha.5 =
 
 * Colors, fonts, sizes and classes for the whole website.

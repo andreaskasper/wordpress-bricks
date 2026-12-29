@@ -2,7 +2,8 @@ import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Canvas, type Box } from './canvas';
 import { cleanPaste, holdsChildren } from './clean';
-import type { Breakpoint, Node, Value } from './compiler';
+import { read, type Breakpoint, type Node, type Value } from './compiler';
+import { onBlock } from './dynamic';
 import { startDrag, type Drop } from './drag';
 import { compiler, data, partsCss, request, siteCss, t, type Part, type Site } from './env';
 import { Content, Design } from './fields';
@@ -21,7 +22,7 @@ const label = (node: Node, parts: Part[]) => {
   const def = compiler.elements.get(node.type);
   if (node.name) return node.name;
   const text = Object.entries(def?.props ?? {}).map(([name, rule]) => (['text', 'inline', 'rich'].includes(rule.kind) && !node.children ? node.props[name] ?? rule.default : '')).find((v) => typeof v === 'string' && v) as string | undefined;
-  return (text && new DOMParser().parseFromString(text, 'text/html').body.textContent!.slice(0, 60)) || t(def?.label ?? node.type);
+  return (text && new DOMParser().parseFromString(text, 'text/html').body.textContent!.replace(/\{\{([\w.-]+)\}\}/g, (all, name) => data.fields[name] ?? all).slice(0, 60)) || t(def?.label ?? node.type);
 };
 
 function App() {
@@ -110,7 +111,7 @@ function App() {
     change(insert(remove(now, selected), copy, at));
     setSelected(copy[0]?.id ?? '');
   }
-  const create = (type: string): Node => ({ id: newId(), type, props: {}, styles: compiler.elements.get(type)!.start ?? {}, ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: [] } : {}) });
+  const create = (type: string): Node => ({ id: newId(), type, props: {}, styles: compiler.elements.get(type)!.start ?? {}, ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: withNewIds((compiler.elements.get(type)!.fill ?? []) as Node[]) } : {}) });
   function add(type: string, place = placeFor(tree.latest(), selected)) {
     const added = create(type);
     change(insert(tree.latest(), [added], place));
@@ -209,12 +210,14 @@ function App() {
     setCanvas(opened);
   }
 
+  const [loaded, setLoaded] = useState(0);
+  useEffect(() => onBlock(() => setLoaded((n) => n + 1)), []);
   useLayoutEffect(() => {
     if (!canvas) return;
     const css = siteCss(site) + partsCss(root) + compiler.css(root);
     if (typing) canvas.styles(css); else canvas.render(root, css);
     setLayout((n) => n + 1);
-  }, [canvas, history.now, typing, parts]);
+  }, [canvas, history.now, typing, parts, loaded]);
 
   /** Types right on the page. */
   function type(id: string, at?: EventTarget | null) {
@@ -233,6 +236,9 @@ function App() {
     };
     // Formatting from other programs would bring foreign styles along.
     const paste = (e: ClipboardEvent) => { e.preventDefault(); e.stopPropagation(); doc.execCommand('insertText', false, e.clipboardData!.getData('text/plain')); };
+    // The page shows the values, but the names are what is being written.
+    const raw = read(compiler.elements.get(target.type)!.props, target.props, prop);
+    if (raw.includes('{{')) { if (plain) element.textContent = raw; else element.innerHTML = raw; }
     setSelected(id); setTyping(rule.kind);
     element.contentEditable = plain ? 'plaintext-only' : 'true';
     doc.execCommand('defaultParagraphSeparator', false, 'p');
@@ -378,7 +384,7 @@ function App() {
     </div>
     <nav aria-label={t('Elements')}>
       {data.full ? <><h2>{t('Add')}</h2>
-      <div class="add">{data.definition.elements.filter((d) => d.type !== 'part').map((d) => <button onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} />{t(d.label)}</button>)}</div>
+      <div class="add">{data.definition.elements.filter((d) => d.type !== 'part').map((d) => <button onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} /><span>{t(d.label)}</span></button>)}</div>
       {parts.length ? <details><summary>{t('Sections')}</summary><div class="sections">{parts.filter((p) => p.id !== data.id).map((p) => <button onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></details> : null}</> : null}
       <h2>{t('Structure')}</h2>
       {root.length ? Rows({ nodes: root, level: 0 }) : <p>{t('The page is empty. Click an element above or drag it onto the page.')}</p>}
@@ -461,6 +467,8 @@ function LinkDialog({ done }: { done: (address: string) => void }) {
 const icons: Record<string, string> = {
   container: 'M2.500 3.500h11v9h-11zM5 6h6v4H5z', heading: 'M4 3v10M12 3v10M4 8h8', text: 'M2.500 4h11M2.500 8h11M2.500 12h7',
   part: 'M2.500 5.500L8 2.500l5.500 3L8 8.500zM2.500 8L8 11l5.500-3M2.500 10.500l5.500 3 5.500-3',
+  menu: 'M2.500 4h11M2.500 8h11M2.500 12h11', posts: 'M2.500 3h4v4h-4zM9 4h4.500M9 6h3M2.500 9.500h4v4h-4zM9 10.500h4.500M9 12.500h3',
+  pages: 'M2 6h3v4H2zM6.500 6h3v4h-3zM11 6h3v4h-3z', content: 'M3.500 2.500h9v11h-9zM5.500 5.500h5M5.500 8h5M5.500 10.500h3', comments: 'M2.500 3.500h11v7H7l-3 2.500v-2.500H2.500z', search: 'M10.500 7a3.500 3.500 0 11-7 0 3.500 3.500 0 017 0M9.500 9.500l4 4',
   grid: 'M2.500 3.500h11v9h-11zM6.200 3.500v9M9.800 3.500v9', divider: 'M2 8h12M5 5h6M5 11h6', spacer: 'M3 3h10M3 13h10M8 5v6M6.500 6.500L8 5l1.500 1.500M6.500 9.500L8 11l1.500-1.500',
   video: 'M2.500 3.500h11v9h-11zM7 6l3 2-3 2z', icon: 'M8 2.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L8 11.200 4.600 13l.7-3.800L2.500 6.500 6.300 6z',
   iconlist: 'M2.500 4l1 1 1.500-2M2.500 8.500l1 1 1.500-2M2.500 13l1 1 1.500-2M7.500 4h6M7.500 8.500h6M7.500 13h6', iconbox: 'M8 2l2.500 2.500L8 7 5.500 4.500zM3 10h10M5 13h6',

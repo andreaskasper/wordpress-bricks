@@ -1,4 +1,5 @@
 import type { Compiler, Node } from './compiler';
+import { fill } from './dynamic';
 import { contains, find, listOf, placeOf, type Place } from './tree';
 
 export interface Box { x: number; y: number; width: number; height: number }
@@ -54,15 +55,16 @@ export class Canvas {
     this.styles(css);
     // Scripts parsed through a template never run.
     const template = this.doc.createElement('template');
-    template.innerHTML = this.compiler.html(root, true);
+    template.innerHTML = fill(this.compiler.preview(root));
     const content = this.doc.importNode(template.content, true);
     this.elements.clear();
     this.texts.clear();
     for (const element of content.querySelectorAll<HTMLElement>('[data-gwb-id],[data-gwb-text]')) {
       const id = element.dataset.gwbId, text = element.dataset.gwbText?.split(' ');
       const node = id ? find(root, id) : null;
+      // A list of posts shows its template several times. The first one gets the frame.
+      if (id && node) this.ids.set(element, id);
       if (id && node && !this.elements.has(id)) {
-        this.ids.set(element, id);
         this.elements.set(id, element);
         if (node.children ? !node.children.length : !element.childNodes.length && !element.className && element.tagName !== 'IMG') element.dataset.gwbEmpty = '';
       }

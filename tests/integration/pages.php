@@ -1,6 +1,6 @@
 <?php
 /** Runs inside WordPress through "wp eval-file". Prints one line per check. */
-use Goo1\Builder\{Access, Design, Elements, Pages, Parts};
+use Goo1\Builder\{Access, Design, Elements, Fields, Pages, Parts, Site};
 
 $fail  = 0;
 $check = function ( string $name, mixed $got, mixed $want = true ) use ( &$fail ): void {
@@ -191,6 +191,45 @@ wp_update_post( [ 'ID' => $simple, 'post_title' => 'Quick edit' ] );
 $check( 'quick edit keeps the page as it was', str_contains( get_post( $simple )->post_content, '<path d="M1 1h2z">' ) && str_contains( get_post( $simple )->post_content, 'ok()' ) );
 wp_set_current_user( 1 );
 
+// dynamic values
+$post = wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Fish & <b>Chips</b> [gwb_test] {{site.name}}', 'post_excerpt' => 'Short', 'meta_input' => [ 'price' => '" onclick="x', 'secret' => 'hidden', 'bad_link' => 'javascript:alert(1)' ] ] );
+update_option( 'gwb_meta_keys', 'price, bad_link' );
+$GLOBALS['post'] = get_post( $post );
+$check( 'values are escaped', Fields::fill( '<h2 title="{{post.meta.price}}">{{post.title}}</h2>' ), '<h2 title="&quot; onclick=&quot;x">Fish &amp; Chips &#091;gwb_test] &#123;&#123;site.name}}</h2>' );
+$check( 'fields nobody allowed stay empty', Fields::fill( '{{post.meta.secret}}|{{post.nothing}}|{{x}}' ), '||{{x}}' );
+$check( 'an address cannot run code', Fields::fill( '<a href="{{post.meta.bad_link}}">x</a><a href="{{post.url}}">y</a>' ), '<a href="">x</a><a href="' . esc_url( get_permalink( $post ) ) . '">y</a>' );
+$check( 'no featured image, no tag', Fields::fill( 'a<img src="{{post.image}}" alt="">b' ), 'ab' );
+wp_reset_postdata();
+$other = wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Second' ] );
+wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Not public' ] );
+$list = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'List' ] );
+$call( 'POST', $list, [ 'version' => '', 'root' => [ [ 'type' => 'posts', 'props' => [ 'order' => 'title', 'count' => '50' ], 'children' => [ $heading( '{{post.title}}' ) ] ], [ 'type' => 'text', 'props' => [ 'text' => '<p>{{post.title}} {{site.year}}</p>' ] ] ] ] );
+$GLOBALS['post'] = get_post( $list );
+$shown           = apply_filters( 'the_content', get_post( $list )->post_content );
+$check( 'a list shows every public post once', [ substr_count( $shown, '>Second</h2>' ), substr_count( $shown, 'Fish &amp;' ), substr_count( $shown, 'Not public' ) ], [ 1, 1, 0 ] );
+$check( 'behind the list the page counts again', str_contains( $shown, '<p>List ' . wp_date( 'Y' ) . '</p>' ) );
+$check( 'values are no shortcodes', str_contains( $shown, 'onclick' ) || str_contains( $shown, '<b>' ), false );
+$self = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Self' ] );
+$call( 'POST', $self, [ 'version' => '', 'root' => [ $heading( 'Once' ), [ 'type' => 'content' ] ] ] );
+$block = fn( string $name, array $attributes = [] ) => $rest( 'POST', 'blocks', [ 'page' => $list, 'name' => $name, 'attributes' => $attributes ] );
+$check( 'the editor gets the values of a list', array_column( $block( 'gwb/posts', [ 'order' => 'title', 'count' => '1', 'offset' => '1' ] )->get_data()['items'], 'site.name' ), [ get_bloginfo( 'name' ) ] );
+$check( 'the editor shows no other blocks', $block( 'core/latest-posts' )->get_status(), 400 );
+
+// templates
+$starts = json_decode( (string) file_get_contents( WP_PLUGIN_DIR . '/goo1-builder/templates/start.json' ), true );
+$places = [];
+foreach ( array_keys( Site::places() ) as $place ) {
+	$start            = $starts[ $place ] ?? $starts[ strtok( $place, '-' ) ];
+	$made             = Parts::create( "T $place", $start );
+	$places[ $place ] = $made['id'];
+}
+$menu = wp_create_nav_menu( 'Main' );
+wp_update_nav_menu_item( $menu, 0, [ 'menu-item-title' => 'Menu entry', 'menu-item-url' => '/x', 'menu-item-status' => 'publish' ] );
+$check( 'only existing places and sections are kept', Site::clean( [ 'header' => (string) $places['header'], 'footer' => $list, 'nowhere' => $places['header'] ] ), [ 'header' => $places['header'] ] );
+update_option( 'gwb_test_places', $places );
+wp_update_post( [ 'ID' => $other, 'post_content' => 'Body of the second post', 'comment_status' => 'open' ] );
+$blank = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Blank', 'post_content' => 'Landing', 'page_template' => 'gwb-blank' ] );
+
 // a realistic page for the performance limits: 40 sections with 8 elements each
 $sections = [];
 for ( $i = 0; $i < 40; $i++ ) {
@@ -213,5 +252,5 @@ $gzip = strlen( (string) gzencode( $result['css'], 6 ) );
 $check( "the stylesheet of 363 elements stays under 15 KB ($gzip bytes)", $gzip < 15 * 1024 );
 $check( 'one HTML tag per element, no wrappers', preg_match_all( '/<(div|h2|a|p)\b/', $result['html'] ), 40 * 11 + 1 );
 $plain = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Large', 'post_content' => wp_slash( "<!-- wp:html -->\n{$result['html']}\n<!-- /wp:html -->" ) ] );
-file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']}" );
+file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']} SECOND=$other BLANK=$blank SELF=$self" );
 exit( $fail ? 1 : 0 );
