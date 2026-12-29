@@ -309,6 +309,7 @@ final class Pages {
 			// The name changes with the content, so the address needs no version.
 			wp_enqueue_style( 'gwb-page', wp_upload_dir()['baseurl'] . "/gwb/$file.css", [], null );
 		}
+		wp_register_script( 'gwb-video', plugins_url( 'assets/video.js', PLUGIN_FILE ) ?: false, [], (string) filemtime( dirname( PLUGIN_FILE ) . '/assets/video.js' ), [ 'strategy' => 'defer' ] );
 		foreach ( $attributes['js'] ?? [] as $handle ) {
 			wp_enqueue_script( $handle );
 		}

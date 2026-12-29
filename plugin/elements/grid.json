@@ -1,0 +1,50 @@
+{
+  "type": "grid",
+  "label": "Grid",
+  "props": {
+    "tag": {
+      "label": "HTML tag",
+      "kind": "enum",
+      "values": [
+        "div",
+        "section"
+      ],
+      "default": "div"
+    }
+  },
+  "view": [
+    {
+      "tag": {
+        "prop": "tag"
+      },
+      "body": [
+        {
+          "children": true
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "grid"
+    }
+  },
+  "start": {
+    "base": {
+      "grid-template-columns": "repeat(3, minmax(0, 1fr))",
+      "row-gap": "24px",
+      "column-gap": "24px"
+    },
+    "sm": {
+      "grid-template-columns": "minmax(0, 1fr)"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ]
+  }
+}

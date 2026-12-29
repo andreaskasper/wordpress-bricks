@@ -3,8 +3,10 @@ import type { Compiler, Fields, Node, Rule, Value, Values } from './compiler';
 const url = /^(?:https?:\/\/|mailto:|tel:|sms:|(?![a-zA-Z][a-zA-Z0-9+.-]*:))[^\x00-\x20"<>\\\x7f]*$/;
 export const objects: Record<string, Record<string, Rule>> = {
   link: { url: { kind: 'url' }, target: { kind: 'enum', values: ['_blank'] }, rel: { kind: 'text' } },
-  image: { id: { kind: 'number' }, url: { kind: 'url' }, alt: { kind: 'text' }, width: { kind: 'number' }, height: { kind: 'number' } },
+  image: { id: { kind: 'number' }, url: { kind: 'url' }, alt: { kind: 'text' }, width: { kind: 'number' }, height: { kind: 'number' }, srcset: { kind: 'srcset' }, sizes: { kind: 'text' } },
 };
+const icon = /^[MmZzLlHhVvCcSsQqTtAa0-9 ,.-]{1,8000}$/;
+const srcset = /^(?:https?:\/\/|\/)[^\x00-\x20"<>\\\x7f,]+ [0-9]{1,5}w(?:, (?:https?:\/\/|\/)[^\x00-\x20"<>\\\x7f,]+ [0-9]{1,5}w){0,19}$/;
 export const validUrl = (value: string) => url.test(value);
 
 /** Removes everything from HTML that could run. */
@@ -29,6 +31,8 @@ function props(rules: Record<string, Rule>, given: unknown): Values {
     } else if (typeof value === 'string') {
       const ok: Value | null = rule.kind === 'enum' ? (rule.values!.includes(value) ? value : null)
         : rule.kind === 'url' ? (url.test(value) ? value : null)
+          : rule.kind === 'icon' ? (icon.test(value) ? value : null)
+          : rule.kind === 'srcset' ? (srcset.test(value) ? value : null)
           : rule.kind === 'number' ? (/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/.test(value) ? value : null)
             : ['inline', 'rich', 'html'].includes(rule.kind) ? harmless(value) : value;
       if (ok !== null) out[name] = ok;

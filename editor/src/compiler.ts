@@ -35,7 +35,8 @@ const names = Object.keys(breakpoints) as Breakpoint[];
 const states = ['', 'hover'];
 const voids = ['img', 'input', 'br', 'hr', 'source'];
 
-const escape = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Quotes in a text stay as they are, shortcodes need them. */
+const escape = (v: string, quotes = true) => v.replace(/&/g, '&amp;').replace(/"/g, quotes ? '&quot;' : '"').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const typeClass = (type: string) => 'gwb-' + type.replace('/', '-');
 const selector = (name: string, part: string, state: string) => `.${name}.${name}${part && ` .gp-${part}`}${state && `:${state}`}`;
 export const styleKey = (part: string, breakpoint: Breakpoint, state: string) => `${part && `${part}/`}${breakpoint}${state && `:${state}`}`;
@@ -141,7 +142,7 @@ export class Compiler {
         for (const item of (values[view.each] ?? rule.default ?? []) as Fields[]) html += this.view(view.body ?? [], rule.props!, item, node, def, false, mark);
       } else if (view.prop !== undefined) {
         const value = read(props, values, view.prop);
-        html += ['inline', 'rich', 'html'].includes(props[view.prop]?.kind) ? value : escape(value);
+        html += ['inline', 'rich', 'html'].includes(props[view.prop]?.kind) ? value : escape(value, false);
       } else {
         html += view.children ? this.html(node.children ?? [], mark) : view.raw;
       }

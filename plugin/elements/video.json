@@ -1,0 +1,204 @@
+{
+  "type": "video",
+  "label": "Video",
+  "props": {
+    "url": {
+      "label": "YouTube or Vimeo address",
+      "kind": "url"
+    },
+    "file": {
+      "label": "Or video file (address)",
+      "kind": "url"
+    },
+    "image": {
+      "label": "Preview image",
+      "kind": "image"
+    },
+    "title": {
+      "label": "Title for screen readers",
+      "kind": "text"
+    },
+    "note": {
+      "label": "Privacy note",
+      "kind": "text"
+    },
+    "loop": {
+      "label": "File as silent background",
+      "kind": "bool"
+    }
+  },
+  "view": [
+    {
+      "if": "file",
+      "tag": "video",
+      "attrs": {
+        "src": {
+          "prop": "file"
+        },
+        "poster": {
+          "prop": "image.url"
+        },
+        "aria-label": {
+          "prop": "title"
+        },
+        "preload": "metadata",
+        "playsinline": "playsinline",
+        "controls": {
+          "prop": "loop",
+          "map": {
+            "": "controls"
+          }
+        },
+        "autoplay": {
+          "prop": "loop",
+          "map": {
+            "1": "autoplay"
+          }
+        },
+        "muted": {
+          "prop": "loop",
+          "map": {
+            "1": "muted"
+          }
+        },
+        "loop": {
+          "prop": "loop",
+          "map": {
+            "1": "loop"
+          }
+        }
+      },
+      "else": [
+        {
+          "if": "url",
+          "tag": "a",
+          "attrs": {
+            "href": {
+              "prop": "url"
+            },
+            "aria-label": {
+              "prop": "title"
+            }
+          },
+          "body": [
+            {
+              "if": "image.url",
+              "tag": "img",
+              "part": "image",
+              "attrs": {
+                "src": {
+                  "prop": "image.url"
+                },
+                "srcset": {
+                  "prop": "image.srcset"
+                },
+                "sizes": {
+                  "prop": "image.sizes"
+                },
+                "alt": {
+                  "prop": "image.alt",
+                  "keep": true
+                },
+                "width": {
+                  "prop": "image.width"
+                },
+                "height": {
+                  "prop": "image.height"
+                }
+              }
+            },
+            {
+              "tag": "svg",
+              "part": "play",
+              "attrs": {
+                "viewbox": "0 0 16 16",
+                "aria-hidden": "true"
+              },
+              "body": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M4 2.500v11l9-5.500z"
+                  }
+                }
+              ]
+            },
+            {
+              "if": "note",
+              "tag": "small",
+              "part": "note",
+              "body": [
+                {
+                  "prop": "note"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "block",
+      "position": "relative",
+      "box-sizing": "border-box",
+      "width": "100%",
+      "height": "auto",
+      "aspect-ratio": "16/9",
+      "border": "0",
+      "overflow": "hidden",
+      "background-color": "#17181c",
+      "color": "#fff"
+    },
+    "image": {
+      "display": "block",
+      "width": "100%",
+      "height": "100%",
+      "object-fit": "cover"
+    },
+    "play": {
+      "position": "absolute",
+      "inset": "0",
+      "margin": "auto",
+      "width": "72px",
+      "height": "72px",
+      "padding": "18px",
+      "box-sizing": "border-box",
+      "border-radius": "50%",
+      "background": "#000000b3",
+      "fill": "#fff"
+    },
+    "note": {
+      "position": "absolute",
+      "inset": "auto 0 0",
+      "padding": "8px 12px",
+      "background": "#000000b3",
+      "font-size": "13px",
+      "line-height": "1.4"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "height",
+      "min-height",
+      "aspect-ratio",
+      "object-fit"
+    ],
+    "play": [
+      "color",
+      "background-color",
+      "width",
+      "height",
+      "border-radius"
+    ],
+    "note": [
+      "font-size",
+      "color",
+      "background-color"
+    ]
+  },
+  "script": "gwb-video"
+}

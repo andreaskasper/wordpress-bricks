@@ -11,6 +11,7 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1 });
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url });
 context.setDefaultTimeout(4000);
+const deep = (a, b) => a.map((x, i) => (x === b[i] ? null : `${x} | ${b[i]}`)).filter(Boolean);
 const errors = [];
 const watch = (p) => { p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept()); return p; };
 const page = watch(await context.newPage());
@@ -26,7 +27,8 @@ const create = async (data) => { const p = await api('/wp/v2/pages', 'POST', dat
 
 const edit = async (p, id) => { await p.goto(`${url}/wp-admin/admin.php?action=gwb_edit&post=${id}`); await p.frameLocator('iframe').locator('body').waitFor(); await p.waitForTimeout(500); };
 const canvas = page.frameLocator('iframe');
-const add = (type) => page.locator('.add button').filter({ hasText: type }).click();
+const button = (type, p = page) => p.locator('.add').getByRole('button', { name: type, exact: true });
+const add = (type) => button(type).click();
 const rows = () => page.locator('nav [data-row]').allTextContents();
 const field = (label) => page.locator('aside').getByLabel(label, { exact: true });
 const output = (text, p = page) => p.locator('output').filter({ hasText: text }).waitFor({ timeout: 8000 });
@@ -103,7 +105,7 @@ await test('drags on the page, from the list and in the structure', async () => 
   await page.mouse.up();
   assert.deepEqual((await rows()).slice(0, 2), ['Container', 'Button']);
   const [, , text] = await middle(canvas.locator('.gwb-container > div'));
-  await drag((await middle(page.locator('.add button').nth(1))).slice(0, 2), [text.x + 100, text.y + text.height - 2]);
+  await drag((await middle(button('Heading'))).slice(0, 2), [text.x + 100, text.y + text.height - 2]);
   assert.deepEqual(await rows(), ['Container', 'Button', 'Hello & <welcome>', 'First', 'Heading']);
   const [rx, , row] = await middle(page.locator('nav [data-row]').nth(1));
   await drag((await middle(page.locator('nav [data-row]').nth(4))).slice(0, 2), [rx, row.y + 2]);
@@ -180,7 +182,7 @@ await test('published page looks like the editor', async () => {
 await test('a second editor is noticed, nothing is overwritten silently', async () => {
   const other = watch(await context.newPage());
   await edit(other, id);
-  await other.locator('.add button').nth(1).click();
+  await button('Heading', other).click();
   await other.keyboard.press('Control+s');
   await output('Saved', other);
   await other.close();
@@ -190,6 +192,53 @@ await test('a second editor is noticed, nothing is overwritten silently', async 
   await shot('conflict');
   await page.getByRole('button', { name: 'Overwrite with my version' }).click();
   await output('Saved');
+});
+await test('all elements work and look the same when published', async () => {
+  const all = await create({ title: 'All elements', status: 'publish' });
+  await edit(page, all);
+  for (const type of await page.locator('.add button').allTextContents()) { await add(type); await page.keyboard.press('Escape'); }
+  const select = (name) => page.locator('nav [data-row]').filter({ has: page.locator('span').getByText(name, { exact: true }) }).first().click();
+  await select('Video');
+  await field('YouTube or Vimeo address').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42');
+  await field('Privacy note').fill('A click loads YouTube.');
+  await field('Title for screen readers').fill('Film');
+  await select('Shortcode');
+  await field('Shortcode').fill('[gwb_missing a="1"][caption width="100" caption="Works & runs"]x[/caption]');
+  await select('HTML');
+  await field('HTML').fill('<table><tr><td>Cell</td></tr></table>');
+  await select('Icon');
+  await page.locator('aside').getByRole('button', { name: /Choose icon/ }).click();
+  await page.locator('dialog input').fill('house fill');
+  await page.locator('dialog .grid button').first().waitFor();
+  await shot('icons');
+  await page.locator('dialog .grid').getByRole('button', { name: 'house-fill', exact: true }).click();
+  await select('Icon list');
+  await page.locator('aside summary').getByText('Second point').click();
+  await page.locator('aside details[open]').getByLabel('Text', { exact: true }).fill('Changed');
+  await page.locator('aside').getByRole('button', { name: 'Add item' }).click();
+  // Double-click changes the text that was hit, also when an element has several.
+  await canvas.locator('.gwb-iconbox .gp-text').dblclick();
+  await page.keyboard.type('Typed'); await page.keyboard.press('Escape');
+  assert.equal(await canvas.locator('.gwb-iconbox .gp-title').innerText(), 'Heading');
+  assert.equal(await canvas.locator('.gwb-iconbox .gp-text').innerText(), 'Typed');
+  await page.keyboard.press('Control+s');
+  await output('Saved');
+  await shot('elements');
+  const visitor = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  const requests = [];
+  visitor.on('request', (r) => requests.push(r.url()));
+  await visitor.goto(`${url}/?page_id=${all}`);
+  const look = (e) => [...e.querySelectorAll('[class*=gwb-], [class*=gwb-] *')].filter((n) => !n.matches('.gwb-container, .gwb-grid')).map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, Math.round(r.width), Math.round(r.height), s.color, s.fontSize].join(' '); });
+  await page.locator('nav h2').first().click(); await page.waitForTimeout(200);
+  assert.deepEqual(deep(await visitor.locator('body').evaluate(look), await canvas.locator('body').evaluate(look)), []);
+  assert.match(await visitor.locator('.wp-caption').innerText(), /Works & runs/);
+  assert.equal(await visitor.locator('td').innerText(), 'Cell');
+  assert.ok(!requests.some((r) => /youtube|vimeo/.test(r)), 'nothing is loaded from YouTube before the click');
+  await visitor.locator('a.gwb-video').click();
+  assert.match(await visitor.locator('iframe.gwb-video').getAttribute('src'), /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*start=42/);
+  await visitor.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await visitor.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (shots) await visitor.screenshot({ path: `${shots}/elements-phone.png`, fullPage: true });
 });
 await test('warns before replacing content of the WordPress editor', async () => {
   const old = await create({ title: 'Old', status: 'publish', content: '<!-- wp:paragraph --><p>Old text</p><!-- /wp:paragraph -->' });

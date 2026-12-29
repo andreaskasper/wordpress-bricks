@@ -1,0 +1,34 @@
+{
+  "type": "divider",
+  "label": "Divider",
+  "view": [
+    {
+      "tag": "hr"
+    }
+  ],
+  "base": {
+    "": {
+      "width": "100%",
+      "height": "0",
+      "margin": "0",
+      "border": "0 solid currentcolor",
+      "border-top-width": "1px"
+    }
+  },
+  "styles": {
+    "": [
+      "width",
+      "max-width",
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+      "align-self",
+      "display",
+      "opacity",
+      "border-top-width",
+      "border-style",
+      "border-color"
+    ]
+  }
+}

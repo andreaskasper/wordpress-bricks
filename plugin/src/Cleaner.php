@@ -11,6 +11,10 @@ final class Cleaner {
 	private const MAX_NODES = 5000;
 	private const URL       = '~^(?:https?://|mailto:|tel:|sms:|(?![a-zA-Z][a-zA-Z0-9+.-]*:))[^\x00-\x20"<>\\\\\x7f]*$~D';
 
+	/** The outline of an icon, drawn in a box of 16 by 16. */
+	private const ICON   = '/^[MmZzLlHhVvCcSsQqTtAa0-9 ,.-]{1,8000}$/D';
+	private const SRCSET = '~^(?:https?://|/)[^\x00-\x20"<>\\\\\x7f,]+ [0-9]{1,5}w(?:, (?:https?://|/)[^\x00-\x20"<>\\\\\x7f,]+ [0-9]{1,5}w){0,19}$~D';
+
 	/** @var array<string, bool> */
 	private array $ids = [];
 	private int $count = 0;
@@ -103,6 +107,8 @@ final class Cleaner {
 					'bool'   => '1' === $value ? '1' : '',
 					'number' => preg_match( '/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/D', $value ) ? $value : null,
 					'url'    => preg_match( self::URL, $value ) ? $value : null,
+					'icon'   => preg_match( self::ICON, $value ) ? $value : null,
+					'srcset' => preg_match( self::SRCSET, $value ) ? $value : null,
 					'text'   => self::text( $value ),
 					default  => self::without_blocks( ( $this->filter )( $rule['kind'], self::text( $value ) ) ),
 				};

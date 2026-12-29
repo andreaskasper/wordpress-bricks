@@ -41,6 +41,8 @@ function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Va
       return <Row label={label} id={id}><Checked id={id} value={now} check={(v) => (validUrl(v) ? v : null)} set={(v) => set(v, 'typing')} /></Row>;
     case 'link':
       return <Link label={label} value={(value ?? rule.default ?? {}) as Fields} set={set} />;
+    case 'icon':
+      return <IconField label={label} value={now} set={set} />;
     case 'image':
       return <Image label={label} value={(value ?? rule.default ?? {}) as Fields} set={set} />;
     case 'list':
@@ -71,21 +73,58 @@ function Image({ label, value, set }: { label: string; value: Fields; set: Set }
   </fieldset>;
 }
 
+function IconField({ label, value, set }: { label: string; value: string; set: Set }) {
+  const [open, setOpen] = useState(false);
+  return <div class="row"><span>{label}</span><div class="buttons"><button onClick={() => setOpen(true)} aria-label={`${label}: ${t('Choose icon')}`}><svg class="solid" viewBox="0 0 16 16" aria-hidden="true"><path d={value} /></svg>{t('Choose icon')}</button>
+    {value ? <button onClick={() => set('', '')}>{t('Remove')}</button> : null}</div>
+    {open ? <IconPicker close={() => setOpen(false)} pick={(d) => { set(d, ''); setOpen(false); }} /> : null}</div>;
+}
+
+const iconFile = new URL('icons.json', (document.currentScript as HTMLScriptElement).src);
+let icons: Promise<Record<string, string>> | undefined;
+
+function IconPicker({ pick, close }: { pick: (outline: string) => void; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null), [all, setAll] = useState<[string, string][]>([]), [search, setSearch] = useState(''), [problem, setProblem] = useState('');
+  useEffect(() => {
+    dialog.current!.showModal();
+    icons ??= fetch(iconFile).then((r) => r.json());
+    icons.then((list) => setAll(Object.entries(list)), (e) => { icons = undefined; setProblem(e.message); });
+  }, []);
+  const wanted = search.toLowerCase().trim().split(/\s+/), found = all.filter(([name]) => wanted.every((word) => name.includes(word)));
+  return <dialog ref={dialog} class="media icons" aria-label={t('Choose icon')} onClose={close}>
+    <header><h2>{t('Choose icon')}</h2><input type="search" aria-label={t('Search')} placeholder={t('Search, in English')} value={search} onInput={(e) => setSearch(e.currentTarget.value)} />
+      <button onClick={() => dialog.current!.close()}>{t('Close')}</button></header>
+    {problem ? <p role="status">{problem}</p> : null}
+    {all.length && !found.length ? <p>{t('No icons found.')}</p> : null}
+    <div class="grid">{found.slice(0, 240).map(([name, d]) => <button key={name} title={name} aria-label={name} onClick={() => pick(d)}><svg class="solid" viewBox="0 0 16 16" aria-hidden="true"><path d={d} /></svg></button>)}</div>
+    {found.length > 240 ? <p>{t('%s more. Search to narrow them down.', String(found.length - 240))}</p> : null}
+  </dialog>;
+}
+
 function List({ label, rule, items, set }: { label: string; rule: Rule; items: Fields[]; set: Set }) {
   const swap = (a: number, b: number) => { const next = [...items]; [next[a], next[b]] = [next[b], next[a]]; set(next, ''); };
   return <fieldset><legend>{label}</legend>
-    {items.map((item, i) => <details key={i}><summary>{String(Object.values(item).find((v) => typeof v === 'string' && v) ?? t('Item %s', String(i + 1))).replace(/<[^>]*>/g, '')}</summary>
+    {items.map((item, i) => <details key={i}><summary>{String(Object.entries(item).find(([name, v]) => ['text', 'inline', 'rich'].includes(rule.props![name]?.kind) && v)?.[1] ?? t('Item %s', String(i + 1))).replace(/<[^>]*>/g, '')}</summary>
       {Object.entries(rule.props!).map(([name, sub]) => <Field key={name} name={name} rule={sub} value={(item as Values)[name]} set={(v, k) => { const next = { ...(item as Values) }; if (v === undefined) delete next[name]; else next[name] = v; set(items.with(i, next as Fields), `${i} ${name} ${k}`); }} />)}
       <div class="buttons"><button disabled={!i} onClick={() => swap(i, i - 1)}>{t('Up')}</button><button disabled={i === items.length - 1} onClick={() => swap(i, i + 1)}>{t('Down')}</button><button onClick={() => set(items.toSpliced(i, 1), '')}>{t('Remove')}</button></div>
     </details>)}
     <button onClick={() => set([...items, {}], '')}>{t('Add item')}</button></fieldset>;
 }
 
-interface Media { id: number; source_url: string; alt_text: string; title: { rendered: string }; media_details?: { width?: number; height?: number; sizes?: Record<string, { source_url: string }> } }
+interface Media { id: number; source_url: string; alt_text: string; title: { rendered: string }; media_details?: { width?: number; height?: number; sizes?: Record<string, { source_url: string; width: number; height: number }> } }
+
+/** Smaller versions of the same picture, so that phones load less. Cropped ones are left out. */
+function versions(m: Media): Fields {
+  const { width = 0, height = 0, sizes = {} } = m.media_details ?? {};
+  const same = new Map(Object.values(sizes).filter((s) => s.width < width && Math.abs(s.height - (s.width * height) / width) <= 1).map((s) => [s.width, s.source_url]));
+  if (!width || !same.size) return {};
+  const list = [...same, [width, m.source_url] as [number, string]].sort(([a], [b]) => a - b);
+  return { srcset: list.map(([w, url]) => `${url} ${w}w`).join(', '), sizes: `(max-width: ${width}px) 100vw, ${width}px` };
+}
 
 function MediaPicker({ pick, close }: { pick: (image: Fields) => void; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null), [items, setItems] = useState<Media[] | null>(null), [search, setSearch] = useState(''), [problem, setProblem] = useState('');
-  const use = (m: Media) => pick({ id: String(m.id), url: m.source_url, alt: m.alt_text, ...(m.media_details?.width ? { width: String(m.media_details.width), height: String(m.media_details.height) } : {}) });
+  const use = (m: Media) => pick({ id: String(m.id), url: m.source_url, alt: m.alt_text, ...(m.media_details?.width ? { width: String(m.media_details.width), height: String(m.media_details.height) } : {}), ...versions(m) });
   const address = (query: string) => `${data.media}${data.media.includes('?') ? '&' : '?'}${query}`;
   useEffect(() => dialog.current!.showModal(), []);
   useEffect(() => {

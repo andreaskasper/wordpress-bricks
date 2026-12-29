@@ -1,0 +1,28 @@
+{
+  "type": "html",
+  "label": "HTML",
+  "props": {
+    "html": {
+      "label": "HTML",
+      "kind": "html"
+    }
+  },
+  "view": [
+    {
+      "if": "html",
+      "tag": "div",
+      "body": [
+        {
+          "prop": "html"
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

@@ -110,7 +110,7 @@ Zeile PHP zum Anmelden ([Format](FORMAT.md)). Eine PHP-Klasse wie ursprünglich
 geplant könnte der Editor nicht im Browser rendern. Die Bedienfelder entstehen aus
 der Beschreibung, CSS und JavaScript laden nur auf Seiten, die das Element verwenden.
 Die mitgelieferten Elemente nutzen dieselbe Schnittstelle. Elemente, die PHP beim
-Aufruf brauchen, etwa Formulare, kommen in M4 als dynamische Blöcke dazu.
+Aufruf brauchen, etwa Beitragslisten und Formulare, kommen ab M6 als dynamische Blöcke dazu.
 
 ### Gestaltung
 
@@ -205,12 +205,13 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
       und CSS-Ausgabe, Leistungsgrenzen im Build. Das Format wird gegen echte
       Elementor-Seiten geprüft.
 - [x] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.
-- [ ] **M4 Grundelemente.** Container, Raster und die 13 Elemente aus der Tabelle, Formular noch ohne Versand.
+- [x] **M4 Grundelemente.** Container, Raster und die Elemente aus der Tabelle, dazu Icon und Social Icons.
+      Das Formular kommt ganz in M7: Ohne Versand wäre es auf einer Website nur eine Falle.
 - [ ] **M5 Gestaltung.** Globale Stile, Klassen, Bildschirmgrößen, wiederverwendbare
       Abschnitte, einfache Ansicht für Kunden. Danach erste Vorabversion.
 - [ ] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
       Archive, dynamische Felder, Beitragslisten. Theme fertig.
-- [ ] **M7 Interaktion.** Formularversand mit Spamschutz, Popup, Akkordeon, Karussell.
+- [ ] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
 - [ ] **M8 Elementor-Import.**
 - [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
 - [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.

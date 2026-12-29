@@ -7,6 +7,8 @@ const own = `
 [data-gwb-empty]{min-height:72px;outline:1px dashed #8d8d99;outline-offset:-1px;background:repeating-linear-gradient(45deg,#8d8d9914 0 8px,transparent 8px 16px)}
 [data-gwb-page-empty]{min-height:60vh}
 body.gwb-dragging *{cursor:grabbing!important;user-select:none!important}
+hr.gwb-divider{position:relative;overflow:visible}
+hr.gwb-divider::after{content:"";position:absolute;inset:-9px 0}
 [contenteditable]{outline:none;cursor:text}`;
 
 /**
@@ -16,7 +18,7 @@ body.gwb-dragging *{cursor:grabbing!important;user-select:none!important}
 export class Canvas {
   private ids = new WeakMap<Element, string>();
   private elements = new Map<string, HTMLElement>();
-  private texts = new Map<string, { element: HTMLElement; prop: string }>();
+  private texts = new Map<string, { element: HTMLElement; prop: string }[]>();
   private style: HTMLStyleElement;
   private range: Range;
   readonly body: Element;
@@ -62,9 +64,9 @@ export class Canvas {
       if (id && node && !this.elements.has(id)) {
         this.ids.set(element, id);
         this.elements.set(id, element);
-        if (node.children ? !node.children.length : !element.childNodes.length && element.tagName !== 'IMG' && !this.hasSize(node)) element.dataset.gwbEmpty = '';
+        if (node.children ? !node.children.length : !element.childNodes.length && !element.className && element.tagName !== 'IMG') element.dataset.gwbEmpty = '';
       }
-      if (text && !this.texts.has(text[0])) this.texts.set(text[0], { element, prop: text[1] });
+      if (text) this.texts.set(text[0], [...(this.texts.get(text[0]) ?? []), { element, prop: text[1] }]);
       element.removeAttribute('data-gwb-id');
       element.removeAttribute('data-gwb-text');
     }
@@ -75,11 +77,11 @@ export class Canvas {
     scroller.scrollTop = top;
   }
 
-  private hasSize(node: Node) {
-    return ['min-height', 'height', 'aspect-ratio', 'padding-top', 'padding-bottom'].some((name) => node.styles.base?.[name]);
+  /** The text of an element, at this place on the page if it has several. */
+  textOf(id: string, at?: EventTarget | null) {
+    const texts = this.texts.get(id);
+    return (at && texts?.find((text) => text.element.contains(at as globalThis.Node))) || texts?.[0];
   }
-
-  textOf(id: string) { return this.texts.get(id); }
   idAt(target: EventTarget | null): string {
     let element = target as Element | null;
     while (element && !this.ids.has(element)) element = element.parentElement;

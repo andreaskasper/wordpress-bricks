@@ -63,6 +63,15 @@ $own = wp_insert_post( [ 'post_type' => 'post', 'post_status' => 'draft', 'post_
 $check( 'a contributor cannot publish', $call( 'POST', $own, [ 'version' => '', 'publish' => true, 'root' => [ $heading( 'x' ) ] ] )->get_status(), 403 );
 $check( 'nothing was saved by that', get_post( $own )->post_content, '' );
 $check( 'without the right to HTML scripts are removed', str_contains( wp_json_encode( $call( 'POST', $own, [ 'version' => '', 'root' => [ [ 'id' => 'aaaaaa', 'type' => 'text', 'props' => [ 'text' => '<p onclick="x()">a</p><script>x()</script>' ], 'styles' => (object) [] ] ] ] )->get_data() ), 'onclick' ), false );
+$icon   = [ 'id' => 'aaaaab', 'type' => 'icon', 'props' => [ 'icon' => 'M1 1h2z' ], 'styles' => (object) [] ];
+$image  = [ 'id' => 'aaaaac', 'type' => 'image', 'props' => [ 'image' => [ 'url' => '/a.jpg', 'alt' => 'A', 'width' => '900', 'height' => '600', 'srcset' => '/a-300x200.jpg 300w, /a.jpg 900w', 'sizes' => '100vw' ] ], 'styles' => (object) [] ];
+$before = $call( 'GET', $own )->get_data()['version'];
+$result = $call( 'POST', $own, [ 'version' => $before, 'root' => [ $icon, $image, [ 'id' => 'aaaaad', 'type' => 'shortcode', 'props' => [ 'text' => '[gwb_test a="x & y"]' ], 'styles' => (object) [] ] ] ] )->get_data();
+$check( 'icons survive for users without the right to HTML', str_contains( get_post( $own )->post_content, '<path d="M1 1h2z"></path>' ) );
+add_shortcode( 'gwb_test', fn( $atts ) => '<b>' . esc_html( html_entity_decode( $atts['a'] ) ) . '</b>' );
+$shown = apply_filters( 'the_content', get_post( $own )->post_content );
+$check( 'shortcodes run on the page', str_contains( $shown, '<b>x &amp; y</b>' ) );
+$check( 'phones get a smaller image', str_contains( $shown, 'srcset="/a-300x200.jpg 300w, /a.jpg 900w"' ) );
 wp_set_current_user( 1 );
 $done = $call( 'POST', $page, [ 'version' => $saved['version'], 'publish' => true, 'root' => [ $heading( 'Now' ) ] ] )->get_data();
 $check( 'publishing works and removes the draft', [ $done['status'] ?? $done, get_post( $page )->post_status, $call( 'GET', $page )->get_data()['draft'] ], [ 'publish', 'publish', null ] );

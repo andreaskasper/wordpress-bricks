@@ -34,7 +34,8 @@ const values = {
 const make = (rule) => {
   if (rule.kind === 'list') return Array.from({ length: rnd(4) }, () => props(rule.props));
   if (rule.kind === 'link') return { url: pick(urls), target: pick(['_blank', 'x']), rel: pick(texts) };
-  if (rule.kind === 'image') return rnd(4) ? { url: pick(urls), alt: pick(texts), width: pick(['10', 'x']) } : {};
+  if (rule.kind === 'image') return rnd(4) ? { url: pick(urls), alt: pick(texts), width: pick(['10', 'x']), srcset: pick(['https://a.b/c-300x200.jpg 300w, https://a.b/c.jpg 900w', 'javascript:x 1w', 'x" y']), sizes: '100vw' } : {};
+  if (rule.kind === 'icon') return pick(['M1 2l3-4z', 'M0 0" onload="x', '<']);
   if (rule.kind === 'enum') return pick([...rule.values, 'script']);
   return pick(rule.kind === 'url' ? urls : rule.kind === 'number' ? ['5', 'x'] : rule.kind === 'bool' ? ['1', '', 'x'] : texts);
 };
@@ -80,10 +81,11 @@ test('both languages accept the same style values', () => {
 
 test('the trees cover the whole format and nothing dangerous gets through', () => {
   const html = results.map((r) => r.html).join('\n'), css = results.map((r) => r.css).join('\n');
-  for (const text of ['<i></i>', 'class="gp-icon"', ' id="top"', 'data-tone="!"', 'data-open=""', 'class="card', '<img ']) assert.ok(html.includes(text), text);
+  for (const text of ['<i></i>', 'class="gp-icon"', ' id="top"', 'data-tone="!"', 'data-open=""', ' d="M1 2l3-4z"', ' srcset="https', '<img ']) assert.ok(html.includes(text), text);
   for (const text of ['@media (max-width:767px)', ':hover{', ' .gp-item{', '.gwb-test-list.gwb-test-list .gp-item{display:flex}', 'clamp(', 'url("/b.jpg")', 'repeat(auto-fit']) assert.ok(css.includes(text), text);
   assert.doesNotMatch(html, /(href|src)="[^"]*(script:|data:)/i);
-  assert.doesNotMatch(html, /<!--/);
+  assert.match(html, / class="[^"]*\bcard/);
+  assert.doesNotMatch(html, /<!--|onload="x|javascript:x/);
   for (const bad of values.bad) assert.ok(!css.includes(`:${bad}`), bad);
   assert.equal((css.match(/{/g) ?? []).length, (css.match(/}/g) ?? []).length);
 });

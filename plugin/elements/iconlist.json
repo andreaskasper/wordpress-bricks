@@ -1,0 +1,175 @@
+{
+  "type": "iconlist",
+  "label": "Icon list",
+  "props": {
+    "items": {
+      "label": "Items",
+      "kind": "list",
+      "props": {
+        "text": {
+          "label": "Text",
+          "kind": "inline"
+        },
+        "icon": {
+          "label": "Icon",
+          "kind": "icon",
+          "default": "M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"
+        },
+        "link": {
+          "label": "Link",
+          "kind": "link"
+        }
+      },
+      "default": [
+        {
+          "text": "First point"
+        },
+        {
+          "text": "Second point"
+        },
+        {
+          "text": "Third point"
+        }
+      ]
+    }
+  },
+  "view": [
+    {
+      "tag": "ul",
+      "body": [
+        {
+          "each": "items",
+          "body": [
+            {
+              "tag": "li",
+              "body": [
+                {
+                  "if": "link.url",
+                  "tag": "a",
+                  "part": "item",
+                  "attrs": {
+                    "href": {
+                      "prop": "link.url"
+                    },
+                    "target": {
+                      "prop": "link.target"
+                    },
+                    "rel": {
+                      "prop": "link.rel"
+                    }
+                  },
+                  "body": [
+                    {
+                      "if": "icon",
+                      "tag": "svg",
+                      "attrs": {
+                        "viewbox": "0 0 16 16",
+                        "aria-hidden": "true"
+                      },
+                      "body": [
+                        {
+                          "tag": "path",
+                          "attrs": {
+                            "d": {
+                              "prop": "icon"
+                            }
+                          }
+                        }
+                      ],
+                      "part": "icon"
+                    },
+                    {
+                      "tag": "span",
+                      "part": "text",
+                      "body": [
+                        {
+                          "prop": "text"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "tag": "span",
+                      "part": "item",
+                      "body": [
+                        {
+                          "if": "icon",
+                          "tag": "svg",
+                          "attrs": {
+                            "viewbox": "0 0 16 16",
+                            "aria-hidden": "true"
+                          },
+                          "body": [
+                            {
+                              "tag": "path",
+                              "attrs": {
+                                "d": {
+                                  "prop": "icon"
+                                }
+                              }
+                            }
+                          ],
+                          "part": "icon"
+                        },
+                        {
+                          "tag": "span",
+                          "part": "text",
+                          "body": [
+                            {
+                              "prop": "text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "flex-direction": "column",
+      "gap": "0.5em",
+      "margin": "0",
+      "padding": "0",
+      "list-style": "none"
+    },
+    "item": {
+      "display": "flex",
+      "width": "fit-content",
+      "gap": "0.6em",
+      "color": "inherit"
+    },
+    "icon": {
+      "flex": "none",
+      "width": "1em",
+      "height": "1lh",
+      "fill": "currentColor"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ],
+    "icon": [
+      "color",
+      "width",
+      "height"
+    ],
+    "item": [
+      "column-gap",
+      "color",
+      "text-decoration"
+    ]
+  }
+}

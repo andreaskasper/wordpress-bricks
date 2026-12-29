@@ -1,0 +1,21 @@
+{
+  "type": "spacer",
+  "label": "Spacer",
+  "view": [
+    {
+      "tag": "div"
+    }
+  ],
+  "base": {
+    "": {
+      "flex": "none",
+      "height": "40px"
+    }
+  },
+  "styles": {
+    "": [
+      "height",
+      "display"
+    ]
+  }
+}

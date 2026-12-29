@@ -3,7 +3,7 @@
  * Plugin Name:       Bricks
  * Plugin URI:        https://github.com/andreaskasper/wordpress-bricks
  * Description:       Visual website builder that compiles pages to plain HTML and CSS when you save.
- * Version:           0.1.0-alpha.3
+ * Version:           0.1.0-alpha.4
  * Requires at least: 7.1
  * Requires PHP:      8.1
  * Author:            Andreas Kasper

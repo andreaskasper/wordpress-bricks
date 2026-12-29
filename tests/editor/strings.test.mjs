@@ -9,8 +9,9 @@ export function used() {
   for (const file of readdirSync(new URL('../../editor/src', import.meta.url)).filter((f) => f.endsWith('.tsx')))
     for (const [, inner] of read(`editor/src/${file}`).matchAll(/\bt\(((?:[^()']|\([^()]*\)|'(?:[^'\\]|\\.)*')*)\)/g))
       for (const [, text] of inner.matchAll(/'((?:[^'\\]|\\.)+)'/g)) if (/^[A-Z%]/.test(text)) texts.add(text);
+  const parts = (styles) => Object.keys(styles ?? {}).filter(Boolean).forEach((part) => texts.add(part.charAt(0).toUpperCase() + part.slice(1)));
   const labels = (value) => { if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) if (k === 'label' && typeof v === 'string') texts.add(v); else labels(v); };
-  for (const file of readdirSync(new URL('../../plugin/elements', import.meta.url))) labels(JSON.parse(read(`plugin/elements/${file}`)));
+  for (const file of readdirSync(new URL('../../plugin/elements', import.meta.url))) { const def = JSON.parse(read(`plugin/elements/${file}`)); labels(def); if (def.type) parts(def.styles); }
   for (const name of Object.keys(JSON.parse(read('plugin/elements/styles.json')).props))
     if (!/^(margin|padding|border)-(top|right|bottom|left)/.test(name)) texts.add(name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' '));
   return [...texts].sort();

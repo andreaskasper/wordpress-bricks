@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T04:33:40+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.3\n"
+"POT-Creation-Date: 2026-12-29T05:29:46+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.4\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -78,6 +78,10 @@ msgstr ""
 
 #, php-format
 msgid "%s is working on this page right now."
+msgstr ""
+
+#, php-format
+msgid "%s more. Search to narrow them down."
 msgstr ""
 
 msgid "Add"
@@ -167,6 +171,9 @@ msgstr ""
 msgid "Changes kept, not public yet"
 msgstr ""
 
+msgid "Choose icon"
+msgstr ""
+
 msgid "Choose image"
 msgstr ""
 
@@ -203,6 +210,9 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
+msgid "Divider"
+msgstr ""
+
 msgid "Down"
 msgstr ""
 
@@ -213,6 +223,12 @@ msgid "Duplicate"
 msgstr ""
 
 msgid "Elements"
+msgstr ""
+
+msgid "Facebook"
+msgstr ""
+
+msgid "File as silent background"
 msgstr ""
 
 msgid "Flex direction"
@@ -239,7 +255,13 @@ msgstr ""
 msgid "Font weight"
 msgstr ""
 
+msgid "Grid"
+msgstr ""
+
 msgid "Grid template columns"
+msgstr ""
+
+msgid "HTML"
 msgstr ""
 
 msgid "HTML tag"
@@ -251,14 +273,35 @@ msgstr ""
 msgid "Height"
 msgstr ""
 
+msgid "Icon"
+msgstr ""
+
+msgid "Icon box"
+msgstr ""
+
+msgid "Icon list"
+msgstr ""
+
 msgid "Image"
+msgstr ""
+
+msgid "Image box"
+msgstr ""
+
+msgid "Instagram"
 msgstr ""
 
 msgid "Italic"
 msgstr ""
 
+msgid "Item"
+msgstr ""
+
 #, php-format
 msgid "Item %s"
+msgstr ""
+
+msgid "Items"
 msgstr ""
 
 msgid "Justify content"
@@ -294,6 +337,9 @@ msgstr ""
 msgid "Min width"
 msgstr ""
 
+msgid "Name"
+msgstr ""
+
 msgid "Name for screen readers"
 msgstr ""
 
@@ -303,6 +349,9 @@ msgstr ""
 msgid "Name, anchor and classes"
 msgstr ""
 
+msgid "No icons found."
+msgstr ""
+
 msgid "No images found."
 msgstr ""
 
@@ -310,6 +359,9 @@ msgid "Normal"
 msgstr ""
 
 msgid "Not saved yet, no connection"
+msgstr ""
+
+msgid "Note"
 msgstr ""
 
 msgid "Object fit"
@@ -322,6 +374,9 @@ msgid "Opacity"
 msgstr ""
 
 msgid "Open in new tab"
+msgstr ""
+
+msgid "Or video file (address)"
 msgstr ""
 
 msgid "Order"
@@ -351,6 +406,9 @@ msgstr ""
 msgid "Pick a color"
 msgstr ""
 
+msgid "Play"
+msgstr ""
+
 msgid "Position"
 msgstr ""
 
@@ -358,6 +416,12 @@ msgid "Position and size"
 msgstr ""
 
 msgid "Preview"
+msgstr ""
+
+msgid "Preview image"
+msgstr ""
+
+msgid "Privacy note"
 msgstr ""
 
 msgid "Publish"
@@ -408,10 +472,22 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+msgid "Search, in English"
+msgstr ""
+
 msgid "Select an element on the page. Double-click a text to change it."
 msgstr ""
 
+msgid "Shortcode"
+msgstr ""
+
+msgid "Social icons"
+msgstr ""
+
 msgid "Someone else has saved this page since you opened it."
+msgstr ""
+
+msgid "Spacer"
 msgstr ""
 
 msgid "State"
@@ -454,6 +530,12 @@ msgstr ""
 msgid "This theme does not show the page content."
 msgstr ""
 
+msgid "Title"
+msgstr ""
+
+msgid "Title for screen readers"
+msgstr ""
+
 msgid "Top"
 msgstr ""
 
@@ -475,6 +557,9 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
+msgid "Video"
+msgstr ""
+
 msgid "View page"
 msgstr ""
 
@@ -482,6 +567,12 @@ msgid "Whole element"
 msgstr ""
 
 msgid "Width"
+msgstr ""
+
+msgid "YouTube"
+msgstr ""
+
+msgid "YouTube or Vimeo address"
 msgstr ""
 
 msgid "Z index"

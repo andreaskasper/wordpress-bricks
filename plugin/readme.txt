@@ -4,7 +4,15 @@ License: GPL-2.0-or-later
 
 Visual website builder that compiles pages to plain HTML and CSS when you save.
 
+Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
+
 == Changelog ==
+
+= 0.1.0-alpha.4 =
+* New elements: grid, divider, spacer, video, icon, icon list, icon box, image box, social icons, shortcode and HTML.
+* More than 2,000 icons to choose from. Only the ones you use become part of the page.
+* YouTube and Vimeo load only after a click.
+* Phones load smaller versions of images. Choose existing images again to get them.
 
 = 0.1.0-alpha.3 =
 * The visual editor: drag and drop, text typed on the page, styles for desktop, tablet and phone, undo, copy and paste, images from the media library.

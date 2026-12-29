@@ -98,7 +98,7 @@ final class Compiler {
 				}
 			} elseif ( isset( $view['prop'] ) ) {
 				$value = self::value( $props, $values, $view['prop'] );
-				$html .= in_array( $props[ $view['prop'] ]['kind'] ?? '', [ 'inline', 'rich', 'html' ], true ) ? $value : self::escape( $value );
+				$html .= in_array( $props[ $view['prop'] ]['kind'] ?? '', [ 'inline', 'rich', 'html' ], true ) ? $value : str_replace( [ '&', '<', '>' ], [ '&amp;', '&lt;', '&gt;' ], $value );
 			} elseif ( isset( $view['children'] ) ) {
 				$html .= $this->html( $node['children'] ?? [] );
 			} else {

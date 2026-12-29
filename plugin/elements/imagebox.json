@@ -1,0 +1,163 @@
+{
+  "type": "imagebox",
+  "label": "Image box",
+  "props": {
+    "image": {
+      "label": "Image",
+      "kind": "image"
+    },
+    "title": {
+      "label": "Heading",
+      "kind": "inline",
+      "default": "Heading"
+    },
+    "level": {
+      "label": "HTML tag",
+      "kind": "enum",
+      "values": [
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "p",
+        "div"
+      ],
+      "default": "h3"
+    },
+    "text": {
+      "label": "Text",
+      "kind": "rich",
+      "default": "<p>Text</p>"
+    },
+    "link": {
+      "label": "Link",
+      "kind": "link"
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "if": "image.url",
+          "tag": "img",
+          "part": "image",
+          "attrs": {
+            "src": {
+              "prop": "image.url"
+            },
+            "srcset": {
+              "prop": "image.srcset"
+            },
+            "sizes": {
+              "prop": "image.sizes"
+            },
+            "alt": {
+              "prop": "image.alt",
+              "keep": true
+            },
+            "width": {
+              "prop": "image.width"
+            },
+            "height": {
+              "prop": "image.height"
+            }
+          }
+        },
+        {
+          "tag": "div",
+          "part": "body",
+          "body": [
+            {
+              "if": "title",
+              "tag": {
+                "prop": "level"
+              },
+              "part": "title",
+              "body": [
+                {
+                  "if": "link.url",
+                  "tag": "a",
+                  "attrs": {
+                    "href": {
+                      "prop": "link.url"
+                    },
+                    "target": {
+                      "prop": "link.target"
+                    },
+                    "rel": {
+                      "prop": "link.rel"
+                    }
+                  },
+                  "body": [
+                    {
+                      "prop": "title"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "prop": "title"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "if": "text",
+              "tag": "div",
+              "part": "text",
+              "body": [
+                {
+                  "prop": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "flex-direction": "column",
+      "gap": "0.75em"
+    },
+    "title": {
+      "margin": "0"
+    },
+    "text": {
+      "margin": "0"
+    },
+    "image": {
+      "max-width": "100%",
+      "height": "auto"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ],
+    "image": [
+      "width",
+      "max-width",
+      "height",
+      "aspect-ratio",
+      "object-fit",
+      "border-radius",
+      "align-self",
+      "box-shadow"
+    ],
+    "title": [
+      "@text",
+      "margin-bottom"
+    ],
+    "text": [
+      "@text"
+    ]
+  }
+}

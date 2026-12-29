@@ -77,13 +77,15 @@ add_action( 'gwb_elements', fn( $elements ) => $elements->register( __DIR__ . '/
 | `bool` | `"1"` or `""` | for `if` and `map` |
 | `url` | http, https, mailto, tel, sms or relative | the only kind allowed in `href` and `src` |
 | `link` | `url`, `target`, `rel` | `link.url` and so on |
-| `image` | `id`, `url`, `alt`, `width`, `height` | `image.url` and so on |
+| `image` | `id`, `url`, `alt`, `width`, `height`, `srcset`, `sizes` | `image.url` and so on |
+| `icon` | outline of an icon in a 16 by 16 box | in the `d` of a `path` |
 | `list` | items with their own `props` | with `each` |
 
 Entries of a view:
 
 - `tag` with `attrs`, `body` and `part`. The view has exactly one outer tag. A `part` can be styled on its own.
 - `prop` prints a value, `raw` prints fixed HTML, `children` prints nested elements.
+- Text is escaped, but quotes stay as they are, so shortcodes work in any text.
 - `each` repeats its `body` for every item of a list. Inside, names refer to the item.
 - `if` prints the entry only when the value is not empty, otherwise its `else`.
 - An attribute with an empty value is left out unless it has `"keep": true`. `map` translates values.
@@ -113,7 +115,7 @@ How often settings occur in the published Elementor data of four sites with abou
 | Hide on a device | 50 | `display` per breakpoint |
 | Dynamic values | 273 | M6 |
 | Custom CSS | 143 | M5 |
-| Background video | 56 | M4, as an element |
+| Background video | 56 | video element with `position: absolute` in a container |
 | Entrance animation | 53 | not planned for the format yet |
 | Background slideshow | 4 | not planned |
 

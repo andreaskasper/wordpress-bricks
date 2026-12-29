@@ -16,9 +16,9 @@ final class Elements {
 	/** Fields of the kinds that hold more than one value. */
 	public const OBJECTS = [
 		'link'  => [ 'url' => [ 'kind' => 'url' ], 'target' => [ 'kind' => 'enum', 'values' => [ '_blank' ] ], 'rel' => [ 'kind' => 'text' ] ],
-		'image' => [ 'id' => [ 'kind' => 'number' ], 'url' => [ 'kind' => 'url' ], 'alt' => [ 'kind' => 'text' ], 'width' => [ 'kind' => 'number' ], 'height' => [ 'kind' => 'number' ] ],
+		'image' => [ 'id' => [ 'kind' => 'number' ], 'url' => [ 'kind' => 'url' ], 'alt' => [ 'kind' => 'text' ], 'width' => [ 'kind' => 'number' ], 'height' => [ 'kind' => 'number' ], 'srcset' => [ 'kind' => 'srcset' ], 'sizes' => [ 'kind' => 'text' ] ],
 	];
-	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'list' ];
+	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list' ];
 
 	/** @var array<string, Definition> */
 	private array $all = [];
@@ -43,7 +43,7 @@ final class Elements {
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
-		foreach ( [ 'container', 'heading', 'text', 'image', 'button' ] as $type ) {
+		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html' ] as $type ) {
 			$this->add( "$dir/$type.json" );
 		}
 	}
@@ -199,6 +199,9 @@ final class Elements {
 						$rule = self::rule( $props, $source['prop'] ?? '' );
 						if ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'poster', 'data' ], true ) && 'url' !== $rule['kind'] ) {
 							throw new \InvalidArgumentException( "attribute $name needs a property of kind url" );
+						}
+						if ( 'srcset' === $name && 'srcset' !== $rule['kind'] ) {
+							throw new \InvalidArgumentException( 'attribute srcset needs the srcset of an image' );
 						}
 					}
 				}

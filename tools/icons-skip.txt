@@ -1,0 +1,14 @@
+align-bottom
+align-top
+apple
+balloon-heart-fill
+cc-square
+circle-fill
+dice-1
+easel3
+incognito
+list-task
+meta
+opencollective
+send-arrow-up-fill
+send-arrow-up

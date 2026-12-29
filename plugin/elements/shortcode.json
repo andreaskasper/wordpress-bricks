@@ -1,0 +1,28 @@
+{
+  "type": "shortcode",
+  "label": "Shortcode",
+  "props": {
+    "text": {
+      "label": "Shortcode",
+      "kind": "text"
+    }
+  },
+  "view": [
+    {
+      "if": "text",
+      "tag": "div",
+      "body": [
+        {
+          "prop": "text"
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

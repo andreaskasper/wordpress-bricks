@@ -508,3 +508,93 @@ msgstr "Du darfst diese Seite nicht veröffentlichen."
 
 msgid "Z index"
 msgstr "Ebene"
+
+msgid "%s more. Search to narrow them down."
+msgstr "%s weitere. Die Suche grenzt sie ein."
+
+msgid "Choose icon"
+msgstr "Icon auswählen"
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "File as silent background"
+msgstr "Datei stumm als Hintergrund"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "HTML"
+msgstr "HTML"
+
+msgid "Icon box"
+msgstr "Icon-Box"
+
+msgid "Icon list"
+msgstr "Icon-Liste"
+
+msgid "Icon"
+msgstr "Icon"
+
+msgid "Image box"
+msgstr "Bild-Box"
+
+msgid "Item"
+msgstr "Eintrag"
+
+msgid "Items"
+msgstr "Einträge"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "No icons found."
+msgstr "Keine Icons gefunden."
+
+msgid "Note"
+msgstr "Hinweis"
+
+msgid "Or video file (address)"
+msgstr "oder Videodatei (Adresse)"
+
+msgid "Play"
+msgstr "Abspielknopf"
+
+msgid "Preview image"
+msgstr "Vorschaubild"
+
+msgid "Privacy note"
+msgstr "Hinweis zum Datenschutz"
+
+msgid "Search, in English"
+msgstr "Suche auf Englisch"
+
+msgid "Shortcode"
+msgstr "Shortcode"
+
+msgid "Social icons"
+msgstr "Social Icons"
+
+msgid "Spacer"
+msgstr "Abstand"
+
+msgid "Title for screen readers"
+msgstr "Titel für Screenreader"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "YouTube or Vimeo address"
+msgstr "Adresse bei YouTube oder Vimeo"
+
+msgid "Facebook"
+msgstr "Facebook"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "YouTube"
+msgstr "YouTube"

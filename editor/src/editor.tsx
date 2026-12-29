@@ -133,7 +133,7 @@ function App() {
     doc.addEventListener('click', (e) => { if (!busy(e) || (e.target as Element).closest('a')) e.preventDefault(); }, true);
     doc.addEventListener('dragstart', (e) => e.preventDefault());
     doc.addEventListener('submit', (e) => e.preventDefault(), true);
-    doc.addEventListener('dblclick', (e) => { if (!busy(e)) now().type(opened.idAt(e.target)); });
+    doc.addEventListener('dblclick', (e) => { if (!busy(e)) now().type(opened.idAt(e.target), e.target); });
     doc.addEventListener('pointermove', (e) => setHovered(opened.idAt(e.target)));
     doc.documentElement.addEventListener('pointerleave', () => setHovered(''));
     doc.addEventListener('keydown', (e) => now().shortcut(e));
@@ -152,8 +152,8 @@ function App() {
   }, [canvas, root, typing]);
 
   /** Types right on the page. */
-  function type(id: string) {
-    const text = canvas?.textOf(id), target = find(tree.latest(), id);
+  function type(id: string, at?: EventTarget | null) {
+    const text = canvas?.textOf(id, at), target = find(tree.latest(), id);
     if (!text || !target) return;
     const { element, prop } = text, rule = compiler.elements.get(target.type)!.props[prop], plain = rule.kind === 'text';
     const doc = element.ownerDocument, input = () => {
@@ -362,6 +362,11 @@ function LinkDialog({ done }: { done: (address: string) => void }) {
 
 const icons: Record<string, string> = {
   container: 'M2.500 3.500h11v9h-11zM5 6h6v4H5z', heading: 'M4 3v10M12 3v10M4 8h8', text: 'M2.500 4h11M2.500 8h11M2.500 12h7',
+  grid: 'M2.500 3.500h11v9h-11zM6.200 3.500v9M9.800 3.500v9', divider: 'M2 8h12M5 5h6M5 11h6', spacer: 'M3 3h10M3 13h10M8 5v6M6.500 6.500L8 5l1.500 1.500M6.500 9.500L8 11l1.500-1.500',
+  video: 'M2.500 3.500h11v9h-11zM7 6l3 2-3 2z', icon: 'M8 2.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L8 11.200 4.600 13l.7-3.800L2.500 6.500 6.300 6z',
+  iconlist: 'M2.500 4l1 1 1.500-2M2.500 8.500l1 1 1.500-2M2.500 13l1 1 1.500-2M7.500 4h6M7.500 8.500h6M7.500 13h6', iconbox: 'M8 2l2.500 2.500L8 7 5.500 4.500zM3 10h10M5 13h6',
+  imagebox: 'M3.500 2.500h9v5h-9zM3 10.500h10M5 13.500h6', social: 'M5.500 8a2 2 0 11-4 0 2 2 0 014 0M14.500 4a2 2 0 11-4 0 2 2 0 014 0M14.500 12a2 2 0 11-4 0 2 2 0 014 0M5.300 7l5.400-2.200M5.300 9l5.400 2.200',
+  shortcode: 'M5 3H3v10h2M11 3h2v10h-2M9 5l-2 6', html: 'M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500M9 3.500l-2 9',
   image: 'M2.500 3.500h11v9h-11zM3 11.500l3.500-4 2.500 3 2-2 2.500 3', button: 'M2.500 5h11v6h-11zM5.500 8h5',
 };
 const Icon = ({ type }: { type: string }) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icons[type] ?? 'M8 2.500l5 2.750v5.500L8 13.500l-5-2.750v-5.500z'} /></svg>;

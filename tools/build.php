@@ -44,7 +44,7 @@ if ( ! preg_match( '/^= ' . preg_quote( $version, '/' ) . ' =\R(.*?)(?=^= |\z)/m
 }
 $changelog = trim( $m[1] );
 
-is_file( "$root/plugin/build/editor.js" ) || fail( 'The editor is not built. Run npm ci && npm run build first.' );
+is_file( "$root/plugin/build/editor.js" ) && is_file( "$root/plugin/build/icons.json" ) || fail( 'The editor is not built. Run npm ci && npm run build first.' );
 is_dir( $out ) || mkdir( $out, 0777, true ) || fail( "Cannot create $out" );
 foreach ( $packages as $slug => [ $dir, $main ] ) {
 	$zip_file = "$out/$slug.zip";
