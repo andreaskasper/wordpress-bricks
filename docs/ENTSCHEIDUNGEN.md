@@ -7,7 +7,8 @@ gilt diese Datei. Nach der letzten Frage wird der Plan angepasst.
 
 ### 1. Einsatzgebiet: öffentliches Produkt (29.12.2026)
 
-Der Builder wird von Anfang an für fremde Websites gebaut.
+Der Builder wird von Anfang an für fremde Websites gebaut. Langfristig soll er
+Elementor und Bricks ablösen.
 
 Folgen für Version 1:
 
@@ -16,6 +17,15 @@ Folgen für Version 1:
 - Datenformat und Erweiterungsschnittstelle brauchen feste Zusagen, weil fremde
   Seiten darauf aufbauen.
 - Der Name muss vor der ersten Veröffentlichung geprüft sein.
+
+Folgen aus dem langfristigen Ziel (Vorschlag für die Umsetzung):
+
+- Das Datenformat wird in M2 gegen echte Elementor-Seiten geprüft, damit der
+  spätere Import keinen Umbau erzwingt.
+- Der Builder läuft neben Elementor oder Bricks auf derselben Website. So lässt sich
+  Seite für Seite umstellen, und jede Seite kann zurück.
+- Der Import aus Elementor (M8) folgt direkt nach Version 1.0, der Import aus
+  Bricks danach.
 
 ### 4. Plugin und eigenes Theme (29.12.2026)
 
