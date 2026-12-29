@@ -1842,3 +1842,80 @@ msgstr[1] "Gespeicherte Eingänge werden nach %s Tagen gelöscht."
 
 msgid "Bricks: full width, without title"
 msgstr "Bricks: volle Breite, ohne Titel"
+
+msgid "Add new page"
+msgstr "Neue Seite hinzufügen"
+
+msgid "Add something above"
+msgstr "Darüber etwas einfügen"
+
+msgid "Basic"
+msgstr "Grundlegend"
+
+msgid "Centered"
+msgstr "Zentriert"
+
+msgid "Choose what to put in the marked place."
+msgstr "Wähle, was an die markierte Stelle soll."
+
+msgid "Edit: %s"
+msgstr "%s bearbeiten"
+
+msgid "Found"
+msgstr "Gefunden"
+
+msgid "Header, footer and templates"
+msgstr "Kopfzeile, Fußzeile und Vorlagen"
+
+msgid "Hide the panel"
+msgstr "Panel ausblenden"
+
+msgid "Justified"
+msgstr "Blocksatz"
+
+msgid "More elements"
+msgstr "Weitere Elemente"
+
+msgid "No title"
+msgstr "Ohne Titel"
+
+msgid "Other plugins"
+msgstr "Andere Plugins"
+
+msgid "Recently edited"
+msgstr "Zuletzt bearbeitet"
+
+msgid "Renew files"
+msgstr "Dateien erneuern"
+
+msgid "Search pages"
+msgstr "Seiten suchen"
+
+msgid "Select or drag: %s"
+msgstr "Auswählen oder ziehen: %s"
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Show the panel"
+msgstr "Panel einblenden"
+
+msgid "Style"
+msgstr "Stil"
+
+msgid "Title and other pages"
+msgstr "Titel und andere Seiten"
+
+msgid "Value of the website"
+msgstr "Wert der Website"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Width of the panel"
+msgstr "Breite des Panels"
+
+msgid "Files of %s page renewed"
+msgid_plural "Files of %s pages renewed"
+msgstr[0] "Dateien von %s Seite erneuert"
+msgstr[1] "Dateien von %s Seiten erneuert"

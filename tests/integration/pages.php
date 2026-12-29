@@ -301,6 +301,28 @@ wp_set_current_user( get_user_by( 'login', 'importer' )->ID );
 $check( 'only administrators import from it', $rest( 'POST', "import/bricks-builder/$foot/import" )->get_status(), 403 );
 wp_set_current_user( $admin );
 
+// the bar at the top of the website, the list of pages and writing all files again
+require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
+$bar = new WP_Admin_Bar();
+( new Goo1\Builder\Bar() )->links( $bar );
+$ids = array_keys( $bar->get_nodes() ?? [] );
+$check( 'the bar leads to what belongs to the whole website', [ in_array( 'gwb-site-places', $ids, true ), in_array( 'gwb-site-files', $ids, true ), in_array( 'gwb-new', $ids, true ) ], [ true, true, true ] );
+$listed = $rest( 'GET', 'pages', [ 'search' => '' ] );
+$check( 'the pages changed last', [ $listed->get_status(), count( $listed->get_data() ) > 1, array_keys( $listed->get_data()[0] ) ], [ 200, true, [ 'title', 'type', 'url' ] ] );
+$anew = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Written anew zq' ] );
+$call( 'POST', $anew, [ 'version' => '', 'root' => [ [ 'type' => 'heading', 'props' => [ 'text' => 'A \\ "b"' ], 'styles' => [ 'base' => [ 'color' => '#ff0000' ] ] ] ] ] );
+$check( 'a page is found by its title', array_column( $rest( 'GET', 'pages', [ 'search' => 'anew zq' ] )->get_data(), 'title' ), [ 'Written anew zq' ] );
+$kept = get_post( $anew );
+$path = Goo1\Builder\Files::all( (string) $anew )[0];
+$css  = file_get_contents( $path );
+file_put_contents( $path, 'broken' );
+$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->posts, [ 'post_content' => str_replace( 'h2', 'h3', $kept->post_content ) ], [ 'ID' => $anew ] );
+clean_post_cache( $anew );
+$revisions = count( wp_get_post_revisions( $anew ) );
+$check( 'all pages are written again', ( new Goo1\Builder\Pages() )->rebuild() > 1, true );
+$check( 'with the same result, date and revisions', [ get_post( $anew )->post_content, get_post( $anew )->post_modified, file_get_contents( $path ), count( wp_get_post_revisions( $anew ) ) ], [ $kept->post_content, $kept->post_modified, $css, $revisions ] );
+wp_delete_post( $anew, true );
+
 // a realistic page for the performance limits: 40 sections with 8 elements each
 $sections = [];
 for ( $i = 0; $i < 40; $i++ ) {

@@ -1,6 +1,7 @@
 {
   "type": "html",
   "label": "HTML",
+  "group": "more",
   "props": {
     "html": {
       "label": "HTML",

@@ -1,6 +1,7 @@
 {
   "type": "content",
   "label": "Post content",
+  "group": "site",
   "view": [
     {
       "tag": "div",

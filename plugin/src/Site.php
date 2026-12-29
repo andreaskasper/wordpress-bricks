@@ -13,6 +13,9 @@ final class Site {
 	/** Section that fills the main part of the current page. */
 	private static int $main = 0;
 
+	/** @var array<string, int> Sections that take part in the current page, by place. */
+	private static array $used = [];
+
 	public function register(): void {
 		add_action( 'admin_post_' . self::CREATE, [ $this, 'create' ] );
 		add_action( 'template_redirect', [ $this, 'start' ], 5 );
@@ -68,6 +71,11 @@ final class Site {
 	public static function section( string $place ): int {
 		$id = self::assigned()[ $place ] ?? 0;
 		return $id && 'publish' === get_post_status( $id ) ? $id : 0;
+	}
+
+	/** @return array<string, int> */
+	public static function used(): array {
+		return self::$used;
 	}
 
 	/** Type of post a template is made for. */
@@ -131,11 +139,12 @@ final class Site {
 			if ( self::$main && Shop::active() && is_woocommerce() ) {
 				Shop::prepare();
 			}
-			$used = array_filter( [ $header, self::$main, $footer ] );
+			$used = array_filter( [ 'header' => $header, self::place() => self::$main, 'footer' => $footer ] );
+			self::$used = $used;
 			if ( $used ) {
 				add_filter( 'gwb_has_design', '__return_true' );
 				add_action( 'wp_enqueue_scripts', function () use ( $used ): void {
-					_prime_post_caches( $used, false, false );
+					_prime_post_caches( array_values( $used ), false, false );
 					$pages = new Pages();
 					foreach ( array_filter( array_map( 'get_post', $used ) ) as $post ) {
 						$pages->load_files( $post );

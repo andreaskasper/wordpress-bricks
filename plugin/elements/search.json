@@ -1,6 +1,7 @@
 {
   "type": "search",
   "label": "Search",
+  "group": "site",
   "props": {
     "placeholder": {
       "label": "Placeholder",

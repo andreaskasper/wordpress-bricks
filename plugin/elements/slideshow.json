@@ -1,6 +1,7 @@
 {
   "type": "slideshow",
   "label": "Background slideshow",
+  "group": "more",
   "script": "gwb-slideshow",
   "props": {
     "image": {

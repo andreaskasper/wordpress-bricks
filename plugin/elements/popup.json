@@ -1,6 +1,7 @@
 {
   "type": "popup",
   "label": "Popup",
+  "group": "more",
   "script": "gwb-popup",
   "anchor": "popup",
   "props": {

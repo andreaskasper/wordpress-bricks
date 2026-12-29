@@ -67,3 +67,10 @@ export function placeFor(root: Node[], selected: string): Place {
   if (!node || !at) return { parent: '', index: root.length };
   return node.children ? { parent: node.id, index: node.children.length } : { parent: at.parent, index: at.index + 1 };
 }
+
+/** Ids from the outermost element down to this one. */
+export function pathTo(root: Node[], id: string): string[] {
+  const path: string[] = [];
+  for (let at = id && find(root, id) ? id : ''; at; at = placeOf(root, at)!.parent) path.unshift(at);
+  return path;
+}

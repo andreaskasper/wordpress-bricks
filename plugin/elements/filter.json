@@ -1,6 +1,7 @@
 {
   "type": "filter",
   "label": "Product filter",
+  "group": "shop",
   "props": {
     "by": {
       "label": "Filter by",

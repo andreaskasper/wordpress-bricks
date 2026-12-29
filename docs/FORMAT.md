@@ -146,6 +146,7 @@ add_action( 'gwb_elements', fn( $elements ) => $elements->register( __DIR__ . '/
 {
   "type": "acme/card",
   "label": "Card",
+  "group": "Acme",
   "props": {
     "title": { "kind": "text", "default": "Title" },
     "link": { "kind": "link" },
@@ -165,7 +166,7 @@ add_action( 'gwb_elements', fn( $elements ) => $elements->register( __DIR__ . '/
 }
 ```
 
-`start` (optional) holds styles a new element gets in the editor, with the same keys as in the tree, for example `{ "base": { "row-gap": "16px" } }`. They are stored with the element and can be changed or removed like any other style. `label` names an element or a property in the editor.
+`start` (optional) holds styles a new element gets in the editor, with the same keys as in the tree, for example `{ "base": { "row-gap": "16px" } }`. They are stored with the element and can be changed or removed like any other style. `label` names an element or a property in the editor. `group` (optional) is the heading the element is listed under: `basic`, `more`, `site`, `shop` or a name of your own.
 
 | Kind | Value | Printed |
 |---|---|---|

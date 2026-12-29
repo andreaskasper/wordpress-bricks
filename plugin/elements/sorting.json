@@ -1,6 +1,7 @@
 {
   "type": "sorting",
   "label": "Sorting",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

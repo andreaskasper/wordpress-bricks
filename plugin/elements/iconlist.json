@@ -1,6 +1,7 @@
 {
   "type": "iconlist",
   "label": "Icon list",
+  "group": "more",
   "props": {
     "items": {
       "label": "Items",

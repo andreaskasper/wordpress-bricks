@@ -1,6 +1,7 @@
 {
   "type": "shortcode",
   "label": "Shortcode",
+  "group": "more",
   "props": {
     "text": {
       "label": "Shortcode",

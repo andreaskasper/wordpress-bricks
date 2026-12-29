@@ -17,6 +17,7 @@ final class Plugin {
 		( new Entries() )->register();
 		( new Site() )->register();
 		( new Editor() )->register();
+		( new Bar() )->register();
 		( new Start() )->register();
 		( new Setup() )->register();
 		( new Abilities() )->register();

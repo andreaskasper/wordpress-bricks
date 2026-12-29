@@ -1,6 +1,7 @@
 {
   "type": "accordion",
   "label": "Accordion",
+  "group": "more",
   "props": {
     "items": {
       "label": "Items",

@@ -23,7 +23,7 @@ export interface View {
   block?: string; parts?: string[]; own?: string;
 }
 export interface Definition {
-  type: string; label: string; script: string;
+  type: string; label: string; group: string; script: string;
   props: Record<string, Rule>;
   view: View[];
   base: Record<string, Record<string, string>>;

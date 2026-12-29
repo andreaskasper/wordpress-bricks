@@ -5,7 +5,7 @@ namespace Goo1\Builder;
 /**
  * The known elements and style properties. Loaded for saving and editing, never for visitors.
  *
- * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, select: array<string, string>, script: string, anchor: string}
+ * @phpstan-type Definition array{type: string, label: string, group: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, select: array<string, string>, script: string, anchor: string}
  */
 final class Elements {
 
@@ -99,7 +99,10 @@ final class Elements {
 		if ( isset( $this->all[ $def['type'] ] ) ) {
 			throw new \InvalidArgumentException( 'the type exists already' );
 		}
-		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'select' => [], 'script' => '', 'anchor' => '' ];
+		$def += [ 'label' => $def['type'], 'group' => '', 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'select' => [], 'script' => '', 'anchor' => '' ];
+		if ( ! is_string( $def['label'] ) || ! is_string( $def['group'] ) ) {
+			throw new \InvalidArgumentException( 'label and group must be texts' );
+		}
 		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
 			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
 		}

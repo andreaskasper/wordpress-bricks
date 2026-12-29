@@ -122,7 +122,7 @@ final class Settings {
 						</td>
 					</tr>
 				</table>
-				<h2><?php esc_html_e( 'Parts of the website', 'goo1-builder' ); ?></h2>
+				<h2 id="gwb-places"><?php esc_html_e( 'Parts of the website', 'goo1-builder' ); ?></h2>
 				<p><?php esc_html_e( 'Sections made with Bricks can replace the header, the footer and the templates of the theme.', 'goo1-builder' ); ?></p>
 				<table class="form-table" role="presentation">
 

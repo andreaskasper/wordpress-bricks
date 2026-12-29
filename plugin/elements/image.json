@@ -1,6 +1,7 @@
 {
   "type": "image",
   "label": "Image",
+  "group": "basic",
   "props": {
     "image": { "label": "Image", "kind": "image" },
     "link": { "label": "Link", "kind": "link" }

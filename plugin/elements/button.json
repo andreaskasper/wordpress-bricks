@@ -1,6 +1,7 @@
 {
   "type": "button",
   "label": "Button",
+  "group": "basic",
   "props": {
     "text": { "label": "Text", "kind": "inline", "default": "Button" },
     "link": { "label": "Link", "kind": "link", "default": { "url": "#" } }

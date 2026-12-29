@@ -29,7 +29,7 @@ const create = async (data) => { const p = await api('/wp/v2/pages', 'POST', dat
 const edit = async (p, id) => { await p.goto(`${url}/wp-admin/admin.php?action=gwb_edit&post=${id}`); await p.frameLocator('iframe').locator('body').waitFor(); await p.waitForTimeout(500); };
 const canvas = page.frameLocator('iframe');
 const button = (type, p = page) => p.locator('.add').getByRole('button', { name: type, exact: true });
-const palette = (p = page) => p.getByRole('button', { name: '+ Elements' }).click();
+const palette = (p = page) => p.getByRole('button', { name: 'Elements', exact: true }).click();
 const add = async (type) => { await palette(); await button(type).click(); };
 await context.addInitScript(() => { try { localStorage.setItem('gwb-structure', 'true'); } catch { /* the first empty page */ } });
 const rows = () => page.locator('nav [data-row]').allTextContents();
@@ -147,6 +147,64 @@ await test('copy and paste, also of foreign content', async () => {
   await page.keyboard.press('Control+z');
   assert.equal((await rows()).length, 4);
 });
+await test('handles, plus and pencil on the page', async () => {
+  const before = await rows();
+  await add('Container'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await canvas.locator('gwb-add').first().click();
+  await page.getByText('Choose what to put in the marked place.').waitFor();
+  await shot('plus');
+  await button('Divider').click();
+  assert.equal(await canvas.locator('.gwb-container hr').count(), 1);
+  // Above the section under the pointer.
+  await canvas.locator('h2').first().hover();
+  await page.locator('.top').getByRole('button', { name: 'Add something above' }).click();
+  await button('Spacer').click();
+  assert.equal((await rows())[0], 'Spacer');
+  await canvas.locator('h2').first().hover();
+  await page.locator('.over').getByRole('button').click();
+  await page.locator('aside h2').getByText('Edit: Heading').waitFor();
+  await shot('handles');
+  // The last plus belongs to the page itself.
+  await canvas.locator('gwb-add').last().click();
+  await button('Divider').click();
+  assert.equal((await rows()).at(-1), 'Divider');
+  await canvas.locator('h2').first().hover();
+  const count = await page.locator('nav > ul > li').count();
+  await page.locator('.top').getByRole('button', { name: 'Delete' }).click();
+  assert.equal(await page.locator('nav > ul > li').count(), count - 1);
+  for (let i = 0; i < 9 && (await rows()).join() !== before.join(); i++) await page.keyboard.press('Control+z');
+  assert.deepEqual(await rows(), before);
+});
+await test('panel: groups, width, hiding; other pages; screen size at a setting', async () => {
+  await palette();
+  const group = page.locator('aside summary').getByText('Basic', { exact: true });
+  await group.click();
+  assert.equal(await button('Heading').isVisible(), false);
+  await page.locator('.search').fill('head');
+  assert.equal(await button('Heading').isVisible(), true);
+  await page.locator('.search').fill('');
+  await group.click();
+  await page.getByRole('separator').focus(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(100);
+  assert.equal(await page.locator('aside').evaluate((e) => e.offsetWidth), 340);
+  await page.getByRole('button', { name: 'Hide the panel' }).click();
+  assert.equal(await page.locator('aside').isVisible(), false);
+  await page.getByRole('button', { name: 'Show the panel' }).click();
+  await page.locator('.switch>button').click();
+  await page.locator('#page-search').fill('Sample');
+  assert.match(await page.locator('#pages li a').first().getAttribute('href'), /gwb_edit&post=\d+/);
+  await page.locator('.switch>button').click();
+  await canvas.locator('h2').first().click();
+  await page.locator('.tabs button').nth(1).click();
+  await page.getByRole('button', { name: 'Font size: Desktop' }).click();
+  await page.locator('.menu').getByRole('button', { name: 'Tablet' }).click();
+  await page.getByRole('button', { name: 'Font size: Tablet' }).waitFor();
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+  await page.getByRole('button', { name: 'Centered' }).click();
+  await page.waitForTimeout(150);
+  assert.equal(await canvas.locator('h2').first().evaluate((e) => getComputedStyle(e).textAlign), 'center');
+  await page.getByRole('button', { name: 'Centered' }).click();
+  await page.locator('.tabs button').first().click();
+});
 await test('image from the media library', async () => {
   await add('Image');
   await page.locator('aside').getByRole('button', { name: 'Choose image' }).click();
@@ -169,7 +227,10 @@ await test('unsaved changes are kept and restored', async () => {
   assert.deepEqual(await rows(), before);
 });
 await test('published page looks like the editor', async () => {
+  await page.locator('.switch>button').click();
   await page.locator('.title').fill('Editor test 2');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.switch>button').innerText(), 'Editor test 2');
   await page.getByRole('button', { name: 'Publish' }).click();
   await output('Published');
   const visitor = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
@@ -234,7 +295,7 @@ await test('all elements work and look the same when published', async () => {
   const requests = [];
   visitor.on('request', (r) => requests.push(r.url()));
   await visitor.goto(`${url}/?page_id=${all}`);
-  const look = (e) => [...e.querySelectorAll('[class*=gwb-], [class*=gwb-] *')].filter((n) => !n.matches('.gwb-container, .gwb-grid, .gwb-slideshow, .gwb-slideshow *, dialog, dialog *, [type=hidden], .gp-trap, .gp-trap *, .gp-status, .gp-nav, .gp-nav *')).map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, Math.round(r.width), Math.round(r.height), s.color, s.fontSize].join(' '); });
+  const look = (e) => [...e.querySelectorAll('[class*=gwb-], [class*=gwb-] *')].filter((n) => !n.matches('gwb-add, .gwb-container, .gwb-grid, .gwb-slideshow, .gwb-slideshow *, dialog, dialog *, [type=hidden], .gp-trap, .gp-trap *, .gp-status, .gp-nav, .gp-nav *')).map((n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return [n.tagName, Math.round(r.width), Math.round(r.height), s.color, s.fontSize].join(' '); });
   await page.locator('nav h2').first().click(); await page.waitForTimeout(200);
   assert.deepEqual(deep(await visitor.locator('body').evaluate(look), await canvas.locator('body').evaluate(look)), []);
   assert.match(await visitor.locator('.wp-caption').innerText(), /Works & runs/);
@@ -262,7 +323,8 @@ await test('design of the website, classes and sections', async () => {
     await page.locator('.tabs button').nth(1).click();
     await page.locator('aside').getByLabel('Class', { exact: true }).fill('loud');
     await page.locator('aside').getByRole('button', { name: 'Add class' }).click();
-    await page.locator('aside .row:has(label:text-is("Color")) + .swatches').getByRole('button', { name: 'Brand' }).click();
+    await page.getByRole('button', { name: 'Color: Value of the website', exact: true }).click();
+    await page.locator('.menu').getByRole('button', { name: 'Brand' }).click();
     const color = (where, what) => where.locator(what).first().evaluate((e) => getComputedStyle(e).color);
     assert.equal(await color(canvas, 'h2.loud'), 'rgb(0, 0, 255)');
     await shot('class');
@@ -412,7 +474,7 @@ await test('form, popup, accordion and carousel', async () => {
   const before = await canvas.locator('.gp-track').evaluate((track) => track.scrollLeft);
   await field('Name for screen readers').fill('Our work');
   assert.ok(before > 0 && await canvas.locator('.gp-track').evaluate((track) => track.scrollLeft) === before);
-  await page.locator('aside').getByRole('button', { name: 'Design' }).click();
+  await page.locator('aside').getByRole('button', { name: 'Style' }).click();
   await shot('carousel');
   await page.locator('nav [data-row]').first().click();
   await add('Button');

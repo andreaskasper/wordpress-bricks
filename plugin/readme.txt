@@ -8,6 +8,14 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.16 =
+
+* The editor is easier to find your way around in: icons at the top, elements in groups that open and close, a panel you can make wider or hide.
+* Handles on the page: add something above a section, drag or delete it, open an element with the pencil. A plus in empty containers and at the end of the page.
+* The title of the page opens a list of pages edited recently, a search and a way to a new page.
+* Each setting shows the screen size it applies to and lets you change it. The globe takes a value of the website.
+* "Edit with Bricks" in the bar at the top of the website also leads to the header, the footer, sections and the design. "Renew files" writes all pages and stylesheets again.
+
 = 0.1.0-alpha.15 =
 
 * New page template: full width, without title. Pages Elementor shows in full width get it with the import.

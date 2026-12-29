@@ -1,6 +1,7 @@
 {
   "type": "products",
   "label": "Product list",
+  "group": "shop",
   "props": {
     "source": {
       "label": "Which products",

@@ -1,6 +1,7 @@
 {
   "type": "details",
   "label": "Product details",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

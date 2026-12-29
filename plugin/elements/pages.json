@@ -1,6 +1,7 @@
 {
   "type": "pages",
   "label": "Page numbers",
+  "group": "site",
   "props": {
     "label": {
       "label": "Name for screen readers",

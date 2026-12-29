@@ -1,6 +1,7 @@
 {
   "type": "heading",
   "label": "Heading",
+  "group": "basic",
   "props": {
     "text": { "label": "Text", "kind": "inline", "default": "Heading" },
     "level": { "label": "HTML tag", "kind": "enum", "values": ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div"], "default": "h2" },

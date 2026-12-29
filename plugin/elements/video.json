@@ -1,6 +1,7 @@
 {
   "type": "video",
   "label": "Video",
+  "group": "basic",
   "props": {
     "url": {
       "label": "YouTube or Vimeo address",

@@ -14,7 +14,12 @@ dialog.gwb-popup:not([open]){display:block;position:relative;inset:auto;margin:1
 .gwb-carousel>.gp-nav[hidden]{display:flex!important}
 .gwb-form :is(input,select,textarea){pointer-events:none}
 [class^="g-"]:not([data-gwb-play]){animation-name:none!important}
-[contenteditable]{outline:none;cursor:text}`;
+[contenteditable]{outline:none;cursor:text}
+gwb-add{all:initial;display:grid;place-items:center;box-sizing:border-box;flex:1;align-self:stretch;grid-column:1/-1;min-height:44px;cursor:pointer;color:#62636c;font:300 28px/1 system-ui,sans-serif;user-select:none}
+gwb-add::before{content:"+";display:grid;place-items:center;width:32px;height:32px;padding-bottom:4px;box-sizing:border-box;border-radius:50%}
+gwb-add:hover::before{background:#1769ff;color:#fff}
+gwb-add[data-end]{height:88px;margin:32px 16px;border:1px dashed #8d8d99}
+[data-gwb-page-empty]>gwb-add[data-end]{height:40vh}`;
 
 /**
  * The real page in the iframe. The compiled HTML goes between two comments the plugin prints
@@ -30,7 +35,7 @@ export class Canvas {
   private range: Range;
   readonly body: Element;
 
-  private constructor(readonly doc: Document, private compiler: Compiler, start: Comment, end: Comment) {
+  private constructor(readonly doc: Document, private compiler: Compiler, private adds: boolean, start: Comment, end: Comment) {
     this.style = doc.createElement('style');
     const helper = doc.createElement('style');
     helper.textContent = own;
@@ -42,13 +47,13 @@ export class Canvas {
   }
 
   /** Null when the theme does not print the page content. */
-  static open(doc: Document, compiler: Compiler): Canvas | null {
+  static open(doc: Document, compiler: Compiler, adds: boolean): Canvas | null {
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
     let start: Comment | null = null;
     while (walker.nextNode()) {
       const comment = walker.currentNode as Comment;
       if (comment.data === 'gwb:start') start = comment;
-      if (comment.data === 'gwb:end' && start && start.parentNode === comment.parentNode) return new Canvas(doc, compiler, start, comment);
+      if (comment.data === 'gwb:end' && start && start.parentNode === comment.parentNode) return new Canvas(doc, compiler, adds, start, comment);
     }
     return null;
   }
@@ -74,10 +79,17 @@ export class Canvas {
       if (id && node && !this.elements.has(id)) {
         this.elements.set(id, element);
         if (node.children ? !node.children.length : !element.childNodes.length && !element.className && element.tagName !== 'IMG') element.dataset.gwbEmpty = '';
+        // A place to click for the first element inside.
+        if (this.adds && node.children && !node.children.length) (element.querySelector('.gp-track') ?? element).append(this.doc.createElement('gwb-add'));
       }
       if (text) this.texts.set(text[0], [...(this.texts.get(text[0]) ?? []), { element, prop: text[1] }]);
       element.removeAttribute('data-gwb-id');
       element.removeAttribute('data-gwb-text');
+    }
+    if (this.adds) {
+      const end = this.doc.createElement('gwb-add');
+      end.dataset.end = '';
+      content.append(end);
     }
     const before = this.entrances;
     this.entrances = new Map([...this.elements.keys()].map((id) => [id, JSON.stringify(Object.entries(find(root, id)!.styles).flatMap(([key, set]) => Object.entries(set).filter(([name]) => name.startsWith('animation-')).map((pair) => [key, ...pair])))]));
@@ -115,6 +127,19 @@ export class Canvas {
     return style.display.endsWith('grid') && (style.gridAutoFlow.startsWith('column') || style.gridTemplateColumns.split(' ').length > 1);
   }
 
+  /** The line that shows a place between elements. */
+  lineFor(root: Node[], { parent, index }: Place): Box {
+    const list = listOf(root, parent) ?? [], sideways = this.sideways(parent);
+    const before = list[index - 1] && this.box(list[index - 1].id), after = list[index] && this.box(list[index].id);
+    const outer = parent ? this.box(parent)! : this.contentBox();
+    if (sideways) {
+      const near = after ?? before ?? outer;
+      return { x: after ? after.x - 2 : before ? before.x + before.width : outer.x + 4, y: near.y, width: 3, height: near.height };
+    }
+    const near = after ?? before;
+    return { x: near?.x ?? outer.x + 4, y: after ? (before ? (before.y + before.height + after.y) / 2 : after.y) - 1 : before ? before.y + before.height : outer.y + outer.height / 2, width: near?.width ?? outer.width - 8, height: 3 };
+  }
+
   /** Where something dropped at this point goes, and the line that shows it. */
   dropAt(root: Node[], x: number, y: number, dragged: Node | null): { place: Place; line: Box } | null {
     let id = this.idAt(this.doc.elementFromPoint(x, y));
@@ -136,17 +161,8 @@ export class Canvas {
       const row = sideways && y < box.y + box.height;
       if (sideways ? (row && x < box.x + box.width / 2) || y < box.y : y < box.y + box.height / 2) { index = i; break; }
     }
-    const before = boxes[index - 1], after = boxes[index];
-    const outer = parent ? this.box(parent)! : this.contentBox();
-    let line: Box;
-    if (sideways) {
-      const near = after ?? before ?? outer;
-      line = { x: after ? after.x - 2 : before ? before.x + before.width : outer.x + 4, y: near.y, width: 3, height: near.height };
-    } else {
-      const near = after ?? before;
-      line = { x: near?.x ?? outer.x + 4, y: after ? (before ? (before.y + before.height + after.y) / 2 : after.y) - 1 : before ? before.y + before.height : outer.y + outer.height / 2, width: near?.width ?? outer.width - 8, height: 3 };
-    }
-    return { place: { parent, index }, line };
+    const place = { parent, index };
+    return { place, line: this.lineFor(root, place) };
   }
 
   private contentBox(): Box {

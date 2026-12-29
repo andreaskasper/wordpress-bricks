@@ -9,7 +9,7 @@ final class Start {
 	private const WELCOME = 'gwb_welcome';
 
 	/** The three bricks of the logo in one color. WordPress paints them like its own icons. */
-	private const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 960 960"><path fill="#a7aaad" d="M60 20H602a200.500 200.500 0 0 1 0 401H60a38 38 0 0 1-38-38V58a38 38 0 0 1 38-38zM60 447H396a38 38 0 0 1 38 38V782a38 38 0 0 1-38 38H60a38 38 0 0 1-38-38V485a38 38 0 0 1 38-38zM496 447H629.500a186.500 186.500 0 0 1 0 373H496a38 38 0 0 1-38-38V485a38 38 0 0 1 38-38z"/></svg>';
+	public const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 960 960"><path fill="#a7aaad" d="M60 20H602a200.500 200.500 0 0 1 0 401H60a38 38 0 0 1-38-38V58a38 38 0 0 1 38-38zM60 447H396a38 38 0 0 1 38 38V782a38 38 0 0 1-38 38H60a38 38 0 0 1-38-38V485a38 38 0 0 1 38-38zM496 447H629.500a186.500 186.500 0 0 1 0 373H496a38 38 0 0 1-38-38V485a38 38 0 0 1 38-38z"/></svg>';
 
 	public function register(): void {
 		register_activation_hook( PLUGIN_FILE, [ self::class, 'activated' ] );

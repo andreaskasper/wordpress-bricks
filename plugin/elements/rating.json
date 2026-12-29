@@ -1,6 +1,7 @@
 {
   "type": "rating",
   "label": "Rating",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

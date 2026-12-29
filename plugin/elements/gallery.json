@@ -1,6 +1,7 @@
 {
   "type": "gallery",
   "label": "Product pictures",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

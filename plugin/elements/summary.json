@@ -1,6 +1,7 @@
 {
   "type": "summary",
   "label": "Short description",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

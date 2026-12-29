@@ -16,9 +16,9 @@ final class Files {
 		return wp_upload_dir( null, false )['basedir'] . "/gwb/$file.css";
 	}
 
-	public static function write( string $file, string $css ): bool {
+	public static function write( string $file, string $css, bool $renew = false ): bool {
 		$path = self::path( $file );
-		if ( is_file( $path ) ) {
+		if ( ! $renew && is_file( $path ) ) {
 			return touch( $path );
 		}
 		// Nobody may see a half written file.

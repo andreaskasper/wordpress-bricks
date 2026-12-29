@@ -1,6 +1,7 @@
 {
   "type": "breadcrumb",
   "label": "Breadcrumb",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

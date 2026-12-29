@@ -1,6 +1,7 @@
 {
   "type": "cart",
   "label": "Cart",
+  "group": "shop",
   "props": {
     "show": {
       "label": "Show",

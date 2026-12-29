@@ -1,6 +1,7 @@
 {
   "type": "comments",
   "label": "Comments",
+  "group": "site",
   "view": [
     {
       "tag": "div",

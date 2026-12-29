@@ -1,6 +1,7 @@
 {
   "type": "divider",
   "label": "Divider",
+  "group": "basic",
   "view": [
     {
       "tag": "hr"

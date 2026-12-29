@@ -1,6 +1,7 @@
 {
   "type": "shop",
   "label": "Shop page",
+  "group": "shop",
   "props": {
     "page": {
       "label": "Which page",

@@ -1,6 +1,7 @@
 {
   "type": "container",
   "label": "Container",
+  "group": "basic",
   "props": {
     "tag": { "label": "HTML tag", "kind": "enum", "values": ["div", "section", "header", "footer", "main", "article", "aside", "nav"], "default": "div" },
     "label": { "label": "Name for screen readers", "kind": "text" }

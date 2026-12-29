@@ -176,11 +176,11 @@ final class Design {
 	}
 
 	/** Writes the stylesheet. Called whenever the design or the installed fonts change. */
-	public static function build(): bool {
+	public static function build( bool $renew = false ): bool {
 		$css      = self::fonts_css() . self::css( self::get() );
 		$file     = 'site-' . Files::hash( $css );
 		$previous = (string) get_option( self::FILE, '' );
-		if ( ! Files::write( $file, $css ) ) {
+		if ( ! Files::write( $file, $css, $renew ) ) {
 			return false;
 		}
 		update_option( self::FILE, $file, true );

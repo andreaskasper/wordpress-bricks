@@ -6,15 +6,16 @@ import { read, type Breakpoint, type Node, type Value } from './compiler';
 import { onBlock, refresh } from './dynamic';
 import { startDrag, type Drop } from './drag';
 import { compiler, data, partsCss, request, siteCss, t, type Part, type Site } from './env';
-import { Content, Design } from './fields';
+import { Content, Design, Screens, sizes } from './fields';
 import { useHistory } from './history';
+import { Icon, Tool } from './icons';
+import { Edge, Logo, PageSwitcher, Remembered, groupTitle } from './panels';
 import { SitePanel } from './site';
-import { edit, find, insert, move, newId, placeFor, placeOf, remove, withNewIds, listOf, type Place } from './tree';
+import { edit, find, insert, move, newId, placeFor, placeOf, remove, withNewIds, listOf, pathTo, type Place } from './tree';
 import './editor.css';
 
 interface Saved { root: Node[]; version: string; html: string; css: string; status: string }
-const sizes: [Breakpoint, string, number][] = [['base', 'Desktop', 1280], ['md', 'Tablet', 820], ['sm', 'Phone', 390]];
-const typesInto = (target: EventTarget | null) => !!(target as Element | null)?.closest?.('input:not([type=checkbox]):not([type=color]),textarea,select,dialog,[contenteditable]');
+const typesInto = (target: EventTarget | null) => !!(target as Element | null)?.closest?.('input:not([type=checkbox]):not([type=color]),textarea,select,dialog,[popover],[contenteditable]');
 /** Preact leaves numbers as they are. */
 const px = (values: Record<string, number>) => Object.fromEntries(Object.entries(values).map(([name, value]) => [name, `${value}px`]));
 const label = (node: Node, parts: Part[]) => {
@@ -29,13 +30,16 @@ function App() {
   const history = useHistory({ root: data.page.root, site: data.design.design });
   const tree = { latest: () => history.latest().root };
   const { root, site } = history.now;
-  const [siteOpen, setSiteOpen] = useState(false), [target, setTarget] = useState(''), [parts, setParts] = useState(data.parts), [naming, setNaming] = useState(false);
+  const [siteOpen, setSiteOpen] = useState(data.panel === 'site' && data.full), [target, setTarget] = useState(''), [parts, setParts] = useState(data.parts), [naming, setNaming] = useState(false);
   const siteVersion = useRef(data.design.version), siteSaved = useRef(data.design.design);
   const [selected, setSelected] = useState(''), [hovered, setHovered] = useState('');
   const [breakpoint, setBreakpoint] = useState<Breakpoint>('base');
   const [tab, setTab] = useState<'content' | 'design' | 'advanced'>('content');
   // Elements to add, or the settings of the selected one, share the panel on the left.
   const [adding, setAdding] = useState(false), [query, setQuery] = useState('');
+  /** Where the next element goes when somebody has clicked a plus on the page. */
+  const [aim, setAim] = useState<Place | null>(null);
+  const [folded, setFolded] = useState(false);
   const [structure, setStructure] = useState(() => (localStorage.getItem('gwb-structure') ?? String(innerWidth >= 1600)) === 'true');
   const showStructure = (open: boolean) => { setStructure(open); localStorage.setItem('gwb-structure', String(open)); };
   const [title, setTitle] = useState(data.title), [status, setStatus] = useState(data.status);
@@ -76,7 +80,7 @@ function App() {
 
   /* ---------- actions ---------- */
 
-  function addPart(part: Part, place = placeFor(tree.latest(), selected)) {
+  function addPart(part: Part, place = aim ?? placeFor(tree.latest(), selected)) {
     const added = { ...create('part'), props: { ref: String(part.id) } };
     change(insert(tree.latest(), [added], place));
     select(added.id);
@@ -121,12 +125,14 @@ function App() {
   const translated = (value: Value): Value => (typeof value === 'string' ? t(value) : Array.isArray(value) ? value.map((item) => Object.fromEntries(Object.entries(item).map(([name, v]) => [name, data.strings[v] ?? v]))) : value);
   const anchored = (word: string) => `${word}-${newId().slice(0, 4)}`;
   const create = (type: string): Node => ({ id: newId(), type, props: Object.fromEntries(Object.entries(compiler.elements.get(type)!.props).filter(([, rule]) => rule.translate).map(([name, rule]) => [name, translated(rule.default!)])), styles: compiler.elements.get(type)!.start ?? {}, ...(compiler.elements.get(type)!.anchor ? { anchor: anchored(compiler.elements.get(type)!.anchor) } : {}), ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: withNewIds((compiler.elements.get(type)!.fill ?? []) as Node[]) } : {}) });
-  function add(type: string, place = placeFor(tree.latest(), selected)) {
+  function add(type: string, place = aim ?? placeFor(tree.latest(), selected)) {
     const added = create(type);
     change(insert(tree.latest(), [added], place));
     select(added.id);
   }
-  function select(id: string) { setSelected(id); setSiteOpen(false); setAdding(false); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
+  /** Opens the elements for this place on the page. */
+  function choose(place: Place) { setAim(place); setSiteOpen(false); setAdding(true); setFolded(false); }
+  function select(id: string) { setSelected(id); setAim(null); setSiteOpen(false); setAdding(false); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
   function drag(event: PointerEvent, id: string, type = '', part?: Part) {
     if (!data.full) return;
     startDrag(event, {
@@ -134,11 +140,13 @@ function App() {
       drop: (place: Place) => { if (part) addPart(part, place); else if (type) add(type, place); else { change(move(tree.latest(), id, place)); setSelected(id); setAdding(false); } },
     });
   }
-  function erase() {
-    const now = tree.latest(), at = placeOf(now, selected);
+  function erase(id = selected) {
+    const now = tree.latest(), at = placeOf(now, id);
     if (!at) return;
     const list = listOf(now, at.parent)!;
-    change(remove(now, selected));
+    change(remove(now, id));
+    setAim(null);
+    if (id !== selected && !pathTo(now, selected).includes(id)) return;
     setSelected(list[at.index + 1]?.id ?? list[at.index - 1]?.id ?? at.parent);
   }
   function duplicate() {
@@ -191,17 +199,21 @@ function App() {
 
   /* ---------- page in the frame ---------- */
 
+  // The handles lie above the frame, so the pointer leaves the page on its way to them.
+  const leaving = useRef(0);
+  function hover(id: string) { clearTimeout(leaving.current); if (id) setHovered(id); else leaving.current = setTimeout(() => setHovered(''), 150) as unknown as number; }
   const live = useRef<any>({});
-  live.current = { select: (id: string) => { setSelected(id); setAdding(false); if (id) setSiteOpen(false); }, drag, type, shortcut, clipboard, selected, typing };
+  live.current = { select: (id: string) => { setSelected(id); setAim(null); setAdding(false); if (id) setSiteOpen(false); }, choose: (id: string) => { const list = tree.latest(); setSelected(id); choose({ parent: id, index: id ? 0 : list.length }); }, hover, drag, type, shortcut, clipboard, selected, typing };
 
   function open() {
     const doc = frame.current!.contentDocument!, now = () => live.current;
-    const opened = Canvas.open(doc, compiler);
+    const opened = Canvas.open(doc, compiler, data.full);
     if (!opened) { setProblem('theme'); setMessage(t('This theme does not show the page content.')); return; }
     const busy = (e: Event) => !!(e.target as Element).closest?.('[contenteditable]');
     doc.addEventListener('pointerdown', (e) => {
       if (busy(e) || !e.isPrimary) return;
       const id = opened.idAt(e.target);
+      if ((e.target as Element).closest('gwb-add')) { now().choose(id); return; }
       now().select(id);
       if (id) now().drag(e, id);
     });
@@ -209,8 +221,8 @@ function App() {
     doc.addEventListener('dragstart', (e) => e.preventDefault());
     doc.addEventListener('submit', (e) => e.preventDefault(), true);
     doc.addEventListener('dblclick', (e) => { if (!busy(e)) now().type(opened.idAt(e.target), e.target); });
-    doc.addEventListener('pointermove', (e) => setHovered(opened.idAt(e.target)));
-    doc.documentElement.addEventListener('pointerleave', () => setHovered(''));
+    doc.addEventListener('pointermove', (e) => now().hover(opened.idAt(e.target)));
+    doc.documentElement.addEventListener('pointerleave', () => now().hover(''));
     doc.addEventListener('keydown', (e) => now().shortcut(e));
     for (const kind of ['copy', 'cut', 'paste'] as const) doc.addEventListener(kind, (e) => now().clipboard(e));
     const measure = () => setLayout((n) => n + 1);
@@ -292,12 +304,13 @@ function App() {
     const run = (action: () => void) => { e.preventDefault(); action(); };
     if (command && key === 'z') run(() => step(e.shiftKey ? 'redo' : 'undo'));
     else if (command && key === 'y') run(() => step('redo'));
+    else if (key === 'escape' && aim) run(() => setAim(null));
     else if (!node || drop) return;
     else if (key === 'escape') run(() => select(placeOf(root, selected)?.parent ?? ''));
     else if (key === 'enter' && !(e.target as Element).closest('button,a,summary')) run(() => type(selected));
     else if (!data.full) return;
     else if (command && key === 'd') run(duplicate);
-    else if (key === 'delete' || key === 'backspace') run(erase);
+    else if (key === 'delete' || key === 'backspace') run(() => erase());
     else if (e.altKey && key === 'arrowup') run(() => shift(-1));
     else if (e.altKey && key === 'arrowdown') run(() => shift(1));
   }
@@ -363,7 +376,12 @@ function App() {
   const outline = (box: Box | null | undefined) => (box ? { left: box.x * scale, top: box.y * scale, width: box.width * scale, height: box.height * scale } : null);
   void layout;
   const around = !drop && outline(canvas?.box(selected)), over = !drop && hovered !== selected && outline(canvas?.box(hovered));
-  const line = outline(drop?.line);
+  const line = outline(drop ? drop.line : aim && canvas?.lineFor(root, aim));
+  // The part of the page the handles belong to: the one under the pointer, else the selected one.
+  const path = drop || typing || !data.full ? [] : pathTo(root, hovered || selected), top = path[0], inner = path.slice(1).reverse().find((id) => find(root, id)!.children);
+  const topBox = top ? outline(canvas?.box(top)) : null, innerBox = inner && inner !== selected ? outline(canvas?.box(inner)) : null;
+  const held = { onPointerEnter: () => hover(hovered || selected), onPointerLeave: () => hover('') };
+  const name = (id: string) => { const type = find(root, id)?.type ?? ''; return t(compiler.elements.get(type)?.label ?? type); };
 
   const Rows = ({ nodes, level }: { nodes: Node[]; level: number }) => <ul>{nodes.map((n) => <li key={n.id}>
     <button data-row={n.id} class={drop?.row?.id === n.id ? `row-${drop.row.where}` : ''} style={{ paddingLeft: `${8 + level * 14}px` }} aria-current={n.id === selected}
@@ -374,27 +392,28 @@ function App() {
   const wanted = (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
   const Palette = () => {
     const elements = data.definition.elements.filter((d) => d.type !== 'part' && wanted(t(d.label))), sections = parts.filter((p) => p.id !== data.id && wanted(p.title));
-    return <><h2>{t('Elements')}</h2>
-      {root.length ? null : <p>{t('The page is empty. Click an element or drag it onto the page.')}</p>}
+    const titles = [...new Set(elements.map((d) => groupTitle(d.group)))], Tiles = (list: typeof elements) => <div class="add">{list.map((d) => <button key={d.type} title={t(d.label)} onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} /><span>{t(d.label)}</span></button>)}</div>;
+    return <><h2 class="head">{t('Elements')}</h2>
+      {aim ? <p class="aim">{t('Choose what to put in the marked place.')} <button onClick={() => setAim(null)}>{t('Cancel')}</button></p> : root.length ? null : <p>{t('The page is empty. Click an element or drag it onto the page.')}</p>}
       <input class="search" type="search" aria-label={t('Search elements')} placeholder={t('Search elements')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
-      <div class="add">{elements.map((d) => <button key={d.type} onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} /><span>{t(d.label)}</span></button>)}</div>
-      {sections.length ? <><h2>{t('Sections')}</h2><div class="sections">{sections.map((p) => <button key={p.id} onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></> : null}
+      {query.trim() ? Tiles(elements) : titles.map((title) => <Remembered key={title} title={title}>{Tiles(elements.filter((d) => groupTitle(d.group) === title))}</Remembered>)}
+      {sections.length ? <Remembered title={t('Sections')}><div class="sections">{sections.map((p) => <button key={p.id} onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></Remembered> : null}
       {elements.length || sections.length ? null : <p>{t('Nothing found.')}</p>}</>;
   };
 
   return <>
     <header>
-      <a class="button" href={data.back}>{t('Back')}</a>
-      {data.full ? <button aria-pressed={!siteOpen && (adding || !node)} onClick={() => { setSiteOpen(false); setAdding(true); }}>+ {t('Elements')}</button> : null}
-      <input class="title" aria-label={t('Page title')} value={title} onInput={(e) => { setTitle(e.currentTarget.value); setDirty(true); }} />
-      <div class="buttons" role="group" aria-label={t('Screen size')}>{sizes.map(([size, name]) => <button aria-pressed={size === breakpoint} onClick={() => setBreakpoint(size)}>{t(name)}</button>)}</div>
-      <div class="buttons"><button onClick={() => step('undo')} disabled={!history.canUndo}>{t('Undo')}</button><button onClick={() => step('redo')} disabled={!history.canRedo}>{t('Redo')}</button></div>
-      {data.full ? <button aria-pressed={siteOpen} onClick={() => setSiteOpen(!siteOpen)}>{t('Design of the website')}</button> : null}
-      <button aria-pressed={structure} onClick={() => showStructure(!structure)}>{t('Structure')}</button>
-      <output class={problem ? 'bad' : ''}>{message || (dirty ? t('Unsaved changes') : '')}</output>
-      <a class="button" href={data.view} target="_blank" rel="noopener">{t(status === 'publish' ? 'View page' : 'Preview')}</a>
-      <button class={status === 'publish' || !data.publish ? 'primary' : ''} disabled={saving} onClick={() => save()}>{t('Save')}</button>
-      {status !== 'publish' && data.publish ? <button class="primary" disabled={saving} onClick={() => save({ publish: true })}>{t('Publish')}</button> : null}
+      <div class="side"><a class="logo" href={data.back} title={t('Back')} aria-label={t('Back')}><Logo /></a>
+        {data.full ? <Tool icon="plus" label={t('Elements')} aria-pressed={!siteOpen && !folded && (adding || !node)} onClick={() => { setSiteOpen(false); setAim(null); setAdding(true); setFolded(false); }} /> : null}
+        <Tool icon="undo" label={t('Undo')} onClick={() => step('undo')} disabled={!history.canUndo} /><Tool icon="redo" label={t('Redo')} onClick={() => step('redo')} disabled={!history.canRedo} />
+        {data.full ? <Tool icon="site" label={t('Design of the website')} aria-pressed={siteOpen} onClick={() => { setSiteOpen(!siteOpen); setFolded(false); }} /> : null}</div>
+      <PageSwitcher title={title} set={(value) => { setTitle(value); setDirty(true); }} />
+      <div class="screens" role="group" aria-label={t('Screen size')}>{sizes.map(([size, name, , icon]) => <Tool icon={icon} label={t(name)} aria-pressed={size === breakpoint} onClick={() => setBreakpoint(size)} />)}</div>
+      <div class="side end"><output class={problem ? 'bad' : ''}>{message || (dirty ? t('Unsaved changes') : '')}</output>
+        <Tool icon="layers" label={t('Structure')} aria-pressed={structure} onClick={() => showStructure(!structure)} />
+        <a class="button tool" href={data.view} target="_blank" rel="noopener" title={t(status === 'publish' ? 'View page' : 'Preview')} aria-label={t(status === 'publish' ? 'View page' : 'Preview')}><Icon type="eye" /></a>
+        <button class={status === 'publish' || !data.publish ? 'primary' : ''} disabled={saving} onClick={() => save()}>{t('Save')}</button>
+        {status !== 'publish' && data.publish ? <button class="primary" disabled={saving} onClick={() => save({ publish: true })}>{t('Publish')}</button> : null}</div>
     </header>
     <div class="notes">
       {locked ? <p>{t('%s is working on this page right now.', locked)}</p> : null}
@@ -406,25 +425,29 @@ function App() {
         <button onClick={() => save({ overwrite: true })}>{t('Overwrite with my version')}</button>
         <button onClick={() => { setDirty(false); setTimeout(() => location.reload()); }}>{t('Load the other version')}</button></p> : null}
     </div>
-    <aside aria-label={t('Settings')}>{siteOpen ? <SitePanel site={site} set={changeSite} /> : node && !adding ? <>
-      <h2>{t(def?.label ?? node.type)}</h2>
-      {data.full ? <div class="buttons"><button onClick={() => shift(-1)}>{t('Up')}</button><button onClick={() => shift(1)}>{t('Down')}</button><button onClick={duplicate}>{t('Duplicate')}</button><button onClick={erase}>{t('Delete')}</button>
-        {node.type === 'part' ? null : <button onClick={() => setNaming(true)}>{t('Save as section')}</button>}</div> : null}
+    <aside aria-label={t('Settings')} hidden={folded}><Screens.Provider value={{ now: breakpoint, set: setBreakpoint }}>{siteOpen ? <SitePanel site={site} set={changeSite} /> : node && !adding ? <>
+      <h2 class="head">{t('Edit: %s', t(def?.label ?? node.type))}</h2>
+      {data.full ? <div class="tools"><Tool icon="up" label={t('Up')} onClick={() => shift(-1)} /><Tool icon="down" label={t('Down')} onClick={() => shift(1)} /><Tool icon="copy" label={t('Duplicate')} onClick={duplicate} />
+        {node.type === 'part' ? null : <Tool icon="save" label={t('Save as section')} onClick={() => setNaming(true)} />}<Tool icon="trash" label={t('Delete')} onClick={() => erase()} /></div> : null}
       {node.type === 'part' ? <><p>{t('This section can be used on several pages. Changes to it show everywhere.')}</p>
         <div class="buttons"><a class="button" href={`${data.edit}${node.props.ref}`} target="_blank" rel="noopener">{t('Edit section')}</a>{data.full ? <button onClick={detach}>{t('Turn into a copy')}</button> : null}</div></>
-      : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button><button aria-pressed={tab === 'advanced'} onClick={() => setTab('advanced')}>{t('Advanced')}</button></div> : null}
+      : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}>{([['content', 'pencil', t('Content')], ['design', 'style', t('Style')], ['advanced', 'gear', t('Advanced')]] as const).map(([id, icon, name]) => <button aria-pressed={tab === id} onClick={() => setTab(id)}><Icon type={icon} />{name}</button>)}</div> : null}
         {def.anchor && node.anchor ? <p>{t('Links to %s open it.', `#${node.anchor}`)}</p> : null}
         {tab === 'content' ? <Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />
           : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
             <Design key={`${selected} ${styled} ${tab}`} advanced={tab === 'advanced'} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} ofClass={!!styled} set={setStyle} />
             {tab === 'advanced' ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>}</>
         : <p>{t('The plugin this element belongs to is not active. Its data is kept.')}</p>}
-    </> : data.full ? Palette() : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</aside>
-    <main>
+    </> : data.full ? Palette() : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</Screens.Provider></aside>
+    <Edge folded={folded} fold={setFolded} />
+    <main class={breakpoint === 'base' ? '' : 'small'}>
       <div class="stage" ref={stage}>
         <div class="page" style={px({ width: width * scale, height: space.height })}>
           <iframe ref={frame} src={data.canvas} title={t('Page')} onLoad={open} style={{ ...px({ width, height: space.height / scale }), transform: `scale(${scale})` }} />
-          {over ? <i class="over" style={px(over)} /> : null}
+          {over ? <i class="over" style={px(over)}>{typing || find(root, hovered)?.children ? null : <Tool icon="pencil" class="edit" label={t('Edit: %s', name(hovered))} {...held} onClick={() => { select(hovered); setFolded(false); }} />}</i> : null}
+          {innerBox && inner ? <i class="inner" style={px(innerBox)}><Tool icon={find(root, inner)!.type} label={t('Select or drag: %s', name(inner))} {...held} onPointerDown={(e) => drag(e, inner)} onClick={() => { select(inner); setFolded(false); }} /></i> : null}
+          {topBox && top && topBox.top + topBox.height > 0 ? <i class="top" style={px(topBox)}><span class={topBox.top < 28 ? 'below' : ''} style={px({ top: topBox.top < 28 ? Math.max(0, -topBox.top) : -26 })} {...held}>
+            <Tool icon="plus" label={t('Add something above')} onClick={() => choose(placeOf(root, top)!)} /><Tool icon="grip" label={t('Drag to move')} onPointerDown={(e) => drag(e, top)} onClick={() => select(top)} /><Tool icon="close" label={t('Delete')} onClick={() => erase(top)} /></span></i> : null}
           {around && node ? <i class="around" style={px(around)}>
             {typing ? null : <span class={around.top < 24 ? 'below' : ''}><b onPointerDown={(e) => drag(e, selected)} title={t('Drag to move')}>{t(def?.label ?? node.type)}</b></span>}</i> : null}
           {typing && typing !== 'text' && around ? <div class="format" style={px({ left: Math.max(0, around.left), top: around.top < 44 ? around.top + around.height + 6 : around.top - 42 })} onPointerDown={(e) => { if (!(e.target as Element).closest('input')) e.preventDefault(); }}>
@@ -486,33 +509,5 @@ function LinkDialog({ done }: { done: (address: string) => void }) {
       <div class="buttons"><button value="ok" class="primary">{t('Add link')}</button><button type="button" onClick={() => dialog.current!.close()}>{t('Cancel')}</button></div></form>
   </dialog>;
 }
-
-const icons: Record<string, string> = {
-  price: 'M8 2.500h5.500V8L8 13.500 2.500 8zM11 5v.1',
-  addtocart: 'M2 3h1.700l1.800 7h6.500l1.500-5H4.200M6.500 13.200v.1M11.200 13.200v.1M8.700 6v3M7.200 7.500h3',
-  cart: 'M2 3h1.700l1.800 7h6.500l1.500-5H4.200M6.500 13.200v.1M11.200 13.200v.1',
-  gallery: 'M2.500 2.500h11v7h-11zM2.500 11.500h3v2h-3zM6.500 11.500h3v2h-3zM10.500 11.500h3v2h-3z',
-  details: 'M2.500 6h11v7.500h-11zM2.500 6V3h4v3M6.500 3.500h3.500V6',
-  rating: 'M8 2.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L8 11.200 4.600 13l.7-3.800L2.500 6.500 6.300 6z',
-  sale: 'M4 12L12 4M5 6a1 1 0 100-2 1 1 0 000 2M11 12a1 1 0 100-2 1 1 0 000 2',
-  filter: 'M2 3h12l-4.500 5.500V13l-3-1.500V8.500Z',
-  sorting: 'M5 3v10M2.500 10.500L5 13l2.500-2.500M9 4h5M9 8h3.500M9 12h2',
-  breadcrumb: 'M2 8h2M6 5.500L8.500 8 6 10.500M10.500 8H14',
-  shop: 'M2.500 6l1-3.500h9l1 3.500zM3.500 6v7.500h9V6M6.500 13.500V9.500h3v4',
-  products: 'M2.500 2.500h4.500v5h-4.500zM9 2.500h4.500v5H9zM2.500 10h4.500M9 10h4.500M2.500 12.500h2.500M9 12.500h2.500',
-  container: 'M2.500 3.500h11v9h-11zM5 6h6v4H5z', heading: 'M4 3v10M12 3v10M4 8h8', text: 'M2.500 4h11M2.500 8h11M2.500 12h7',
-  part: 'M2.500 5.500L8 2.500l5.500 3L8 8.500zM2.500 8L8 11l5.500-3M2.500 10.500l5.500 3 5.500-3',
-  menu: 'M2.500 4h11M2.500 8h11M2.500 12h11', posts: 'M2.500 3h4v4h-4zM9 4h4.500M9 6h3M2.500 9.500h4v4h-4zM9 10.500h4.500M9 12.500h3',
-  pages: 'M2 6h3v4H2zM6.500 6h3v4h-3zM11 6h3v4h-3z', content: 'M3.500 2.500h9v11h-9zM5.500 5.500h5M5.500 8h5M5.500 10.500h3', comments: 'M2.500 3.500h11v7H7l-3 2.500v-2.500H2.500z', search: 'M10.500 7a3.500 3.500 0 11-7 0 3.500 3.500 0 017 0M9.500 9.500l4 4',
-  grid: 'M2.500 3.500h11v9h-11zM6.200 3.500v9M9.800 3.500v9', divider: 'M2 8h12M5 5h6M5 11h6', spacer: 'M3 3h10M3 13h10M8 5v6M6.500 6.500L8 5l1.500 1.500M6.500 9.500L8 11l1.500-1.500',
-  video: 'M2.500 3.500h11v9h-11zM7 6l3 2-3 2z', icon: 'M8 2.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L8 11.200 4.600 13l.7-3.800L2.500 6.500 6.300 6z',
-  iconlist: 'M2.500 4l1 1 1.500-2M2.500 8.500l1 1 1.500-2M2.500 13l1 1 1.500-2M7.500 4h6M7.500 8.500h6M7.500 13h6', iconbox: 'M8 2l2.500 2.500L8 7 5.500 4.500zM3 10h10M5 13h6',
-  imagebox: 'M3.500 2.500h9v5h-9zM3 10.500h10M5 13.500h6', social: 'M5.500 8a2 2 0 11-4 0 2 2 0 014 0M14.500 4a2 2 0 11-4 0 2 2 0 014 0M14.500 12a2 2 0 11-4 0 2 2 0 014 0M5.300 7l5.400-2.200M5.300 9l5.400 2.200',
-  shortcode: 'M5 3H3v10h2M11 3h2v10h-2M9 5l-2 6', html: 'M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500M9 3.500l-2 9',
-  form: 'M2.500 2.500h11v3h-11zM2.500 7.500h11v3h-11zM2.500 13.500h5', accordion: 'M2.500 3h11v3h-11zM2.500 8.500h11M2.500 12.500h11', popup: 'M2.500 4.500h8v8h-8zM12 2.500h1.500V4M9.500 6.500l4-4', carousel: 'M5 3.500h6v9H5zM3 6L1.500 8 3 10M13 6l1.500 2-1.500 2',
-  slideshow: 'M4.500 2.500h9v7h-9zM2.500 5v7.500h9M5 9l2.500-3 2 2 1.500-1.500 2.500 2.500',
-  image: 'M2.500 3.500h11v9h-11zM3 11.500l3.500-4 2.500 3 2-2 2.500 3', button: 'M2.500 5h11v6h-11zM5.500 8h5',
-};
-const Icon = ({ type }: { type: string }) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icons[type] ?? 'M8 2.500l5 2.750v5.500L8 13.500l-5-2.750v-5.500z'} /></svg>;
 
 render(<App />, document.getElementById('app')!);

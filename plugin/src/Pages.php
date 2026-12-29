@@ -54,6 +54,12 @@ final class Pages {
 			'permission_callback' => fn( \WP_REST_Request $request ) => self::editable( (int) $request['id'] ),
 			'args'                => [ 'id' => [ 'type' => 'integer' ] ],
 		];
+		register_rest_route( 'gwb/v1', '/pages', [
+			'methods'             => 'GET',
+			'permission_callback' => fn() => current_user_can( 'edit_posts' ),
+			'callback'            => fn( \WP_REST_Request $request ) => self::list( trim( $request['search'] ), (int) $request['except'] ),
+			'args'                => [ 'search' => [ 'type' => 'string', 'default' => '' ], 'except' => [ 'type' => 'integer', 'default' => 0 ] ],
+		] );
 		register_rest_route( 'gwb/v1', '/pages/(?P<id>\d+)', [
 			$args + [ 'methods' => 'GET', 'callback' => fn( \WP_REST_Request $request ) => $this->load( (int) $request['id'] ) ],
 			array_replace( $args, [
@@ -82,11 +88,19 @@ final class Pages {
 		register_rest_route( 'gwb/v1', '/pages/(?P<id>\d+)/lock', $args + [ 'methods' => 'POST', 'callback' => fn( \WP_REST_Request $request ) => [ 'user' => self::lock( (int) $request['id'] ) ] ] );
 	}
 
-	public static function editable( int $id ): bool {
+	/** @return list<string> */
+	private static function types_edited(): array {
 		/** Post types the builder can edit. */
-		$types = (array) apply_filters( 'gwb_post_types', [ 'page', 'post' ] );
-		$types[] = Parts::TYPE;
-		if ( ! in_array( get_post_type( $id ), $types, true ) || ! current_user_can( 'edit_post', $id ) ) {
+		return [ ...array_values( (array) apply_filters( 'gwb_post_types', [ 'page', 'post' ] ) ), Parts::TYPE ];
+	}
+
+	/** @return list<int> Sections a page uses. */
+	public static function parts( ?\WP_Post $post ): array {
+		return self::attributes( $post )['parts'] ?? [];
+	}
+
+	public static function editable( int $id ): bool {
+		if ( ! in_array( get_post_type( $id ), self::types_edited(), true ) || ! current_user_can( 'edit_post', $id ) ) {
 			return false;
 		}
 		// Other builders print their own version of a page, and our first save would replace the content.
@@ -208,7 +222,6 @@ final class Pages {
 		if ( isset( $fields['post_status'] ) && ! current_user_can( 'publish_post', $id ) ) {
 			return new \WP_Error( 'gwb_publish', __( 'You are not allowed to publish this page.', 'goo1-builder' ), [ 'status' => 403 ] );
 		}
-		$compiler = new Compiler( Elements::get() );
 		try {
 			$root = self::clean( $root );
 			if ( $tree && ! Access::full() ) {
@@ -217,16 +230,11 @@ final class Pages {
 		} catch ( \LengthException ) {
 			return self::too_large();
 		}
-		$css  = $compiler->css( $root );
-		$html = $compiler->html( $root );
-		$json = Document::encode( $root );
-		$file = '' === $css ? '' : $id . '-' . Files::hash( $css );
+		[ 'css' => $css, 'html' => $html, 'json' => $json, 'file' => $file, 'content' => $content ] = self::compile( $id, $root );
 		if ( '' !== $file && ! Files::write( $file, $css ) ) {
 			return new \WP_Error( 'gwb_css', __( 'The stylesheet could not be written to the uploads folder.', 'goo1-builder' ), [ 'status' => 500 ] );
 		}
-		$previous   = self::attributes( get_post( $id ) )['css'] ?? '';
-		$attributes = array_filter( [ 'css' => $file, 'doc' => Files::hash( $json ), 'js' => $compiler->scripts( $root ), 'parts' => Compiler::parts( $root ) ] );
-		$content    = get_comment_delimited_block_content( self::BLOCK, $attributes, "\n$html\n" );
+		$previous = self::attributes( get_post( $id ) )['css'] ?? '';
 
 		$saved = self::unfiltered( function () use ( $id, $tree, $json, $content, $fields ) {
 			$saved = wp_insert_post( wp_slash( [ 'ID' => $tree->ID ?? 0 ] + self::tree_fields( $id, $json ) ), true );
@@ -245,6 +253,73 @@ final class Pages {
 		$this->delete_draft( $id );
 		Files::clean_up( (string) $id, $file, $previous );
 		return [ 'root' => Document::for_json( $root ), 'version' => Files::hash( $json ), 'html' => $html, 'css' => $css, 'status' => get_post_status( $id ) ];
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $root
+	 * @return array{css: string, html: string, json: string, file: string, content: string}
+	 */
+	private static function compile( int $id, array $root ): array {
+		$compiler   = new Compiler( Elements::get() );
+		$css        = $compiler->css( $root );
+		$html       = $compiler->html( $root );
+		$json       = Document::encode( $root );
+		$file       = '' === $css ? '' : $id . '-' . Files::hash( $css );
+		$attributes = array_filter( [ 'css' => $file, 'doc' => Files::hash( $json ), 'js' => $compiler->scripts( $root ), 'parts' => Compiler::parts( $root ) ] );
+		return [ 'css' => $css, 'html' => $html, 'json' => $json, 'file' => $file, 'content' => get_comment_delimited_block_content( self::BLOCK, $attributes, "\n$html\n" ) ];
+	}
+
+	/** Compiles every page again from what is stored and writes all stylesheets anew. Returns how many pages there are. */
+	public function rebuild(): int {
+		global $wpdb;
+		$count = 0;
+		foreach ( get_posts( [ 'post_type' => self::TREE, 'post_status' => 'private', 'numberposts' => -1, 'fields' => 'id=>parent' ] ) as $tree => $id ) {
+			$post = get_post( (int) $id );
+			if ( ! $post || ! self::built( $post ) ) {
+				continue;
+			}
+			try {
+				$new = self::compile( $post->ID, Document::decode( (string) get_post_field( 'post_content', (int) $tree, 'raw' ) ) );
+			} catch ( \UnexpectedValueException ) {
+				continue;
+			}
+			$previous = self::attributes( $post )['css'] ?? '';
+			if ( '' !== $new['file'] && ! Files::write( $new['file'], $new['css'], true ) ) {
+				continue;
+			}
+			if ( $new['content'] !== $post->post_content ) {
+				// Nobody has edited the page, so it keeps its date and gets no revision.
+				$wpdb->update( $wpdb->posts, [ 'post_content' => $new['content'] ], [ 'ID' => $post->ID ] );
+				Files::clean_up( (string) $post->ID, $new['file'], $previous );
+			}
+			// Caches of whole pages listen to this.
+			clean_post_cache( $post->ID );
+			++$count;
+		}
+		Design::build( true );
+		return $count;
+	}
+
+	/**
+	 * Pages the current user can open in the editor: the ones changed last, or those with these words in the title.
+	 *
+	 * @return list<array{title: string, type: string, url: string}>
+	 */
+	private static function list( string $search, int $except ): array {
+		$common = [ 'orderby' => 'modified', 'order' => 'DESC', 'numberposts' => 30 ];
+		if ( '' === $search ) {
+			$ids = array_map( 'intval', get_posts( $common + [ 'post_type' => self::TREE, 'post_status' => 'private', 'fields' => 'id=>parent' ] ) );
+			_prime_post_caches( $ids, false );
+		} else {
+			$ids = get_posts( $common + [ 'post_type' => self::types_edited(), 'post_status' => [ 'publish', 'draft', 'private', 'pending', 'future' ], 's' => $search, 'search_columns' => [ 'post_title' ], 'fields' => 'ids' ] );
+		}
+		$out = [];
+		foreach ( $ids as $id ) {
+			if ( $id !== $except && 'trash' !== get_post_status( $id ) && self::editable( $id ) ) {
+				$out[] = [ 'title' => get_post( $id )->post_title ?? '', 'type' => get_post_type_object( (string) get_post_type( $id ) )->labels->singular_name ?? '', 'url' => Editor::url( $id ) ];
+			}
+		}
+		return array_slice( $out, 0, '' === $search ? 6 : 12 );
 	}
 
 	/** @return array<string, mixed> */

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T10:46:48+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.15\n"
+"POT-Creation-Date: 2026-12-29T11:22:20+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.16\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -58,6 +58,37 @@ msgstr ""
 msgid "Change the design"
 msgstr ""
 
+msgid "Page with Bricks"
+msgstr ""
+
+msgid "Edit with Bricks"
+msgstr ""
+
+#. translators: %s: number of pages
+#, php-format
+msgid "Files of %s page renewed"
+msgid_plural "Files of %s pages renewed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Section"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Design of the website"
+msgstr ""
+
+msgid "Header, footer and templates"
+msgstr ""
+
+msgid "Renew files"
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
 msgid "Menu"
 msgstr ""
 
@@ -80,12 +111,6 @@ msgid "Someone else has changed the design in the meantime."
 msgstr ""
 
 msgid "The stylesheet could not be written to the uploads folder."
-msgstr ""
-
-msgid "Edit with Bricks"
-msgstr ""
-
-msgid "Page with Bricks"
 msgstr ""
 
 msgid "You are not allowed to edit this page."
@@ -756,9 +781,6 @@ msgstr ""
 msgid "(exists already)"
 msgstr ""
 
-msgid "You are not allowed to do this."
-msgstr ""
-
 msgid "Main menu"
 msgstr ""
 
@@ -975,7 +997,13 @@ msgstr ""
 msgid "Add link"
 msgstr ""
 
+msgid "Add new page"
+msgstr ""
+
 msgid "Add size"
+msgstr ""
+
+msgid "Add something above"
 msgstr ""
 
 msgid "Add to cart"
@@ -1059,6 +1087,9 @@ msgstr ""
 msgid "Background slideshow"
 msgstr ""
 
+msgid "Basic"
+msgstr ""
+
 msgid "Bold"
 msgstr ""
 
@@ -1098,6 +1129,9 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
+msgid "Centered"
+msgstr ""
+
 msgid "Change the design of"
 msgstr ""
 
@@ -1116,6 +1150,9 @@ msgstr ""
 msgid "Choose image"
 msgstr ""
 
+msgid "Choose what to put in the marked place."
+msgstr ""
+
 msgid "Chosen"
 msgstr ""
 
@@ -1129,9 +1166,6 @@ msgid "Color"
 msgstr ""
 
 msgid "Colors"
-msgstr ""
-
-msgid "Colors of the website"
 msgstr ""
 
 msgid "Column gap"
@@ -1167,12 +1201,6 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-msgid "Design"
-msgstr ""
-
-msgid "Design of the website"
-msgstr ""
-
 msgid "Desktop"
 msgstr ""
 
@@ -1198,6 +1226,10 @@ msgid "Duplicate"
 msgstr ""
 
 msgid "Dynamic value"
+msgstr ""
+
+#, php-format
+msgid "Edit: %s"
 msgstr ""
 
 msgid "Elements"
@@ -1272,6 +1304,9 @@ msgstr ""
 msgid "Form"
 msgstr ""
 
+msgid "Found"
+msgstr ""
+
 msgid "From above"
 msgstr ""
 
@@ -1315,6 +1350,9 @@ msgid "Headings"
 msgstr ""
 
 msgid "Height"
+msgstr ""
+
+msgid "Hide the panel"
 msgstr ""
 
 msgid "Icon"
@@ -1361,6 +1399,9 @@ msgid "Item %s"
 msgstr ""
 
 msgid "Items"
+msgstr ""
+
+msgid "Justified"
 msgstr ""
 
 msgid "Justify content"
@@ -1427,6 +1468,9 @@ msgstr ""
 msgid "Min width"
 msgstr ""
 
+msgid "More elements"
+msgstr ""
+
 msgid "More images"
 msgstr ""
 
@@ -1455,6 +1499,9 @@ msgid "No icons found."
 msgstr ""
 
 msgid "No images found."
+msgstr ""
+
+msgid "No title"
 msgstr ""
 
 msgid "Normal"
@@ -1512,6 +1559,9 @@ msgid "Or video file (address)"
 msgstr ""
 
 msgid "Order"
+msgstr ""
+
+msgid "Other plugins"
 msgstr ""
 
 msgid "Overflow"
@@ -1604,6 +1654,9 @@ msgstr ""
 msgid "Rating"
 msgstr ""
 
+msgid "Recently edited"
+msgstr ""
+
 msgid "Redo"
 msgstr ""
 
@@ -1667,6 +1720,9 @@ msgstr ""
 msgid "Search elements"
 msgstr ""
 
+msgid "Search pages"
+msgstr ""
+
 msgid "Search, in English"
 msgstr ""
 
@@ -1682,16 +1738,20 @@ msgstr ""
 msgid "Seconds until the next one"
 msgstr ""
 
-msgid "Section"
-msgstr ""
-
 msgid "Sections"
 msgstr ""
 
 msgid "Select an element on the page. Double-click a text to change it."
 msgstr ""
 
+#, php-format
+msgid "Select or drag: %s"
+msgstr ""
+
 msgid "Send to"
+msgstr ""
+
+msgid "Shop"
 msgstr ""
 
 msgid "Shop page"
@@ -1701,6 +1761,9 @@ msgid "Short description"
 msgstr ""
 
 msgid "Shortcode"
+msgstr ""
+
+msgid "Show the panel"
 msgstr ""
 
 msgid "Single choice"
@@ -1737,6 +1800,9 @@ msgid "Status"
 msgstr ""
 
 msgid "Structure"
+msgstr ""
+
+msgid "Style"
 msgstr ""
 
 msgid "Subject"
@@ -1798,6 +1864,9 @@ msgstr ""
 msgid "Thumb"
 msgstr ""
 
+msgid "Title and other pages"
+msgstr ""
+
 msgid "Title for screen readers"
 msgstr ""
 
@@ -1837,6 +1906,9 @@ msgstr ""
 msgid "Value"
 msgstr ""
 
+msgid "Value of the website"
+msgstr ""
+
 msgid "Video"
 msgstr ""
 
@@ -1856,6 +1928,9 @@ msgid "Whole element"
 msgstr ""
 
 msgid "Width"
+msgstr ""
+
+msgid "Width of the panel"
 msgstr ""
 
 msgid "YouTube"

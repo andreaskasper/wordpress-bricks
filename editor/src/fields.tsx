@@ -1,14 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import type { ComponentChildren } from 'preact';
+import { useContext, useEffect, useId, useRef, useState } from 'preact/hooks';
+import { createContext, type ComponentChildren } from 'preact';
 import { validMail, validUrl } from './clean';
 import type { Breakpoint, Definition, Fields, Node, Rule, Value, Values } from './compiler';
 import { read, styleKey } from './compiler';
-import { compiler, data, request, t, tokenValue, words, type Site, type Token } from './env';
+import { compiler, data, request, t, tokenValue, tokens, words, type Site, type Token } from './env';
+import { Icon, Tool } from './icons';
+import { Menu } from './panels';
 
 type Set = (value: Value | undefined, key: string) => void;
 
-function Row({ label, id, children }: { label: string; id: string; children: ComponentChildren }) {
-  return <div class="row"><label for={id}>{label}</label>{children}</div>;
+export const sizes: [Breakpoint, string, number, string][] = [['base', 'Desktop', 1280, 'desktop'], ['md', 'Tablet', 820, 'tablet'], ['sm', 'Phone', 390, 'phone']];
+/** The screen size whose design is shown, for the small buttons at each setting. */
+export const Screens = createContext<{ now: Breakpoint; set: (size: Breakpoint) => void }>({ now: 'base', set: () => {} });
+
+function Screen({ label }: { label: string }) {
+  const { now, set } = useContext(Screens), [at, setAt] = useState<HTMLElement | null>(null);
+  const [, name, , icon] = sizes.find(([size]) => size === now)!;
+  return <><Tool icon={icon} class={now === 'base' ? 'screen' : 'screen on'} label={`${label}: ${t(name)}`} onClick={(e) => setAt(at ? null : e.currentTarget)} />
+    {at ? <Menu at={at} label={t('Screen size')} close={() => setAt(null)}>{sizes.map(([size, name, , icon]) => <button aria-pressed={size === now} onClick={() => { setAt(null); set(size); }}><Icon type={icon} />{t(name)}</button>)}</Menu> : null}</>;
+}
+
+function Row({ label, id, screen, children }: { label: string; id: string; screen?: boolean; children: ComponentChildren }) {
+  return <div class="row">{screen ? <span class="name"><label for={id}>{label}</label><Screen label={label} /></span> : <label for={id}>{label}</label>}{children}</div>;
 }
 
 /** An input that hands on only valid values and shows when what it holds is not one. */
@@ -207,19 +220,29 @@ export function Design({ node, def, advanced, breakpoint, site, ofClass, set }: 
   const groups = Object.entries(data.definition.groups).map(([name, all]) => [titles[name] ?? words(name), all.filter((p) => allowed.includes(p) && !used.has(p) && used.add(p))] as const);
   const rest = allowed.filter((p) => !used.has(p));
   if (rest.length) groups.find(([title]) => title === titles.layout)![1].push(...rest);
+  // Texts start with their typography, everything that holds elements with its arrangement.
+  if (!allowed.some((name) => name === 'flex-direction' || name === 'grid-template-columns')) groups.sort(([a], [b]) => Number(b === titles.text) - Number(a === titles.text));
+  const shown = groups.filter(([, list]) => list.length);
   const put = (changes: Record<string, string>) => set(key, changes);
   return <>
     <datalist id="sizes">{site.sizes.map((s) => <option value={tokenValue('sizes', s.id)}>{t(s.name)}</option>)}</datalist>
     <Fonts site={site} />
     {parts.length > 1 ? <div class="buttons" role="group" aria-label={t('Part')}>{parts.map((p) => <button aria-pressed={p === part} onClick={() => setPart(p)}>{p ? words(p) : t('Whole element')}</button>)}</div> : null}
-    <div class="buttons" role="group" aria-label={t('State')}><button aria-pressed={!state} onClick={() => setState('')}>{t('Normal')}</button><button aria-pressed={state === 'hover'} onClick={() => setState('hover')}>{t('On hover')}</button></div>
-    {groups.filter(([, list]) => list.length).map(([title, list]) => <details key={title} open><summary>{t(advanced && title === titles.box ? 'Inner spacing' : title)}</summary>
+    <div class="buttons halves" role="group" aria-label={t('State')}><button aria-pressed={!state} onClick={() => setState('')}>{t('Normal')}</button><button aria-pressed={state === 'hover'} onClick={() => setState('hover')}>{t('On hover')}</button></div>
+    {shown.map(([title, list], i) => <Group key={title} title={title} first={!i} changed={list.some((name) => own[name])}><summary>{t(advanced && title === titles.box ? 'Inner spacing' : title)}</summary>
       {list.map((name) => {
         const side = /^(margin|padding|border)-(top|right|bottom|left)(-width)?$/.exec(name);
         if (side) return side[2] === 'top' ? <Sides key={name + key} kind={side[1]} end={side[3] ?? ''} own={own} inherited={inherited} put={put} /> : null;
         return <Style key={name + key} name={name} value={own[name] ?? ''} inherited={inherited(name)} site={site} set={(v) => put({ [name]: v })} />;
-      })}</details>)}
+      })}</Group>)}
   </>;
+}
+
+/** Groups somebody opened or closed stay like that for the next element. */
+const opened = new Map<string, boolean>();
+function Group({ title, first, changed, children }: { title: string; first: boolean; changed: boolean; children: ComponentChildren }) {
+  const [open, setOpen] = useState(opened.get(title) ?? first);
+  return <details class={changed ? 'changed' : ''} open={open} onToggle={(e) => { const now = e.currentTarget.open; if (now !== open) { opened.set(title, now); setOpen(now); } }}>{children}</details>;
 }
 
 /** Fonts to choose from: those of the website, installed ones and what every device has. */
@@ -237,25 +260,35 @@ export function Color({ value, label, set }: { value: string; label: string; set
 }
 
 function Style({ name, value, inherited, site, set }: { name: string; value: string; inherited: string; site: Site; set: (v: string) => void }) {
-  const id = useId(), rule = data.definition.rules[name], kind = data.definition.kinds[name];
-  if (Array.isArray(rule)) return <Row label={words(name)} id={id}><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v.startsWith('gwb-') ? words(v) : v}</option>)}</select></Row>;
+  const id = useId(), rule = data.definition.rules[name], kind = data.definition.kinds[name], label = words(name);
+  if (name === 'text-align') return <Row label={label} id={id} screen><span class="choice" id={id} role="group" aria-label={label}>{alignments().map(([v, title]) => <Tool icon={v} label={title} class={!value && inherited === v ? 'from' : ''} aria-pressed={value === v} onClick={() => set(value === v ? '' : v)} />)}</span></Row>;
+  if (Array.isArray(rule)) return <Row label={label} id={id} screen><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v.startsWith('gwb-') ? words(v) : v}</option>)}</select></Row>;
   const group = groupOf[kind], list = group ? site[group] : [];
   const find = (v: string): Token | undefined => list.find((token) => tokenValue(group, token.id) === v);
-  const token = find(value);
+  const token = find(value), shown = value || find(inherited)?.value || inherited;
   // A value of the website is shown by its name. It follows when the website changes.
-  if (token) return <Row label={words(name)} id={id}><button id={id} class="token" title={t('Remove')} onClick={() => set('')}>{group === 'colors' ? <i style={{ background: token.value }} /> : null}<span>{t(token.name)}</span> ×</button></Row>;
-  const field = <Checked id={id} value={value} list={group === 'fonts' ? 'fonts' : group === 'sizes' ? 'sizes' : undefined} placeholder={find(inherited) ? t(find(inherited)!.name) : inherited} check={(v) => styleValue(name, v)} set={set} />;
-  if (kind !== 'color') return <Row label={words(name)} id={id}>{field}</Row>;
-  const shown = value || find(inherited)?.value || inherited;
-  return <><Row label={words(name)} id={id}><span class="color"><Color value={shown} label={t('Pick a color')} set={set} />{field}</span></Row>
-    {list.length ? <div class="swatches" role="group" aria-label={t('Colors of the website')}>{list.map((c) => <button title={t(c.name)} aria-label={t(c.name)} style={{ background: c.value }} onClick={() => set(tokenValue('colors', c.id))} />)}</div> : null}</>;
+  return <Row label={label} id={id} screen><span class="value">
+    {token ? <button id={id} class="token" title={t('Remove')} onClick={() => set('')}>{group === 'colors' ? <i style={{ background: token.value }} /> : null}<span>{t(token.name)}</span> ×</button> : <>
+      {kind === 'color' ? <Color value={shown} label={t('Pick a color')} set={set} /> : null}
+      <Checked id={id} value={value} list={group === 'fonts' ? 'fonts' : group === 'sizes' ? 'sizes' : undefined} placeholder={find(inherited) ? t(find(inherited)!.name) : inherited} check={(v) => styleValue(name, v)} set={set} /></>}
+    {list.length && (group !== 'sizes' || name === 'font-size') ? <Global label={label} group={group} list={list} value={value} set={set} /> : null}</span></Row>;
+}
+
+const alignments = () => [['start', t('Left')], ['center', t('Centered')], ['end', t('Right')], ['justify', t('Justified')]];
+
+/** The globe: a value of the whole website instead of an own one. */
+function Global({ label, group, list, value, set }: { label: string; group: keyof typeof tokens; list: Token[]; value: string; set: (v: string) => void }) {
+  const [at, setAt] = useState<HTMLElement | null>(null), used = list.some((token) => tokenValue(group, token.id) === value);
+  return <><Tool icon="globe" class="global" label={`${label}: ${t('Value of the website')}`} aria-pressed={used} onClick={(e) => setAt(at ? null : e.currentTarget)} />
+    {at ? <Menu at={at} label={t('Value of the website')} close={() => setAt(null)}>{list.map((token) => { const v = tokenValue(group, token.id); return <button aria-pressed={v === value} onClick={() => { setAt(null); set(v); }}>
+      {group === 'colors' ? <i style={{ background: token.value }} /> : null}<span style={group === 'fonts' ? { fontFamily: token.value } : {}}>{t(token.name)}</span>{group === 'sizes' ? <small>{token.value}</small> : null}</button>; })}</Menu> : null}</>;
 }
 
 function Sides({ kind, end, own, inherited, put }: { kind: string; end: string; own: Record<string, string>; inherited: (name: string) => string; put: (changes: Record<string, string>) => void }) {
   const names = sides.map((side) => `${kind}-${side}${end}`), values = names.map((n) => own[n] ?? '');
   const [linked, setLinked] = useState(values.every((v) => v === values[0]));
   const label = words(`${kind}${end}`);
-  return <div class="sides" role="group" aria-label={label}><span>{label}</span>
+  return <div class="sides" role="group" aria-label={label}><span class="name">{label}<Screen label={label} /></span>
     <button class="link" aria-pressed={linked} title={t('Same on all sides')} aria-label={t('Same on all sides')} onClick={() => setLinked(!linked)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 9l2-2M6 5l1.5-1.5a2.5 2.5 0 013.5 3.5L9.500 8.500M10 11l-1.500 1.500A2.500 2.500 0 015 9l1.500-1.500" /></svg></button>
     {names.map((name, i) => <Checked key={name} label={`${label}: ${words(sides[i])}`} value={values[i]} list="sizes" placeholder={inherited(name) || words(sides[i])} check={(v) => styleValue(name, v)} set={(v) => put(linked ? Object.fromEntries(names.map((n) => [n, v])) : { [name]: v })} />)}
   </div>;

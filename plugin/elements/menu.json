@@ -1,6 +1,7 @@
 {
   "type": "menu",
   "label": "Menu",
+  "group": "site",
   "props": {
     "menu": {
       "label": "Menu",

@@ -15,7 +15,6 @@ final class Editor {
 		add_filter( 'page_row_actions', [ $this, 'row_link' ], 10, 2 );
 		add_filter( 'post_row_actions', [ $this, 'row_link' ], 10, 2 );
 		add_filter( 'display_post_states', [ $this, 'label' ], 10, 2 );
-		add_action( 'admin_bar_menu', [ $this, 'bar_links' ], 81 );
 		add_action( 'load-post.php', [ $this, 'hide_core_editor' ] );
 		add_action( 'edit_form_after_title', [ $this, 'button' ] );
 		// Before WordPress prepares the admin bar and keeps its place free.
@@ -49,16 +48,6 @@ final class Editor {
 	 */
 	public function label( array $states, \WP_Post $post ): array {
 		return Pages::built( $post ) ? $states + [ 'gwb' => 'Bricks' ] : $states;
-	}
-
-	public function bar_links( \WP_Admin_Bar $bar ): void {
-		$id = is_singular() ? get_queried_object_id() : 0;
-		if ( $id && Pages::editable( $id ) ) {
-			$bar->add_node( [ 'id' => 'gwb-edit', 'title' => esc_html__( 'Edit with Bricks', 'goo1-builder' ), 'href' => self::url( $id ) ] );
-		}
-		if ( current_user_can( 'edit_pages' ) && Access::full() ) {
-			$bar->add_node( [ 'id' => 'gwb-new', 'parent' => 'new-content', 'title' => esc_html__( 'Page with Bricks', 'goo1-builder' ), 'href' => self::new_url() ] );
-		}
 	}
 
 	/** The core editor cannot show our block and could damage it. Title and settings stay available. */
@@ -163,6 +152,8 @@ final class Editor {
 			'fontPage'   => current_user_can( 'edit_theme_options' ) ? admin_url( 'font-library.php' ) : '',
 			'site'       => rest_url( 'gwb/v1' ),
 			'edit'       => self::url( 0 ),
+			'new'        => Access::full() && current_user_can( 'edit_pages' ) ? html_entity_decode( self::new_url() ) : '',
+			'panel'      => 'site' === ( $_GET['panel'] ?? '' ) ? 'site' : '',
 			'parts'      => Parts::all(),
 			'options'    => Blocks::options(),
 			'fields'     => Fields::names( $type ),

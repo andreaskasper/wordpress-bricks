@@ -34,12 +34,14 @@ right away in either case.
 **Bricks → New page** creates one. Existing pages have a button **Edit with Bricks** at the top of the
 WordPress editor.
 
-- **On the left** are the elements. Click one or drag it onto the page.
+- **On the left** are the elements in groups. Click one or drag it onto the page. Drag the right edge of the panel to make it wider, or hide it there.
 - **In the middle** is the real page. Double-click a text to change it.
-- When an element is selected, the left side shows its settings in three tabs: Content, Design, Advanced.
+- **On the page** handles appear under the pointer: on a section, "+" adds something above it, and you can drag or delete it. The pencil opens the settings of an element. A "+" in an empty container or at the end of the page asks what to put there.
+- When an element is selected, the left side shows its settings in three tabs: Content, Style, Advanced. The small device next to a setting switches between desktop, tablet and phone. The globe takes a color, font or size of the website.
 - **On the right** you can show the structure, the tree of all elements. It also reaches elements hidden behind others.
 
-At the top you switch between desktop, tablet and phone. Tablet styles apply up to a width of 1024 pixels,
+The title of the page is at the top in the middle. Click it to change it, or to go to pages edited recently or to
+a new one. Next to it you switch between desktop, tablet and phone. Tablet styles apply up to a width of 1024 pixels,
 phone styles up to 767. Everything else comes from the desktop.
 
 The editor keeps changes you have not saved and offers them the next time. Older states are in the
@@ -69,6 +71,10 @@ Under **Settings → Bricks → Parts of the website** you choose a section for 
 
 Templates use dynamic values, such as the title or the picture of the post. The editor offers custom fields only
 once their names are in the settings, so internal fields do not end up on the website by accident.
+
+On the website itself, **Edit with Bricks** in the bar at the top leads to the page, its header and footer, and the
+design. "Renew files" writes all pages and stylesheets again from what is stored, in case something looks wrong after
+a move or an update.
 
 You can save a part of a page as a section and use it on many pages. Change it once and it changes everywhere.
 

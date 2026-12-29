@@ -1,6 +1,7 @@
 {
   "type": "posts",
   "label": "Post list",
+  "group": "site",
   "props": {
     "source": {
       "label": "Which posts",

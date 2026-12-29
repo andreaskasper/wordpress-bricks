@@ -1,6 +1,7 @@
 {
   "type": "addtocart",
   "label": "Add to cart",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

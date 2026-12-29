@@ -1,6 +1,7 @@
 {
   "type": "carousel",
   "label": "Carousel",
+  "group": "more",
   "script": "gwb-carousel",
   "props": {
     "auto": {

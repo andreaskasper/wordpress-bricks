@@ -1,6 +1,7 @@
 {
   "type": "spacer",
   "label": "Spacer",
+  "group": "basic",
   "view": [
     {
       "tag": "div"

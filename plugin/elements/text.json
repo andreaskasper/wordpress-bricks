@@ -1,6 +1,7 @@
 {
   "type": "text",
   "label": "Text",
+  "group": "basic",
   "props": { "text": { "label": "Text", "kind": "rich", "default": "<p>Text</p>" } },
   "view": [{ "tag": "div", "body": [{ "prop": "text" }] }],
   "styles": { "": ["@place", "@box", "@text"] }

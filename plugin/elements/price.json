@@ -1,6 +1,7 @@
 {
   "type": "price",
   "label": "Price",
+  "group": "shop",
   "view": [
     {
       "tag": "div",

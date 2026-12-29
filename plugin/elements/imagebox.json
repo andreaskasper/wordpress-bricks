@@ -1,6 +1,7 @@
 {
   "type": "imagebox",
   "label": "Image box",
+  "group": "more",
   "props": {
     "image": {
       "label": "Image",

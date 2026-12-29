@@ -1,6 +1,7 @@
 {
   "type": "iconbox",
   "label": "Icon box",
+  "group": "more",
   "props": {
     "icon": {
       "label": "Icon",

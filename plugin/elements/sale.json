@@ -1,6 +1,7 @@
 {
   "type": "sale",
   "label": "Sale badge",
+  "group": "shop",
   "props": {
     "text": {
       "label": "Text",

@@ -35,12 +35,14 @@ Angaben fehlen. Farben, Schriften und die angekreuzten Bereiche gelten in jedem 
 **Bricks → Neue Seite** legt eine an. Bei vorhandenen Seiten steht oben im WordPress-Editor der Knopf
 **Mit Bricks bearbeiten**.
 
-- **Links** sind die Elemente. Klicke eines an oder ziehe es auf die Seite.
+- **Links** sind die Elemente, nach Gruppen sortiert. Klicke eines an oder ziehe es auf die Seite. Am rechten Rand des Panels ziehst du es breiter oder blendest es aus.
 - **In der Mitte** ist die echte Seite. Texte änderst du mit einem Doppelklick.
-- Ist ein Element ausgewählt, zeigt die linke Seite seine Einstellungen in drei Reitern: Inhalt, Gestaltung, Erweitert.
+- **Auf der Seite** erscheinen Griffe, wenn du mit der Maus darüberfährst: Am Abschnitt fügst du mit „+“ etwas darüber ein, ziehst ihn oder entfernst ihn. Der Stift öffnet die Einstellungen eines Elements. Ein „+“ in einem leeren Container oder am Ende der Seite fragt, was dort hinein soll.
+- Ist ein Element ausgewählt, zeigt die linke Seite seine Einstellungen in drei Reitern: Inhalt, Stil, Erweitert. Das kleine Gerät neben einer Einstellung wechselt zwischen Desktop, Tablet und Handy. Die Weltkugel übernimmt eine Farbe, Schrift oder Größe der Website.
 - **Rechts** lässt sich die Struktur einblenden, der Baum aller Elemente. Damit erreichst du auch verdeckte Elemente.
 
-Oben schaltest du zwischen Desktop, Tablet und Handy um. Was du bei Tablet einstellst, gilt bis 1024 Pixel
+Oben in der Mitte steht der Titel der Seite. Ein Klick darauf ändert ihn und führt zu den zuletzt bearbeiteten
+und zu neuen Seiten. Daneben schaltest du zwischen Desktop, Tablet und Handy um. Was du bei Tablet einstellst, gilt bis 1024 Pixel
 Breite, was du bei Handy einstellst, bis 767 Pixel. Alles andere kommt vom Desktop.
 
 Nicht gespeicherte Änderungen merkt sich der Editor und bietet sie beim nächsten Öffnen an. Ältere
@@ -71,6 +73,10 @@ legst mit „Erstellen“ einen an. „Aus dem Theme“ schaltet zurück.
 In Vorlagen setzt du dynamische Werte ein, etwa den Titel oder das Bild des Beitrags. Eigene Felder
 bietet der Editor erst an, wenn ihr Name in den Einstellungen steht. So landen keine internen Felder
 versehentlich auf der Website.
+
+Auf der Website selbst führt **Mit Bricks bearbeiten** in der Leiste oben zur Seite, zu ihrer Kopf- und
+Fußzeile und zum Design. „Dateien erneuern“ schreibt alle Seiten und Stylesheets aus den gespeicherten Daten neu,
+falls nach einem Umzug oder Update etwas nicht stimmt.
 
 Einen Teil einer Seite kannst du als Abschnitt speichern und auf vielen Seiten verwenden. Änderst du ihn,
 ändert er sich überall.
