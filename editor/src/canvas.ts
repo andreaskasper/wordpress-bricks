@@ -13,6 +13,7 @@ hr.gwb-divider::after{content:"";position:absolute;inset:-9px 0}
 dialog.gwb-popup:not([open]){display:block;position:relative;inset:auto;margin:16px auto;max-height:none;outline:1px dashed #8d8d99}
 .gwb-carousel>.gp-nav[hidden]{display:flex!important}
 .gwb-form :is(input,select,textarea){pointer-events:none}
+[class^="g-"]:not([data-gwb-play]){animation-name:none!important}
 [contenteditable]{outline:none;cursor:text}`;
 
 /**
@@ -23,6 +24,8 @@ export class Canvas {
   private ids = new WeakMap<Element, string>();
   private elements = new Map<string, HTMLElement>();
   private texts = new Map<string, { element: HTMLElement; prop: string }[]>();
+  /** How each element comes in. Only the one whose animation was just changed plays it. */
+  private entrances = new Map<string, string>();
   private style: HTMLStyleElement;
   private range: Range;
   readonly body: Element;
@@ -76,6 +79,9 @@ export class Canvas {
       element.removeAttribute('data-gwb-id');
       element.removeAttribute('data-gwb-text');
     }
+    const before = this.entrances;
+    this.entrances = new Map([...this.elements.keys()].map((id) => [id, JSON.stringify(Object.entries(find(root, id)!.styles).flatMap(([key, set]) => Object.entries(set).filter(([name]) => name.startsWith('animation-')).map((pair) => [key, ...pair])))]));
+    for (const [id, now] of this.entrances) if (now !== (before.get(id) ?? now)) this.elements.get(id)!.dataset.gwbPlay = '';
     this.body.toggleAttribute('data-gwb-page-empty', !root.length);
     const scroller = this.doc.scrollingElement!, top = scroller.scrollTop;
     this.range.deleteContents();

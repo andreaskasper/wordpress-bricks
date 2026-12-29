@@ -78,8 +78,27 @@ Einen Teil einer Seite kannst du als Abschnitt speichern und auf vielen Seiten v
 ## Formulare
 
 Das Element „Formular“ schickt eine E-Mail an die Adresse der Website oder an die eingetragene Adresse.
-Die Nachrichten werden **nicht in WordPress gespeichert**. Prüfe mit einer Testnachricht, ob deine Website
-E-Mails verschicken kann. Kommt nichts an, hilft meist ein SMTP-Plugin.
+Prüfe mit einer Testnachricht, ob deine Website E-Mails verschicken kann. Kommt nichts an, hilft meist ein
+SMTP-Plugin.
+
+Jede Nachricht steht außerdem unter **Bricks → Formular-Eingänge**, auch wenn die E-Mail nicht ankam. Dort kannst
+du sie durchsuchen, nach Seite filtern, als CSV exportieren und löschen. Lesen dürfen sie Administratoren und die
+Rollen, die du unter Einstellungen → Bricks auswählst.
+
+Eingänge sind personenbezogene Daten. Unter Einstellungen → Bricks legst du fest, nach wie vielen Tagen sie gelöscht
+werden, ab Werk bleiben sie bis zum Löschen. Die WordPress-Werkzeuge zum Exportieren und Löschen personenbezogener
+Daten finden sie über die E-Mail-Adresse. Soll ein Formular nur E-Mails schicken, schalte bei ihm „Eingänge in
+WordPress speichern“ aus.
+
+## Animationen und Slideshows
+
+**Einblend-Animation:** Wähle ein Element und öffne **Erweitert → Einblend-Animation**. Es erscheint dann, sobald man
+zu ihm scrollt. Ohne Angabe dauert das 0,6 Sekunden.
+
+**Hintergrund-Slideshow:** Ziehe das Element „Hintergrund-Slideshow“ in einen Container und wähle die Bilder. Es füllt
+den Container hinter seinem Inhalt. Die Farbschicht darüber hält Texte lesbar.
+
+Wer im Betriebssystem weniger Bewegung eingestellt hat, sieht die Seite ohne Animation und nur das erste Bild.
 
 ## Für Kunden
 
@@ -109,7 +128,7 @@ Mache vorher eine Sicherung und lass das alte Plugin oder Theme eingeschaltet.
    solche Seiten gibt.
 2. Importiere eine Seite. Es entsteht eine Kopie, das Original bleibt unverändert. Farben, Schriften und
    Klassen kommen mit der ersten Seite mit.
-3. Lies die Hinweise zur Seite. Dort steht, was fehlt oder anders aussieht, zum Beispiel Animationen, eigener
+3. Lies die Hinweise zur Seite. Dort steht, was fehlt oder anders aussieht, zum Beispiel Scroll-Effekte, eigener
    Code oder Funktionen fremder Erweiterungen.
 4. Vergleiche die Kopie mit dem Original und bessere sie im Editor nach.
 5. Mit **Diese Version verwenden** tritt sie an die Stelle des Originals, unter derselben Adresse. Mit
@@ -136,3 +155,5 @@ Handy passen sie gut in ein Popup, sonst stehen sie über den Produkten.
 
 Deine Seiten bleiben als normale WordPress-Inhalte erhalten, mit Texten, Bildern und Aufbau. Gestaltung, Formulare
 und alles, was sich bei jedem Aufruf ändert, brauchen das Plugin.
+
+Formular-Eingänge werden beim Löschen des Plugins mitgelöscht. Exportiere sie vorher, wenn du sie noch brauchst.

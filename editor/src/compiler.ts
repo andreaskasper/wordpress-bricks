@@ -38,6 +38,15 @@ export interface Definition {
   anchor: string;
 }
 
+/** How an element comes in: where it starts from. It ends the way it is. */
+const entrances = {
+  'gwb-fade-in': '',
+  'gwb-from-below': ';translate:0 32px',
+  'gwb-from-above': ';translate:0 -32px',
+  'gwb-from-left': ';translate:-32px 0',
+  'gwb-from-right': ';translate:32px 0',
+  'gwb-zoom-in': ';scale:.9',
+};
 export const breakpoints = { base: '', md: '(max-width:1024px)', sm: '(max-width:767px)' };
 export type Breakpoint = keyof typeof breakpoints;
 const names = Object.keys(breakpoints) as Breakpoint[];
@@ -72,6 +81,7 @@ function declarations(properties: string[], set: Record<string, string>): string
       }
     }
     list.push(`${property}:${set[property]}`);
+    if (property === 'animation-name' && set[property] !== 'none') list.push(`animation-timing-function:ease-out;animation-fill-mode:backwards${set['animation-duration'] === undefined ? ';animation-duration:.6s' : ''}`);
   }
   return list.join(';');
 }
@@ -165,7 +175,9 @@ export class Compiler {
       const media = breakpoints[breakpoint];
       if (rules[breakpoint]) css += media ? `@media ${media}{${rules[breakpoint]}}` : rules[breakpoint];
     }
-    return css;
+    const frames = Object.entries(entrances).map(([name, from]) => (css.includes(`animation-name:${name};`) ? `@keyframes ${name}{from{opacity:0${from}}}` : '')).join('');
+    // Without the keyframes nothing moves and everything is visible, for example in print.
+    return css + (frames && `@media screen and (prefers-reduced-motion:no-preference){body{overflow-x:clip}${frames}}`);
   }
 
   private view(views: View[], props: Record<string, Rule>, values: Values, node: Node, def: Definition, outer = false, mark = false): string {

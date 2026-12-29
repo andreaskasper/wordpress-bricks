@@ -39,6 +39,7 @@ final class Entries {
 			add_action( 'admin_menu', [ $this, 'bubble' ], 11 );
 			add_filter( 'manage_' . self::TYPE . '_posts_columns', [ $this, 'columns' ] );
 			add_action( 'manage_' . self::TYPE . '_posts_custom_column', [ $this, 'column' ], 10, 2 );
+			add_filter( 'post_date_column_status', fn( $status, $post ) => self::TYPE === $post->post_type ? '' : $status, 10, 2 );
 			add_filter( 'post_row_actions', [ $this, 'actions' ], 10, 2 );
 			add_filter( 'bulk_actions-edit-' . self::TYPE, [ $this, 'bulk' ] );
 			add_filter( 'handle_bulk_actions-edit-' . self::TYPE, [ $this, 'handle_bulk' ], 10, 3 );

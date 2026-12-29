@@ -38,7 +38,7 @@ export function partsCss(nodes: Node[], seen = new Set<number>()): string {
 export const t = (text: string, value = ''): string => (data.strings[text] ?? text).replace('%s', () => value);
 /** "font-size" becomes "Font size", then translated. */
 export const words = (name: string): string => {
-  const plain = name.replace(/^--gwb-/, '').replace(/[-_]/g, ' ');
+  const plain = name.replace(/^(--)?gwb-/, '').replace(/[-_]/g, ' ');
   return t(plain.charAt(0).toUpperCase() + plain.slice(1));
 };
 

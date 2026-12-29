@@ -174,24 +174,25 @@ function MediaPicker({ pick, close }: { pick: (image: Fields) => void; close: ()
 /* ---------- design ---------- */
 
 const sides = ['top', 'right', 'bottom', 'left'];
-const titles: Record<string, string> = { slides: 'Slides', place: 'Position and size', layout: 'Arrangement', box: 'Background and border', text: 'Typography' };
+const titles: Record<string, string> = { slides: 'Slides', place: 'Position and size', layout: 'Arrangement', box: 'Background and border', text: 'Typography', entrance: 'Entrance animation' };
 const larger: Record<Breakpoint, Breakpoint[]> = { base: [], md: ['base'], sm: ['md', 'base'] };
 
-/** 12 becomes 12px where a length is expected. */
+/** 12 becomes 12px where a length is expected, and 12s where a time is. */
 export function styleValue(name: string, value: string): string | null {
   if (compiler.validStyle(name, value)) return value;
-  const px = `${value.replace(',', '.')}px`;
-  return /^-?[0-9]+([.,][0-9]+)?$/.test(value) && compiler.validStyle(name, px) ? px : null;
+  const number = /^-?[0-9]+([.,][0-9]+)?$/.test(value) ? value.replace(',', '.') : '';
+  return ['px', 's'].map((unit) => number + unit).find((v) => number && compiler.validStyle(name, v)) ?? null;
 }
 
+const isEntrance = (name: string) => data.definition.groups.entrance.includes(name);
 /** What sits around an element is under Advanced, like in other builders. How it looks is under Design. */
-const isAdvanced = (name: string) => data.definition.groups.place.includes(name) || name.startsWith('padding-');
+const isAdvanced = (name: string) => data.definition.groups.place.includes(name) || isEntrance(name) || name.startsWith('padding-');
 
-export function Design({ node, def, advanced, breakpoint, site, set }: { node: Pick<Node, 'styles'>; def: Pick<Definition, 'styles' | 'base'>; advanced: boolean; breakpoint: Breakpoint; site: Site; set: (key: string, changes: Record<string, string>) => void }) {
+export function Design({ node, def, advanced, breakpoint, site, ofClass, set }: { node: Pick<Node, 'styles'>; def: Pick<Definition, 'styles' | 'base'>; advanced: boolean; breakpoint: Breakpoint; site: Site; ofClass: boolean; set: (key: string, changes: Record<string, string>) => void }) {
   const parts = advanced ? [''] : Object.keys(def.styles).filter((p) => p || def.styles[p].some((name) => !isAdvanced(name)));
   const [chosen, setPart] = useState(''), [state, setState] = useState('');
   const part = parts.includes(chosen) ? chosen : parts[0] ?? '';
-  const allowed = (def.styles[part] ?? []).filter((name) => part || isAdvanced(name) === advanced), key = styleKey(part, breakpoint, state), own = node.styles[key] ?? {};
+  const allowed = (def.styles[part] ?? []).filter((name) => (part || isAdvanced(name) === advanced) && !(isEntrance(name) && (state || ofClass))), key = styleKey(part, breakpoint, state), own = node.styles[key] ?? {};
   const inherited = (name: string) => {
     for (const bp of state ? [breakpoint, ...larger[breakpoint]] : larger[breakpoint]) {
       const value = (state && bp !== breakpoint ? node.styles[styleKey(part, bp, state)]?.[name] : undefined) ?? node.styles[styleKey(part, bp, '')]?.[name];
@@ -237,7 +238,7 @@ export function Color({ value, label, set }: { value: string; label: string; set
 
 function Style({ name, value, inherited, site, set }: { name: string; value: string; inherited: string; site: Site; set: (v: string) => void }) {
   const id = useId(), rule = data.definition.rules[name], kind = data.definition.kinds[name];
-  if (Array.isArray(rule)) return <Row label={words(name)} id={id}><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v}</option>)}</select></Row>;
+  if (Array.isArray(rule)) return <Row label={words(name)} id={id}><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v.startsWith('gwb-') ? words(v) : v}</option>)}</select></Row>;
   const group = groupOf[kind], list = group ? site[group] : [];
   const find = (v: string): Token | undefined => list.find((token) => tokenValue(group, token.id) === v);
   const token = find(value);

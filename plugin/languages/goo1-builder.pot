@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T08:44:24+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.13\n"
+"POT-Creation-Date: 2026-12-29T10:23:27+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.14\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -94,13 +94,111 @@ msgstr ""
 msgid "New page"
 msgstr ""
 
+msgid "Form entries"
+msgstr ""
+
+msgid "Form entry"
+msgstr ""
+
+msgid "Search entries"
+msgstr ""
+
+msgid "There are no entries yet."
+msgstr ""
+
+msgid "There are no entries in the trash."
+msgstr ""
+
+#. translators: %s: number of entries
+msgid "New"
+msgstr ""
+
+#, php-format
+msgid "New <span class=\"count\">(%s)</span>"
+msgid_plural "New <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of entries
+msgid "Read"
+msgstr ""
+
+#, php-format
+msgid "Read <span class=\"count\">(%s)</span>"
+msgid_plural "Read <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "When you send a form on this website, we receive your entries by email and store them on this website so that we can answer. We store neither your IP address nor your browser with them."
+msgstr ""
+
+#, php-format
+msgid "Stored entries are deleted after %s day."
+msgid_plural "Stored entries are deleted after %s days."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Entry"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Not sent"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Mark as read"
+msgstr ""
+
+msgid "Mark as new"
+msgstr ""
+
+msgid "All pages"
+msgstr ""
+
+msgid "Export as CSV"
+msgstr ""
+
+msgid "Answers"
+msgstr ""
+
+msgid "Not sent. Check whether this website can send email."
+msgstr ""
+
+msgid "All entries"
+msgstr ""
+
+msgid "Move to trash"
+msgstr ""
+
+msgid "You are not allowed to read form entries."
+msgstr ""
+
 msgid "Title"
 msgstr ""
 
 msgid "Excerpt"
-msgstr ""
-
-msgid "Date"
 msgstr ""
 
 msgid "Last change"
@@ -209,12 +307,6 @@ msgid "Your message looks like spam and was not sent. Please wait a moment and t
 msgstr ""
 
 msgid "Your message could not be sent. Please contact us another way."
-msgstr ""
-
-msgid "Yes"
-msgstr ""
-
-msgid "No"
 msgstr ""
 
 #. translators: %s: name of the website
@@ -332,7 +424,7 @@ msgstr ""
 
 #. translators: %s: name of an element
 #, php-format
-msgid "Animations and motion effects are left out: %s."
+msgid "Hover animations and scroll effects are left out: %s."
 msgstr ""
 
 #. translators: %s: name of an element
@@ -391,11 +483,6 @@ msgstr ""
 #. translators: %s: name of an element
 #, php-format
 msgid "A background video from YouTube or Vimeo was replaced by its picture: %s."
-msgstr ""
-
-#. translators: %s: name of an element
-#, php-format
-msgid "Of a background slideshow only the first picture is shown: %s."
 msgstr ""
 
 #. translators: %s: name of an element
@@ -556,6 +643,15 @@ msgstr ""
 msgid "Administrators always have it. All others change only texts, links and images on pages they may edit, so they cannot break the layout."
 msgstr ""
 
+msgid "Administrators read and delete entries. These roles may too:"
+msgstr ""
+
+msgid "Delete entries after this many days:"
+msgstr ""
+
+msgid "0 keeps them until somebody deletes them. Entries are personal data, so keep them only as long as you need them."
+msgstr ""
+
 msgid "Custom fields"
 msgstr ""
 
@@ -707,12 +803,6 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-msgid "Email"
-msgstr ""
-
-msgid "Message"
-msgstr ""
-
 msgid "Tell how it started, who works here and what matters to you."
 msgstr ""
 
@@ -835,9 +925,6 @@ msgstr ""
 msgid "There are no pages yet."
 msgstr ""
 
-msgid "All pages"
-msgstr ""
-
 msgid "More"
 msgstr ""
 
@@ -921,6 +1008,15 @@ msgstr ""
 msgid "Anchor"
 msgstr ""
 
+msgid "Animation delay"
+msgstr ""
+
+msgid "Animation duration"
+msgstr ""
+
+msgid "Animation name"
+msgstr ""
+
 msgid "Arrangement"
 msgstr ""
 
@@ -955,6 +1051,9 @@ msgid "Background repeat"
 msgstr ""
 
 msgid "Background size"
+msgstr ""
+
+msgid "Background slideshow"
 msgstr ""
 
 msgid "Bold"
@@ -1104,6 +1203,9 @@ msgstr ""
 msgid "Email of the website"
 msgstr ""
 
+msgid "Entrance animation"
+msgstr ""
+
 msgid "Expensive"
 msgstr ""
 
@@ -1111,6 +1213,9 @@ msgid "Extra large"
 msgstr ""
 
 msgid "Facebook"
+msgstr ""
+
+msgid "Fade in"
 msgstr ""
 
 msgid "Featured"
@@ -1126,6 +1231,9 @@ msgid "File as silent background"
 msgstr ""
 
 msgid "Filter by"
+msgstr ""
+
+msgid "First image"
 msgstr ""
 
 msgid "First question"
@@ -1159,6 +1267,18 @@ msgid "Fonts"
 msgstr ""
 
 msgid "Form"
+msgstr ""
+
+msgid "From above"
+msgstr ""
+
+msgid "From below"
+msgstr ""
+
+msgid "From left"
+msgstr ""
+
+msgid "From right"
 msgstr ""
 
 msgid "Full"
@@ -1304,6 +1424,9 @@ msgstr ""
 msgid "Min width"
 msgstr ""
 
+msgid "More images"
+msgstr ""
+
 msgid "Multiple choice"
 msgstr ""
 
@@ -1320,9 +1443,6 @@ msgid "Nav"
 msgstr ""
 
 msgid "Never"
-msgstr ""
-
-msgid "New"
 msgstr ""
 
 msgid "Newest"
@@ -1394,6 +1514,9 @@ msgstr ""
 msgid "Overflow"
 msgstr ""
 
+msgid "Overlay"
+msgstr ""
+
 msgid "Overwrite with my version"
 msgstr ""
 
@@ -1401,9 +1524,6 @@ msgid "Own CSS"
 msgstr ""
 
 msgid "Padding"
-msgstr ""
-
-msgid "Page"
 msgstr ""
 
 msgid "Page after sending"
@@ -1517,6 +1637,9 @@ msgstr ""
 msgid "Save as section"
 msgstr ""
 
+msgid "Save entries in WordPress"
+msgstr ""
+
 msgid "Saved"
 msgstr ""
 
@@ -1550,6 +1673,9 @@ msgstr ""
 msgid "Seconds or percent of the page"
 msgstr ""
 
+msgid "Seconds per image"
+msgstr ""
+
 msgid "Seconds until the next one"
 msgstr ""
 
@@ -1574,9 +1700,6 @@ msgstr ""
 msgid "Shortcode"
 msgstr ""
 
-msgid "Show"
-msgstr ""
-
 msgid "Single choice"
 msgstr ""
 
@@ -1584,6 +1707,9 @@ msgid "Sizes"
 msgstr ""
 
 msgid "Skip"
+msgstr ""
+
+msgid "Slide"
 msgstr ""
 
 msgid "Slides"
@@ -1736,6 +1862,12 @@ msgid "YouTube or Vimeo address"
 msgstr ""
 
 msgid "Z index"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom in slowly"
 msgstr ""
 
 msgid "The update information could not be loaded."

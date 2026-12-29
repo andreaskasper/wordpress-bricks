@@ -404,7 +404,7 @@ final class Importer {
 			/* translators: %s: name of an element */
 			'atomic'     => __( 'From the new Elementor element "%s" only the content was taken over, not its design.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
-			'animation'  => __( 'Animations and motion effects are left out: %s.', 'goo1-builder' ),
+			'animation'  => __( 'Hover animations and scroll effects are left out: %s.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
 			'condition'  => __( 'Important: "%s" was shown only to certain visitors. Everyone sees the copy. Protect or remove it before you use this version.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
@@ -429,7 +429,6 @@ final class Importer {
 			/* translators: %s: name of an element */
 			'video'      => __( 'A background video from YouTube or Vimeo was replaced by its picture: %s.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
-			'slideshow'  => __( 'Of a background slideshow only the first picture is shown: %s.', 'goo1-builder' ),
 			/* translators: %s: name of an element */
 			'background' => __( 'Position or size of a background picture was simplified: %s.', 'goo1-builder' ),
 			/* translators: %s: type of a form field */

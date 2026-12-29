@@ -215,13 +215,13 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
       Archive, dynamische Felder, Beitragslisten. Vorlagen sind wiederverwendbare Abschnitte,
       die unter Einstellungen → Bricks einem Bereich zugeordnet werden. Sie laufen auch in fremden Themes.
 - [x] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
-      Eingänge werden nur per E-Mail verschickt, nicht gespeichert. Akkordeon ganz ohne JavaScript,
+      Eingänge kommen per E-Mail und stehen seit alpha.14 auch in WordPress. Akkordeon ganz ohne JavaScript,
       die anderen laden ihr Skript nur auf Seiten, die sie benutzen.
 - [x] **M8 Elementor-Import.** Eigene Seite unter Bricks → Import aus Elementor. Jede Seite
       wird als Kopie importiert, mit einem Bericht über alles, was nicht übernommen werden konnte.
       Erst "Diese Version verwenden" ändert die Website, und der Weg zurück bleibt offen.
       Farben, Schriften, Abschnitte und Popups kommen mit. Einblend-Animationen und
-      Hintergrund-Slideshows werden nicht übernommen und im Bericht genannt.
+      Hintergrund-Slideshows seit alpha.14 ebenfalls.
 - [x] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
       Filter für Kategorie, Preis, Eigenschaften, Bewertung und Verfügbarkeit kamen mit alpha.12 dazu.
 - [x] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Der Import folgt dem Datenformat von

@@ -88,7 +88,7 @@ if another one has certain values. `translate` puts the default into new element
 ## Forms
 
 A form is posted to the page it is on. The server reads its fields from the stored tree, checks the answers
-and sends them by email. Nothing is stored. Against spam there are a hidden field, a signed time, the
+stores them as an entry (post type `gwb_entry`, unless `store` is empty) and sends them by email. Against spam there are a hidden field, a signed time, the
 disallowed words from Settings → Discussion and a limit of 20 messages in ten minutes for every form and visitor.
 
 ```php
@@ -216,10 +216,8 @@ How often settings occur in the published Elementor data of four sites with abou
 | Dynamic values | 273 | M6 |
 | Custom CSS | 143 | M5 |
 | Background video | 56 | video element with `position: absolute` in a container |
-| Entrance animation | 53 | not planned, reported by the import |
-| Background slideshow | 4 | not planned, the import keeps the first picture |
-
-The import reports entrance animations and background slideshows, it does not take them over.
+| Entrance animation | 53 | `animation-name`, `animation-duration`, `animation-delay` |
+| Background slideshow | 4 | element `slideshow` in a container |
 
 ## Import
 

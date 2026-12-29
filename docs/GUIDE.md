@@ -74,9 +74,26 @@ You can save a part of a page as a section and use it on many pages. Change it o
 
 ## Forms
 
-The element "Form" sends an email to the address of the website or to the one you enter. Messages are **not
-stored in WordPress**. Send a test message to check that your website can send email. If nothing arrives, an
-SMTP plugin usually helps.
+The element "Form" sends an email to the address of the website or to the one you enter. Send a test
+message to check that your website can send email. If nothing arrives, an SMTP plugin usually helps.
+
+Every message is also listed under **Bricks → Form entries**, even if the email did not arrive. There you can search
+them, filter them by page, export them as CSV and delete them. Administrators can read them, and the roles you choose
+under Settings → Bricks.
+
+Entries are personal data. Under Settings → Bricks you set after how many days they are deleted. By default they stay
+until somebody deletes them. The tools of WordPress for exporting and erasing personal data find them by email address.
+If a form should only send email, switch off "Save entries in WordPress" in that form.
+
+## Animations and slideshows
+
+**Entrance animation:** Choose an element and open **Advanced → Entrance animation**. The element comes in when a
+visitor scrolls to it. Without a duration this takes 0.6 seconds.
+
+**Background slideshow:** Drag the element "Background slideshow" into a container and choose the pictures. It fills
+the container behind its content. The overlay above the pictures keeps texts readable.
+
+Visitors who asked their system for less motion see the page without animations and only the first picture.
 
 ## For clients
 
@@ -103,7 +120,7 @@ Make a backup first and leave the old plugin or theme switched on.
 1. Open **Bricks → Import from Elementor** or **Import from Bricks Builder**. The entry appears when there are
    such pages.
 2. Import a page. This makes a copy, the original stays as it is. Colors, fonts and classes come with the first page.
-3. Read the remarks. They list what is missing or looks different, such as animations, custom code or features of
+3. Read the remarks. They list what is missing or looks different, such as scroll effects, custom code or features of
    other extensions.
 4. Compare the copy with the original and improve it in the editor.
 5. **Use this version** puts it in the place of the original, at the same address. "Back to …" brings the original back.
@@ -128,3 +145,5 @@ they are above the products.
 
 Your pages stay as normal WordPress content with texts, images and structure. The design, forms and everything that
 changes on every visit need the plugin.
+
+Form entries are deleted together with the plugin. Export them first if you still need them.

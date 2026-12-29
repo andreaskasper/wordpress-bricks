@@ -48,7 +48,7 @@ final class Elements {
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
-		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part', 'menu', 'posts', 'pages', 'content', 'comments', 'search', 'form', 'accordion', 'carousel', 'popup' ] as $type ) {
+		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part', 'menu', 'posts', 'pages', 'content', 'comments', 'search', 'form', 'accordion', 'carousel', 'slideshow', 'popup' ] as $type ) {
 			$this->add( "$dir/$type.json" );
 		}
 	}
@@ -180,6 +180,11 @@ final class Elements {
 		return array_keys( $this->rules );
 	}
 
+	/** @return list<string> What a class can set. An entrance belongs to one element, because it needs a script on the page. */
+	public function class_properties(): array {
+		return array_values( array_diff( $this->properties(), $this->groups['entrance'] ) );
+	}
+
 	public function valid_style( string $property, string $value ): bool {
 		$rule = $this->rules[ $property ] ?? [];
 		return is_array( $rule ) ? in_array( $value, $rule, true ) : strlen( $value ) <= 4000 && 1 === preg_match( "~^$rule\$~D", $value );
@@ -193,7 +198,8 @@ final class Elements {
 	 */
 	private function expand( array $names ): array {
 		$set = [];
-		foreach ( $names as $name ) {
+		// Whatever can be placed can also come in with an animation.
+		foreach ( in_array( '@place', $names, true ) ? [ ...$names, '@entrance' ] : $names as $name ) {
 			foreach ( str_starts_with( $name, '@' ) ? ( $this->groups[ substr( $name, 1 ) ] ?? [ $name ] ) : [ $name ] as $property ) {
 				if ( ! isset( $this->rules[ $property ] ) ) {
 					throw new \InvalidArgumentException( "unknown style $property" );

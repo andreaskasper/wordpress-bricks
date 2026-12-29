@@ -117,10 +117,15 @@ final class Elementor extends Converter {
 			$node->classes[] = "e-$id";
 			$this->custom_css( $s->text( 'custom_css' ), ".e-$id.e-$id" );
 		}
-		foreach ( [ "{$p}animation", 'hover_animation' ] as $key ) {
-			if ( $s->has( $key ) && 'none' !== $s->text( $key ) ) {
+		$delay = $s->text( "{$p}animation_delay" );
+		foreach ( Settings::SUFFIX as $breakpoint => $suffix ) {
+			$name = $s->text( "{$p}animation$suffix" );
+			if ( '' !== $name && ! ( 'none' === $name && '' === $suffix ) && ! $node->enter( $name, [ 'slow' => '2s', 'fast' => '0.75s' ][ $s->text( 'animation_duration' ) ] ?? '1.25s', is_numeric( $delay ) && $delay > 0 ? min( 99999, (int) $delay ) . 'ms' : '', $breakpoint ) ) {
 				$this->note( 'animation' );
 			}
+		}
+		if ( $s->has( 'hover_animation' ) && 'none' !== $s->text( 'hover_animation' ) ) {
+			$this->note( 'animation' );
 		}
 		foreach ( $s->values as $key => $value ) {
 			if ( ! is_string( $key ) || in_array( $value, [ '', null, [], 'no' ], true ) ) {
@@ -284,17 +289,19 @@ final class Elementor extends Converter {
 		$this->color( $node, $s, "{$p}color", 'background-color', $default, '', $state );
 		$overlay = '' === $state ? $this->overlay( $node, $s, $p ) : '';
 		$before  = '';
+		if ( 'slideshow' === $kind ) {
+			if ( '' === $state ) {
+				$this->slideshow( $node, $s, $p, $overlay );
+			}
+			return;
+		}
 		foreach ( '' === $state ? Settings::SUFFIX : [ 'base' => '' ] as $breakpoint => $suffix ) {
 			$own   = '';
 			$image = $s->values[ "{$p}image$suffix" ] ?? null;
 			if ( 'gradient' === $kind ) {
 				$own = '' === $suffix || isset( $s->values[ "{$p}gradient_angle$suffix" ] ) ? $this->gradient( $s, $p, 1.0, $suffix ) : '';
-			} elseif ( in_array( $kind, [ 'classic', 'video', 'slideshow' ], true ) || $s->has( "{$p}image" ) ) {
+			} elseif ( in_array( $kind, [ 'classic', 'video' ], true ) || $s->has( "{$p}image" ) ) {
 				$url = is_array( $image ) && is_string( $image['url'] ?? null ) ? $image['url'] : '';
-				if ( 'slideshow' === $kind && '' === $suffix ) {
-					$url = (string) ( Settings::items( $s->values, "{$p}slideshow_gallery" )[0]['url'] ?? '' );
-					$this->note( 'slideshow' );
-				}
 				$own = '' !== $url ? 'url("' . str_replace( [ ' ', '"', '(', ')' ], [ '%20', '%22', '%28', '%29' ], $url ) . '")' : '';
 			}
 			if ( 'base' === $breakpoint || '' !== $own ) {
@@ -358,6 +365,23 @@ final class Elementor extends Converter {
 		}
 		$color = $s->color( "{$o}color", '', $opacity );
 		return $color && 'transparent' !== $color ? "linear-gradient(0deg, $color, $color)" : '';
+	}
+
+	private function slideshow( Node $node, Settings $s, string $p, string $overlay ): void {
+		$images = array_map( fn( $item ) => [ 'image' => $this->picture( $item, 'full' ) ], Settings::items( $s->values, "{$p}slideshow_gallery" ) );
+		if ( ! $images ) {
+			$node->css( 'background-image', $overlay );
+			return;
+		}
+		$first = array_shift( $images );
+		$time  = $s->text( "{$p}slideshow_slide_duration" );
+		$show  = new Node( 'slideshow', $first + [
+			'more'    => $images,
+			'seconds' => is_numeric( $time ) && $time > 0 ? Settings::number( max( 2.0, (float) $time / 1000 ) ) : '5',
+			'zoom'    => $s->has( "{$p}slideshow_ken_burns" ) ? '1' : '',
+		] );
+		$show->css( 'background-image', $overlay, 'base', 'overlay' );
+		$node->children = [ $show, ...( $node->children ?? [] ) ];
 	}
 
 	private function video_background( Node $node, Settings $s, string $p ): void {

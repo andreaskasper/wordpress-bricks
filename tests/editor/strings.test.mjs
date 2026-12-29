@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 export function used() {
-  const texts = new Set(['Top', 'Right', 'Bottom', 'Left', 'Margin', 'Padding', 'Border width', 'Desktop', 'Tablet', 'Phone', 'Slides', 'Position and size', 'Arrangement', 'Background and border', 'Typography',
+  const texts = new Set(['Top', 'Right', 'Bottom', 'Left', 'Margin', 'Padding', 'Border width', 'Desktop', 'Tablet', 'Phone', 'Slides', 'Position and size', 'Arrangement', 'Background and border', 'Typography', 'Entrance animation',
     'Colors', 'Fonts', 'Sizes', 'Add color', 'Add font', 'Add size', 'Accent', 'Headings', 'Small', 'Medium', 'Large', 'Extra large', 'Text', 'Background']);
   for (const file of readdirSync(new URL('../../editor/src', import.meta.url)).filter((f) => f.endsWith('.tsx')))
     for (const [, inner] of read(`editor/src/${file}`).matchAll(/\bt\(((?:[^()']|\([^()]*\)|'(?:[^'\\]|\\.)*')*)\)/g))
@@ -18,6 +18,7 @@ export function used() {
   for (const file of readdirSync(new URL('../../plugin/elements', import.meta.url))) visible(JSON.parse(read(`plugin/elements/${file}`)).props);
   for (const name of Object.keys(JSON.parse(read('plugin/elements/styles.json')).props).map((name) => name.replace(/^--gwb-/, '')))
     if (!/^(margin|padding|border)-(top|right|bottom|left)/.test(name)) texts.add(name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' '));
+  for (const name of JSON.parse(read('plugin/elements/styles.json')).props['animation-name'].slice(1)) { const text = name.replace('gwb-', '').replace(/-/g, ' '); texts.add(text.charAt(0).toUpperCase() + text.slice(1)); }
   return [...texts].sort();
 }
 test('all texts can be translated', () => {

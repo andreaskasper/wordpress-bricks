@@ -121,6 +121,16 @@ final class ImportBricksBuilderTest extends TestCase {
 		$this->assertStringContainsString( '.b-hea001.b-hea001{transform:rotateZ(5deg)}', $made['html'] );
 	}
 
+	public function test_entrances(): void {
+		$made = self::convert( [
+			self::el( 'a00001', 'heading', [ 'text' => 'A', '_interactions' => [ [ 'trigger' => 'enterView', 'action' => 'startAnimation', 'animationType' => 'fadeInLeft', 'animationDuration' => '2s' ] ] ] ),
+			self::el( 'a00002', 'heading', [ 'text' => 'B', '_animation' => 'zoomIn' ] ),
+		] );
+		$this->assertSame( [], $made['codes'] );
+		$this->assertStringContainsString( 'animation-name:gwb-from-left;animation-timing-function:ease-out;animation-fill-mode:backwards;animation-duration:2s', $made['css'] );
+		$this->assertStringContainsString( 'animation-duration:1s', $made['css'] );
+	}
+
 	public function test_nothing_is_lost_silently(): void {
 		$made = self::convert( [ self::el( 'a00001', 'heading', [ 'text' => 'Members', '_conditions' => [ [ [ 'key' => 'user_logged_in' ] ] ] ] ), self::el( 'a00002', 'pie-chart' ), self::el( 'a00003', 'code', [ 'code' => '<?php echo 1;', 'executeCode' => true ] ), self::el( 'a00004', 'text-basic', [ 'text' => 'Hi {echo:my_function}', '_padding:custom_wide' => [ 'top' => '1' ] ] ), self::el( 'a00005', 'heading', [ 'text' => 'Off', '_hideElementFrontend' => true ] ) ] );
 		$this->assertEqualsCanonicalizing( [ 'condition', 'widget', 'code', 'dynamic', 'extra' ], $made['codes'] );

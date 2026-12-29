@@ -227,11 +227,19 @@ final class BricksBuilder extends Converter {
 		$node->classes = array_values( array_unique( $node->classes ) );
 		$this->video_background( $node, $s );
 		foreach ( Settings::items( $s, '_interactions' ) as $action ) {
-			if ( 'popup' !== ( $action['target'] ?? '' ) ) {
+			if ( 'popup' === ( $action['target'] ?? '' ) ) {
+				continue;
+			}
+			$name = $action['animationType'] ?? '';
+			if ( 'enterView' !== ( $action['trigger'] ?? '' ) || 'startAnimation' !== ( $action['action'] ?? '' ) || ! in_array( $action['target'] ?? '', [ '', 'self' ], true ) || ! is_string( $name ) || ! $node->enter( $name, self::time( $action['animationDuration'] ?? '', '1s' ), self::time( $action['animationDelay'] ?? '' ) ) ) {
 				$this->note( 'animation' );
 			}
 		}
-		if ( ! empty( $s['_animation'] ) || ! empty( $s['_motionElementParallax'] ) || ! empty( $s['_motionBackgroundParallax'] ) ) {
+		$name = $s['_animation'] ?? '';
+		if ( is_string( $name ) && '' !== $name && ! $node->enter( $name, self::time( $s['_animationDuration'] ?? '', '1s' ), self::time( $s['_animationDelay'] ?? '' ) ) ) {
+			$this->note( 'animation' );
+		}
+		if ( ! empty( $s['_motionElementParallax'] ) || ! empty( $s['_motionBackgroundParallax'] ) ) {
 			$this->note( 'animation' );
 		}
 		if ( ! empty( $s['_conditions'] ) ) {
@@ -295,6 +303,13 @@ final class BricksBuilder extends Converter {
 	private function paint( Node $node, array $s, array $names, string $part = '' ): Node {
 		$this->apply( $node, $this->kit->read( BricksStyles::renamed( $s, $names ) ), '', $part );
 		return $node;
+	}
+
+	/** A time as CSS. Older pages name one with a word. */
+	private static function time( mixed $value, string $default = '' ): string {
+		$value = is_scalar( $value ) ? (string) $value : '';
+		$value = [ 'very-slow' => '3s', 'slower' => '3s', 'slow' => '2s', 'fast' => '0.8s', 'faster' => '0.5s', 'very-fast' => '0.5s' ][ $value ] ?? $value;
+		return is_numeric( $value ) ? "{$value}s" : ( preg_match( '/^[0-9.]+m?s$/', $value ) ? $value : $default );
 	}
 
 	/** @param array<mixed> $s */

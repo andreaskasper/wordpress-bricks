@@ -217,6 +217,7 @@ function App() {
     doc.addEventListener('scroll', measure, { passive: true, capture: true });
     new ResizeObserver(measure).observe(doc.body);
     doc.addEventListener('load', measure, true);
+    doc.addEventListener('animationend', measure);
     setCanvas(opened);
   }
 
@@ -415,7 +416,7 @@ function App() {
         {def.anchor && node.anchor ? <p>{t('Links to %s open it.', `#${node.anchor}`)}</p> : null}
         {tab === 'content' ? <Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />
           : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
-            <Design key={`${selected} ${styled} ${tab}`} advanced={tab === 'advanced'} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} set={setStyle} />
+            <Design key={`${selected} ${styled} ${tab}`} advanced={tab === 'advanced'} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} ofClass={!!styled} set={setStyle} />
             {tab === 'advanced' ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>}</>
         : <p>{t('The plugin this element belongs to is not active. Its data is kept.')}</p>}
     </> : data.full ? Palette() : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</aside>
@@ -509,6 +510,7 @@ const icons: Record<string, string> = {
   imagebox: 'M3.500 2.500h9v5h-9zM3 10.500h10M5 13.500h6', social: 'M5.500 8a2 2 0 11-4 0 2 2 0 014 0M14.500 4a2 2 0 11-4 0 2 2 0 014 0M14.500 12a2 2 0 11-4 0 2 2 0 014 0M5.300 7l5.400-2.200M5.300 9l5.400 2.200',
   shortcode: 'M5 3H3v10h2M11 3h2v10h-2M9 5l-2 6', html: 'M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500M9 3.500l-2 9',
   form: 'M2.500 2.500h11v3h-11zM2.500 7.500h11v3h-11zM2.500 13.500h5', accordion: 'M2.500 3h11v3h-11zM2.500 8.500h11M2.500 12.500h11', popup: 'M2.500 4.500h8v8h-8zM12 2.500h1.500V4M9.500 6.500l4-4', carousel: 'M5 3.500h6v9H5zM3 6L1.500 8 3 10M13 6l1.500 2-1.500 2',
+  slideshow: 'M4.500 2.500h9v7h-9zM2.500 5v7.500h9M5 9l2.500-3 2 2 1.500-1.500 2.500 2.500',
   image: 'M2.500 3.500h11v9h-11zM3 11.500l3.500-4 2.500 3 2-2 2.500 3', button: 'M2.500 5h11v6h-11zM5.500 8h5',
 };
 const Icon = ({ type }: { type: string }) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icons[type] ?? 'M8 2.500l5 2.750v5.500L8 13.500l-5-2.750v-5.500z'} /></svg>;

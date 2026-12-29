@@ -1699,3 +1699,123 @@ msgstr "Seiten, Abschnitte und Design lesen und ändern, die mit Bricks gemacht 
 
 msgid "Read the design"
 msgstr "Das Design lesen"
+
+msgid "0 keeps them until somebody deletes them. Entries are personal data, so keep them only as long as you need them."
+msgstr "Bei 0 bleiben sie, bis jemand sie löscht. Eingänge sind personenbezogene Daten. Bewahre sie nur so lange auf, wie du sie brauchst."
+
+msgid "Administrators read and delete entries. These roles may too:"
+msgstr "Administratoren dürfen Eingänge lesen und löschen. Diese Rollen auch:"
+
+msgid "All entries"
+msgstr "Alle Eingänge"
+
+msgid "Animation delay"
+msgstr "Verzögerung"
+
+msgid "Animation duration"
+msgstr "Dauer"
+
+msgid "Animation name"
+msgstr "Animation"
+
+msgid "Answers"
+msgstr "Antworten"
+
+msgid "Background slideshow"
+msgstr "Hintergrund-Slideshow"
+
+msgid "Delete entries after this many days:"
+msgstr "Eingänge nach so vielen Tagen löschen:"
+
+msgid "Entrance animation"
+msgstr "Einblend-Animation"
+
+msgid "Entry"
+msgstr "Eingang"
+
+msgid "Export as CSV"
+msgstr "Als CSV exportieren"
+
+msgid "Fade in"
+msgstr "Einblenden"
+
+msgid "First image"
+msgstr "Erstes Bild"
+
+msgid "Form entries"
+msgstr "Formular-Eingänge"
+
+msgid "Form entry"
+msgstr "Formular-Eingang"
+
+msgid "From above"
+msgstr "Von oben"
+
+msgid "From below"
+msgstr "Von unten"
+
+msgid "From left"
+msgstr "Von links"
+
+msgid "From right"
+msgstr "Von rechts"
+
+msgid "Hover animations and scroll effects are left out: %s."
+msgstr "Animationen beim Darüberfahren und Scroll-Effekte fehlen: %s."
+
+msgid "Mark as new"
+msgstr "Als neu markieren"
+
+msgid "Mark as read"
+msgstr "Als gelesen markieren"
+
+msgid "More images"
+msgstr "Weitere Bilder"
+
+msgid "Move to trash"
+msgstr "In den Papierkorb"
+
+msgid "Not sent"
+msgstr "Nicht gesendet"
+
+msgid "Not sent. Check whether this website can send email."
+msgstr "Nicht gesendet. Prüfe, ob diese Website E-Mails verschicken kann."
+
+msgid "Overlay"
+msgstr "Farbschicht"
+
+msgid "Read"
+msgstr "Gelesen"
+
+msgid "Save entries in WordPress"
+msgstr "Eingänge in WordPress speichern"
+
+msgid "Search entries"
+msgstr "Eingänge durchsuchen"
+
+msgid "Seconds per image"
+msgstr "Sekunden pro Bild"
+
+msgid "Sent"
+msgstr "Gesendet"
+
+msgid "Slide"
+msgstr "Bild"
+
+msgid "There are no entries in the trash."
+msgstr "Im Papierkorb sind keine Eingänge."
+
+msgid "There are no entries yet."
+msgstr "Es gibt noch keine Eingänge."
+
+msgid "When you send a form on this website, we receive your entries by email and store them on this website so that we can answer. We store neither your IP address nor your browser with them."
+msgstr "Wenn du ein Formular auf dieser Website abschickst, erhalten wir deine Angaben per E-Mail und speichern sie auf dieser Website, damit wir antworten können. Deine IP-Adresse und deinen Browser speichern wir dabei nicht."
+
+msgid "You are not allowed to read form entries."
+msgstr "Du darfst keine Formular-Eingänge lesen."
+
+msgid "Zoom in slowly"
+msgstr "Langsam heranzoomen"
+
+msgid "Zoom in"
+msgstr "Heranzoomen"

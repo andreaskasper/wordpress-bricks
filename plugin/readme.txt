@@ -8,6 +8,15 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.14 =
+
+* Form entries are kept in WordPress as well as sent by email, under Bricks → Form entries: search, filter by page, export as CSV. This also applies to forms you already have. Switch off "Save entries in WordPress" in a form that should only send email.
+* Under Settings → Bricks you choose which roles read entries and after how many days they are deleted. The privacy tools of WordPress export and erase them. Deleting the plugin deletes the entries.
+* Entrance animations for every element: fade in, from four sides or zoom in, when a visitor scrolls to it.
+* New element: background slideshow for containers.
+* Visitors who asked for less motion see neither of the two move.
+* The imports from Elementor and Bricks Builder take over entrance animations, the one from Elementor background slideshows too.
+
 = 0.1.0-alpha.13 =
 
 * Claude and other programs can read, create and change pages, sections and the design, through the Abilities API of WordPress. They have the same rights as the user they are signed in as, new pages start as drafts, and a page somebody is editing is left alone.

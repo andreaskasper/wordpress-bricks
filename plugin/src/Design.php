@@ -132,7 +132,7 @@ final class Design {
 			if ( ! is_string( $name ) || ! preg_match( '/^-?[_a-zA-Z][_a-zA-Z0-9-]{0,99}$/D', $name ) || in_array( $name, array_column( $out['classes'], 'name' ), true ) ) {
 				continue;
 			}
-			$styles           = Cleaner::styles( $elements, [ '' => $elements->properties() ], is_array( $class['styles'] ?? null ) ? $class['styles'] : [] );
+			$styles           = Cleaner::styles( $elements, [ '' => $elements->class_properties() ], is_array( $class['styles'] ?? null ) ? $class['styles'] : [] );
 			$out['classes'][] = [ 'name' => $name, 'styles' => $styles ];
 		}
 		// It can be printed into a style tag, so it must not be able to close it.

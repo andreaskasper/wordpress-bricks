@@ -93,6 +93,27 @@ final class ImportTest extends TestCase {
 		$this->assertStringContainsString( '<p>Right</p>', $made['html'] );
 	}
 
+	public function test_entrances(): void {
+		$made = self::convert( [ self::container( [ 'animation' => 'zoomIn', 'animation_mobile' => 'none' ], self::widget( 'heading', [ 'title' => 'A', '_animation' => 'fadeInUp', 'animation_duration' => 'slow', '_animation_delay' => 300 ] ) ) ] );
+		$this->assertSame( [], $made['codes'] );
+		$this->assertStringContainsString( 'animation-name:gwb-from-below;animation-timing-function:ease-out;animation-fill-mode:backwards;animation-duration:2s;animation-delay:300ms', $made['css'] );
+		$this->assertStringContainsString( 'animation-name:gwb-zoom-in;', $made['css'] );
+		$this->assertStringContainsString( '@keyframes gwb-zoom-in{', $made['css'] );
+		$this->assertStringContainsString( 'animation-name:none', $made['css'] );
+		$this->assertContains( 'animation', self::convert( [ self::widget( 'heading', [ 'title' => 'A', '_animation' => 'bounce' ] ) ] )['codes'] );
+	}
+
+	public function test_background_slideshow(): void {
+		$made = self::convert( [ self::container( [
+			'background_background' => 'slideshow', 'background_slideshow_gallery' => [ [ 'id' => 1, 'url' => 'https://example.com/1.jpg' ], [ 'id' => 2, 'url' => 'https://example.com/2.jpg' ] ],
+			'background_slideshow_slide_duration' => 7000, 'background_slideshow_ken_burns' => 'yes', 'background_overlay_background' => 'classic', 'background_overlay_color' => '#112233',
+		], self::widget( 'heading', [ 'title' => 'A' ] ) ) ] );
+		$this->assertSame( [], $made['codes'] );
+		$this->assertSame( [ 'container', 'slideshow', 'container', 'heading' ], self::types( $made['clean'] ) );
+		$this->assertMatchesRegularExpression( '~data-seconds="7" data-zoom.*1\.jpg.*loading="lazy"[^>]*2\.jpg~s', $made['html'] );
+		$this->assertMatchesRegularExpression( '/gp-overlay\{[^}]*background-image/', $made['css'] );
+	}
+
 	/** Everything that comes out must be allowed, or the page would lose it without a word. */
 	public function test_nothing_is_lost_while_saving(): void {
 		$size = fn( int $size, string $unit = 'px' ) => [ 'unit' => $unit, 'size' => $size ];
@@ -132,7 +153,7 @@ final class ImportTest extends TestCase {
 		return [
 			'unknown widget'  => [ [ 'acme-thing' ], 'widget' ],
 			'unknown icon'    => [ [ 'icon', [ 'selected_icon' => [ 'value' => 'fad fa-x', 'library' => 'duotone' ] ] ], 'icon' ],
-			'animation'       => [ [ 'heading', [ 'title' => 'A', '_animation' => 'fadeIn' ] ], 'animation' ],
+			'animation'       => [ [ 'heading', [ 'title' => 'A', 'hover_animation' => 'grow' ] ], 'animation' ],
 			'own CSS'         => [ [ 'heading', [ 'title' => 'A', 'custom_css' => 'selector{color:red}' ] ], 'css' ],
 			'missing section' => [ [ 'template', [ 'template_id' => '9' ] ], 'template' ],
 			'tabs'            => [ [ 'tabs', [ 'tabs' => [ [ 'tab_title' => 'A', 'tab_content' => 'B' ] ] ] ], 'tabs' ],

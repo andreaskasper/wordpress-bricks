@@ -146,7 +146,7 @@ PHP
 page=$(get "$FORM")
 token() { grep -o "value=\"$1\"><input type=\"hidden\" name=\"gwb_time\" value=\"[^\"]*" <<<"$page" | sed 's/.*"//'; }
 send() { local id=$1 form=$2; shift 2; local args=(); for f in "$@"; do args+=(--form-string "$f"); done; curl -s -H 'Accept: application/json' "http://localhost:$SPORT/?page_id=$id" --form-string "gwb_form=$form" "${args[@]}"; }
-is 'only the scripts of the elements on the page' "$(grep -o 'assets/[a-z]*\.js' <<<"$page" | sort | tr '\n' ' ')" 'assets/carousel.js assets/form.js assets/popup.js '
+is 'only the scripts of the elements on the page' "$(grep -o 'assets/[a-z]*\.js' <<<"$page" | sort | tr '\n' ' ')" 'assets/carousel.js assets/entrance.js assets/form.js assets/popup.js assets/slideshow.js '
 t=$(token "$FORM.form01")
 is 'a form sent at once is refused' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=me@example.com | grep -o 'spam')" spam
 sleep 2

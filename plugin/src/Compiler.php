@@ -11,6 +11,16 @@ namespace Goo1\Builder;
  */
 final class Compiler {
 
+	/** How an element comes in: where it starts from. It ends the way it is. */
+	private const ENTRANCES = [
+		'gwb-fade-in'    => '',
+		'gwb-from-below' => ';translate:0 32px',
+		'gwb-from-above' => ';translate:0 -32px',
+		'gwb-from-left'  => ';translate:-32px 0',
+		'gwb-from-right' => ';translate:32px 0',
+		'gwb-zoom-in'    => ';scale:.9',
+	];
+
 	public function __construct( private Elements $elements ) {}
 
 	/** @param array<int, array<string, mixed>> $nodes */
@@ -51,7 +61,14 @@ final class Compiler {
 				$css .= $media ? "@media $media{" . $rules[ $breakpoint ] . '}' : $rules[ $breakpoint ];
 			}
 		}
-		return $css;
+		$frames = '';
+		foreach ( self::ENTRANCES as $name => $from ) {
+			if ( str_contains( $css, "animation-name:$name;" ) ) {
+				$frames .= "@keyframes $name{from{opacity:0$from}}";
+			}
+		}
+		// Without the keyframes nothing moves and everything is visible, for example in print.
+		return $css . ( '' !== $frames ? "@media screen and (prefers-reduced-motion:no-preference){body{overflow-x:clip}$frames}" : '' );
 	}
 
 	/**
@@ -102,7 +119,11 @@ final class Compiler {
 		$rules = array_fill_keys( array_keys( Elements::BREAKPOINTS ), '' );
 		$types = [];
 		$this->collect( $nodes, $rules, $types );
-		return array_values( array_unique( array_filter( array_column( $types, 'script' ) ) ) );
+		$scripts = array_column( $types, 'script' );
+		if ( str_contains( implode( '', $rules ), 'animation-name:gwb-' ) ) {
+			$scripts[] = 'gwb-entrance';
+		}
+		return array_values( array_unique( array_filter( $scripts ) ) );
 	}
 
 	/**
@@ -219,6 +240,9 @@ final class Compiler {
 				}
 			}
 			$list[] = "$property:$set[$property]";
+			if ( 'animation-name' === $property && 'none' !== $set[ $property ] ) {
+				$list[] = 'animation-timing-function:ease-out;animation-fill-mode:backwards' . ( isset( $set['animation-duration'] ) ? '' : ';animation-duration:.6s' );
+			}
 		}
 		return implode( ';', $list );
 	}

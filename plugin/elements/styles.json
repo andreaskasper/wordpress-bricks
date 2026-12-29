@@ -25,7 +25,8 @@
     "textshadow": "none|<size> <size>(?: <size>)? <color>",
     "track": "<size>|<number>fr|auto|minmax\\(<size>, ?(?:<size>|<number>fr)\\)",
     "tracks": "none|(?:<track>|repeat\\((?:[0-9]{1,2}|auto-fit|auto-fill), ?<track>\\))(?: (?:<track>|repeat\\((?:[0-9]{1,2}|auto-fit|auto-fill), ?<track>\\))){0,11}",
-    "ratio": "auto|<number>(?: ?/ ?<number>)?"
+    "ratio": "auto|<number>(?: ?/ ?<number>)?",
+    "time": "[0-9]{1,2}(?:\\.[0-9]{1,3})?s|[0-9]{1,5}ms"
   },
   "props": {
     "display": ["block", "flex", "grid", "inline-block", "inline-flex", "none"],
@@ -90,11 +91,15 @@
     "text-transform": ["none", "uppercase", "lowercase", "capitalize"],
     "text-decoration": ["none", "underline", "line-through"],
     "text-align": ["start", "center", "end", "justify"],
-    "text-shadow": "textshadow"
+    "text-shadow": "textshadow",
+    "animation-name": ["none", "gwb-fade-in", "gwb-from-below", "gwb-from-above", "gwb-from-left", "gwb-from-right", "gwb-zoom-in"],
+    "animation-duration": "time",
+    "animation-delay": "time"
   },
   "groups": {
     "slides": ["--gwb-slides", "--gwb-gap"],
     "place": ["width", "max-width", "min-width", "margin-top", "margin-right", "margin-bottom", "margin-left", "display", "position", "top", "right", "bottom", "left", "z-index", "align-self", "flex-grow", "flex-shrink", "order", "opacity"],
+    "entrance": ["animation-name", "animation-duration", "animation-delay"],
     "layout": ["flex-direction", "flex-wrap", "grid-template-columns", "align-items", "justify-content", "row-gap", "column-gap", "height", "min-height", "overflow"],
     "box": ["padding-top", "padding-right", "padding-bottom", "padding-left", "background-color", "background-image", "background-size", "background-position", "background-repeat", "background-attachment", "border-style", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-color", "border-radius", "box-shadow"],
     "text": ["color", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "text-transform", "text-decoration", "text-align", "text-shadow"]
