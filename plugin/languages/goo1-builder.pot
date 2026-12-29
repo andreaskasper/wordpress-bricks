@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T06:55:30+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.9\n"
+"POT-Creation-Date: 2026-12-29T07:17:31+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.10\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -475,6 +475,64 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
+#. translators: %s: number of the picture
+#, php-format
+msgid "Picture %s"
+msgstr ""
+
+#. translators: %s: average rating, for example 4.5
+#, php-format
+msgid "%s out of 5 stars"
+msgstr ""
+
+msgid "Reviews"
+msgstr ""
+
+msgid "Number of products"
+msgstr ""
+
+msgid "Sorting"
+msgstr ""
+
+msgid "Cart"
+msgstr ""
+
+msgid "Checkout"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "This is an example. Visitors see the content of WooCommerce here."
+msgstr ""
+
+msgid "Product"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Price"
+msgstr ""
+
+msgid "Saving in percent"
+msgstr ""
+
+msgid "Product number"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
+msgid "Weight"
+msgstr ""
+
+msgid "Size of the product"
+msgstr ""
+
 msgid "Bricks: without header and footer"
 msgstr ""
 
@@ -501,6 +559,12 @@ msgid "Page not found"
 msgstr ""
 
 msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "You may also like"
+msgstr ""
+
+msgid "Sale"
 msgstr ""
 
 msgid "Start"
@@ -578,6 +642,9 @@ msgid "Add link"
 msgstr ""
 
 msgid "Add size"
+msgstr ""
+
+msgid "Add to cart"
 msgstr ""
 
 msgid "Address"
@@ -661,10 +728,16 @@ msgstr ""
 msgid "Border width"
 msgstr ""
 
+msgid "Both"
+msgstr ""
+
 msgid "Bottom"
 msgstr ""
 
 msgid "Box shadow"
+msgstr ""
+
+msgid "Breadcrumb"
 msgstr ""
 
 msgid "Button"
@@ -686,6 +759,9 @@ msgid "Changes here show on all pages as soon as you save."
 msgstr ""
 
 msgid "Changes kept, not public yet"
+msgstr ""
+
+msgid "Cheapest"
 msgstr ""
 
 msgid "Choose icon"
@@ -725,6 +801,12 @@ msgid "Content"
 msgstr ""
 
 msgid "Copied"
+msgstr ""
+
+msgid "Count"
+msgstr ""
+
+msgid "Crosssells"
 msgstr ""
 
 msgid "Current"
@@ -778,10 +860,16 @@ msgstr ""
 msgid "Email of the website"
 msgstr ""
 
+msgid "Expensive"
+msgstr ""
+
 msgid "Extra large"
 msgstr ""
 
 msgid "Facebook"
+msgstr ""
+
+msgid "Featured"
 msgstr ""
 
 msgid "Field"
@@ -975,9 +1063,6 @@ msgstr ""
 msgid "Multiple choice"
 msgstr ""
 
-msgid "Name"
-msgstr ""
-
 msgid "Name and anchor"
 msgstr ""
 
@@ -1018,6 +1103,9 @@ msgid "Number"
 msgstr ""
 
 msgid "Object fit"
+msgstr ""
+
+msgid "Old"
 msgstr ""
 
 msgid "Oldest"
@@ -1095,6 +1183,9 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
+msgid "Popular"
+msgstr ""
+
 msgid "Popup"
 msgstr ""
 
@@ -1119,6 +1210,15 @@ msgstr ""
 msgid "Privacy note"
 msgstr ""
 
+msgid "Product details"
+msgstr ""
+
+msgid "Product list"
+msgstr ""
+
+msgid "Product pictures"
+msgstr ""
+
 msgid "Publish"
 msgstr ""
 
@@ -1126,6 +1226,9 @@ msgid "Published"
 msgstr ""
 
 msgid "Random"
+msgstr ""
+
+msgid "Rating"
 msgstr ""
 
 msgid "Redo"
@@ -1150,6 +1253,9 @@ msgid "Right"
 msgstr ""
 
 msgid "Row gap"
+msgstr ""
+
+msgid "Sale badge"
 msgstr ""
 
 msgid "Same on all sides"
@@ -1212,7 +1318,16 @@ msgstr ""
 msgid "Send to"
 msgstr ""
 
+msgid "Shop page"
+msgstr ""
+
+msgid "Short description"
+msgstr ""
+
 msgid "Shortcode"
+msgstr ""
+
+msgid "Show"
 msgstr ""
 
 msgid "Single choice"
@@ -1239,6 +1354,9 @@ msgstr ""
 msgid "Spacer"
 msgstr ""
 
+msgid "Stars"
+msgstr ""
+
 msgid "Status"
 msgstr ""
 
@@ -1246,6 +1364,9 @@ msgid "Structure"
 msgstr ""
 
 msgid "Subject"
+msgstr ""
+
+msgid "Table"
 msgstr ""
 
 msgid "Tablet"
@@ -1298,6 +1419,9 @@ msgstr ""
 msgid "This theme does not show the page content."
 msgstr ""
 
+msgid "Thumb"
+msgstr ""
+
 msgid "Title for screen readers"
 msgstr ""
 
@@ -1331,6 +1455,9 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
+msgid "Upsells"
+msgstr ""
+
 msgid "Value"
 msgstr ""
 
@@ -1340,7 +1467,13 @@ msgstr ""
 msgid "View page"
 msgstr ""
 
+msgid "Which page"
+msgstr ""
+
 msgid "Which posts"
+msgstr ""
+
+msgid "Which products"
 msgstr ""
 
 msgid "Whole element"

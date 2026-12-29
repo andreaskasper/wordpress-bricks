@@ -1,0 +1,22 @@
+{
+  "type": "summary",
+  "label": "Short description",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/summary"
+        }
+      ]
+    }
+  ],
+  "css": ".gwb-summary.gwb-summary:empty{display:none}.gwb-summary.gwb-summary>:first-child{margin-top:0}.gwb-summary.gwb-summary>:last-child{margin-bottom:0}",
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

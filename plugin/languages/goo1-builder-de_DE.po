@@ -1327,3 +1327,132 @@ msgstr "Das Menü \"%s\" wurde nicht gefunden."
 
 msgid "The widget \"%s\" has no counterpart. An empty container marks its place."
 msgstr "Für das Widget \"%s\" gibt es kein Gegenstück. Ein leerer Container markiert die Stelle."
+
+msgid "%s out of 5 stars"
+msgstr "%s von 5 Sternen"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Add to cart"
+msgstr "In den Warenkorb"
+
+msgid "Both"
+msgstr "Beides"
+
+msgid "Breadcrumb"
+msgstr "Brotkrumen-Navigation"
+
+msgid "Cart"
+msgstr "Warenkorb"
+
+msgid "Cheapest"
+msgstr "Günstigste zuerst"
+
+msgid "Checkout"
+msgstr "Kasse"
+
+msgid "Count"
+msgstr "Anzahl"
+
+msgid "Crosssells"
+msgstr "Passend zum Warenkorb"
+
+msgid "Expensive"
+msgstr "Teuerste zuerst"
+
+msgid "Featured"
+msgstr "Hervorgehobene"
+
+msgid "Number of products"
+msgstr "Anzahl der Produkte"
+
+msgid "Old"
+msgstr "Alter Preis"
+
+msgid "Picture %s"
+msgstr "Bild %s"
+
+msgid "Popular"
+msgstr "Beliebteste"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Product details"
+msgstr "Produktdetails"
+
+msgid "Product list"
+msgstr "Produktliste"
+
+msgid "Product number"
+msgstr "Artikelnummer"
+
+msgid "Product pictures"
+msgstr "Produktbilder"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Rating"
+msgstr "Bewertung"
+
+msgid "Reviews"
+msgstr "Bewertungen"
+
+msgid "Sale badge"
+msgstr "Angebotsschild"
+
+msgid "Sale"
+msgstr "Angebot"
+
+msgid "Saving in percent"
+msgstr "Ersparnis in Prozent"
+
+msgid "Shop page"
+msgstr "Shop-Seite"
+
+msgid "Short description"
+msgstr "Kurzbeschreibung"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Size of the product"
+msgstr "Maße des Produkts"
+
+msgid "Sorting"
+msgstr "Sortierung"
+
+msgid "Stars"
+msgstr "Sterne"
+
+msgid "Stock"
+msgstr "Lagerbestand"
+
+msgid "Table"
+msgstr "Tabelle"
+
+msgid "This is an example. Visitors see the content of WooCommerce here."
+msgstr "Das ist ein Beispiel. Besucher sehen hier den Inhalt von WooCommerce."
+
+msgid "Thumb"
+msgstr "Vorschaubild"
+
+msgid "Total"
+msgstr "Summe"
+
+msgid "Upsells"
+msgstr "Zusatzverkäufe"
+
+msgid "Weight"
+msgstr "Gewicht"
+
+msgid "Which page"
+msgstr "Welche Seite"
+
+msgid "Which products"
+msgstr "Welche Produkte"
+
+msgid "You may also like"
+msgstr "Das könnte dir auch gefallen"

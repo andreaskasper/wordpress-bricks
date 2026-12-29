@@ -12,6 +12,7 @@ final class Plugin {
 		( new Design() )->register();
 		( new Parts() )->register();
 		( new Blocks() )->register();
+		( new Shop() )->register();
 		( new Forms() )->register();
 		( new Site() )->register();
 		( new Editor() )->register();

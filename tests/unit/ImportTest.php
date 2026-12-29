@@ -23,8 +23,11 @@ final class ImportTest extends TestCase {
 	 * @param array<string, mixed> $kit
 	 * @return array{root: array<mixed>, clean: array<mixed>, codes: list<string>, css: string, html: string}
 	 */
-	private static function convert( array $data, array $kit = [], string $type = 'page' ): array {
+	private static function convert( array $data, array $kit = [], string $type = 'page', bool $shop = false ): array {
 		$elements = new Elements( __DIR__ . '/../../plugin/elements' );
+		if ( $shop ) {
+			$elements->add_shop();
+		}
 		$made     = ( new Elementor( $elements, new Kit( $kit ), [
 			'image' => fn( $id, $url, $size ) => [ 'url' => $url ],
 			'icon'  => fn( $library, $value ) => 'fas fa-star' === $value ? 'M0 0h16v16H0z' : '',
@@ -137,6 +140,22 @@ final class ImportTest extends TestCase {
 	#[DataProvider( 'remarks' )]
 	public function test_what_cannot_be_taken_over_is_reported( array $widget, string $code ): void {
 		$this->assertContains( $code, self::convert( [ self::container( [], self::widget( ...$widget ) ) ] )['codes'] );
+	}
+
+	public function test_widgets_of_a_shop(): void {
+		$data = [ self::container( [],
+			self::widget( 'woocommerce-product-price', [ 'price_color' => '#123456' ] ), self::widget( 'woocommerce-product-add-to-cart' ), self::widget( 'woocommerce-checkout-page' ),
+			self::widget( 'woocommerce-products', [ 'columns' => 3, 'rows' => 2, 'query_post_type' => 'sale' ] ), self::widget( 'wc-archive-products' ), self::widget( 'woocommerce-product-unknown' )
+		) ];
+		$made = self::convert( $data, [], 'page', true );
+		$json = (string) json_encode( $made['clean'] );
+		foreach ( [ '"type":"price"', '"type":"addtocart"', '"page":"checkout"', '"source":"sale","count":"6"', '"source":"current"', '"type":"sorting"' ] as $part ) {
+			$this->assertStringContainsString( $part, $json );
+		}
+		$this->assertStringContainsString( 'color:#123456', $made['css'] );
+		$this->assertStringContainsString( 'repeat(3, minmax(0, 1fr))', $made['css'] );
+		$this->assertCount( 1, array_keys( $made['codes'], 'widget', true ) );
+		$this->assertCount( 6, array_keys( self::convert( $data )['codes'], 'widget', true ) );
 	}
 
 	public function test_popups_and_sections(): void {

@@ -34,7 +34,7 @@ mkdir -p "$SITE"/wp-content/{plugins,themes,mu-plugins}
 cat >"$SITE/wp-content/mu-plugins/test.php" <<'PHP'
 <?php
 // WordPress.org is not part of this test, and WordPress refuses local addresses for downloads.
-add_filter( 'pre_http_request', fn( $r, $a, $url ) => str_contains( $url, '//api.wordpress.org/' ) ? [ 'headers' => [], 'cookies' => [], 'response' => [ 'code' => 200, 'message' => 'OK' ], 'body' => '{"plugins":[],"themes":[],"no_update":[],"translations":[],"offers":[]}' ] : $r, 10, 3 );
+add_filter( 'pre_http_request', fn( $r, $a, $url ) => preg_match( '~//[^/]*(wordpress\.(org|com)|woocommerce\.com)/~', $url ) ? [ 'headers' => [], 'cookies' => [], 'response' => [ 'code' => 200, 'message' => 'OK' ], 'body' => '{"plugins":[],"themes":[],"no_update":[],"translations":[],"offers":[]}' ] : $r, 10, 3 );
 add_filter( 'http_allowed_safe_ports', fn( $ports ) => [ ...$ports, (int) parse_url( GWB_UPDATE_BASE, PHP_URL_PORT ) ] );
 add_filter( 'http_request_host_is_external', '__return_true' );
 PHP
@@ -196,6 +196,43 @@ w theme activate goo1-base >/dev/null 2>&1
 w eval 'delete_option("gwb_places");'
 rm "$SITE"/wp-content/uploads/gwb/"$LARGE"-*; get "$LARGE" >/dev/null
 is 'a lost stylesheet comes back' "$(ls "$SITE"/wp-content/uploads/gwb/"$LARGE"-* | wc -l)" 1
+
+is 'without WooCommerce there are no elements for a shop' "$(w eval 'echo Goo1\Builder\Elements::get()->find("price") ? "there" : "none", " ", WP_Block_Type_Registry::get_instance()->is_registered("gwb/price") ? "there" : "none";')" 'none none'
+# A shop, if the WordPress folder contains WooCommerce
+if [ -e "$WP_SRC/wp-content/plugins/woocommerce" ]; then
+	cp -r "$WP_SRC/wp-content/plugins/woocommerce" "$SITE/wp-content/plugins/"
+	w plugin activate woocommerce >/dev/null 2>&1
+	IDS=$WORK/ids w eval-file "$ROOT/tests/integration/shop.php" || die 'shop'
+	source "$WORK/ids"
+	rm -f "$WORK/php.log"
+	open() { curl -s -b "$WORK/jar" -c "$WORK/jar" "http://localhost:$SPORT/$1" "${@:2}"; }
+	for theme in goo1-base ${THEMES:-}; do
+		w theme activate "$theme" >/dev/null 2>&1; rm -f "$WORK/jar"
+		html=$(open "?p=$MUG&post_type=product")
+		is "$theme: product page" "$(grep -c '<html' <<<"$html") $(grep -oE '<h1[^>]*>Mug' <<<"$html" | wc -l) $(grep -o '<form class="cart"' <<<"$html" | wc -l) $(grep -o '<p>About the mug' <<<"$html" | wc -l) $(grep -o '"@type":"Product"' <<<"$html" | wc -l) $(grep -o '\-25%' <<<"$html" | wc -l) $(grep -c '</html>' <<<"$html")" '1 1 1 1 1 1 1'
+		is "$theme: only the scripts of our gallery" "$(grep -oE 'woocommerce/assets/js/(photoswipe|zoom)/' <<<"$html" | wc -l)" 0
+		is "$theme: one script of ours" "$(grep -oE 'plugins/goo1-builder/[a-z/]*[a-z]+\.js' <<<"$html" | sort -u)" 'plugins/goo1-builder/assets/gallery.js'
+		html=$(open "?p=$SHIRT&post_type=product")
+		is "$theme: product with a choice" "$(grep -c '<form class="variations_form' <<<"$html") $(grep -oE 'add-to-cart-variation(\.min)?\.js' <<<"$html" | wc -l)" '1 1'
+		is "$theme: a product with a password" "$(open "?p=$LOCKED&post_type=product" | grep -cE '77\.00|77,00|class="cart"')" 0
+		html=$(open '?post_type=product')
+		is "$theme: shop page" "$(grep -oE '<h1[^>]*>Shop' <<<"$html" | wc -l) $(grep -oE '<h3[^>]*><a[^>]*>(Mug|Cap|Shirt|Hidden thing)' <<<"$html" | sed 's/.*>//' | sort | tr '\n' ' ')$(grep -o 'class="orderby"' <<<"$html" | wc -l)" '1 Cap Mug Shirt 1'
+		is "$theme: sorted by price" "$(open '?post_type=product&orderby=price' | grep -oE '<h3[^>]*><a[^>]*>(Mug|Cap|Shirt)' | sed 's/.*>//' | tr '\n' ' ')" 'Cap Mug Shirt '
+		html=$(open "?p=$MUG&post_type=product" -L -d "add-to-cart=$MUG" -d quantity=2)
+		is "$theme: into the cart" "$(grep -cE '(“|&ldquo;)Mug(”|&rdquo;) (has|have) been added to your cart\.' <<<"$html") $(grep -oE 'gp-count">[0-9]+' <<<"$html" | head -1)" '1 gp-count">2'
+		is "$theme: cart" "$(open "?page_id=$CART" | grep -oE 'woocommerce-cart-form"|class="checkout-button|>Mug</a>' | sort -u | wc -l)" 3
+		is "$theme: checkout" "$(open "?page_id=$CHECKOUT" | grep -oE 'name="billing_email"|payment_method_cod"' | sort -u | wc -l)" 2
+		is "$theme: account" "$(open "?page_id=$ACCOUNT" | grep -c 'name="login"')" 1
+		if grep -q 'plugins/goo1-builder' "$WORK/php.log" 2>/dev/null; then die "$theme: PHP log of the shop"; fi
+		rm -f "$WORK/php.log"
+	done
+	is 'the script of the gallery stays under 1 KB' "$([ "$(gzip -c "$SITE/wp-content/plugins/goo1-builder/assets/gallery.js" | wc -c)" -lt 1024 ] && echo yes)" yes
+	is 'other pages load no gallery' "$(get "$LARGE" | grep -c 'gallery.js')" 0
+	w theme activate goo1-base >/dev/null 2>&1
+	w plugin deactivate woocommerce >/dev/null 2>&1
+	is 'pages survive without WooCommerce' "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$SPORT/?page_id=$CART")" 200
+	rm -f "$WORK/php.log"
+fi
 
 w plugin uninstall goo1-builder --deactivate >/dev/null
 is 'uninstall removes the settings' "$(w option get gwb_update_channel 2>/dev/null || w option get gwb_full_roles 2>/dev/null || echo gone)" gone

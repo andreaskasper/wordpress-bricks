@@ -1,0 +1,43 @@
+{
+  "type": "rating",
+  "label": "Rating",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/rating",
+          "parts": [
+            "stars",
+            "count"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "align-items": "center",
+      "gap": "0.5em"
+    },
+    "stars": {
+      "color": "#e2a100"
+    }
+  },
+  "css": ".gwb-rating.gwb-rating:empty{display:none}.gwb-rating.gwb-rating .gp-stars{position:relative;letter-spacing:.1em;line-height:1}.gwb-rating.gwb-rating .gp-stars::before{content:\"☆☆☆☆☆\"}.gwb-rating.gwb-rating .gp-stars::after{content:\"★★★★★\";position:absolute;inset:0 auto auto 0;width:var(--gwb-rating);overflow:hidden;white-space:nowrap}",
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "stars": [
+      "color",
+      "font-size"
+    ],
+    "count": [
+      "@text"
+    ]
+  }
+}

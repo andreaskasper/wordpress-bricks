@@ -8,6 +8,13 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.10 =
+
+* Shop with WooCommerce: 12 new elements for product lists, price, add to cart, product pictures, details, rating, short description, sale badge, cart, sorting, breadcrumb and the pages cart, checkout and account.
+* Ready-made templates for the product page and the shop under Settings → Bricks → Parts of the website.
+* Without WooCommerce none of this is loaded.
+* The import from Elementor takes over the widgets of a shop.
+
 = 0.1.0-alpha.9 =
 
 * Import from Elementor: Bricks → Import from Elementor turns pages, posts, templates and popups into pages of Bricks, with colors and fonts of the website.

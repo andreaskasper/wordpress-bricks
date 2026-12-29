@@ -15,6 +15,11 @@ final class Site {
 	public function register(): void {
 		add_action( 'admin_post_' . self::CREATE, [ $this, 'create' ] );
 		add_action( 'template_redirect', [ $this, 'start' ], 5 );
+		add_action( 'init', fn() => Blocks::add( 'main', [], function (): string {
+			ob_start();
+			self::main();
+			return (string) ob_get_clean();
+		} ) );
 		add_filter( 'theme_page_templates', fn( array $templates ): array => $templates + [ self::BLANK => __( 'Bricks: without header and footer', 'goo1-builder' ) ] );
 	}
 
@@ -120,6 +125,9 @@ final class Site {
 				$id   = str_starts_with( $area, 'header' ) ? $header : ( str_starts_with( $area, 'footer' ) ? $footer : 0 );
 				return $id ? self::part( $id ) : $html;
 			}, 10, 2 );
+			if ( self::$main && Shop::active() && is_woocommerce() ) {
+				Shop::prepare();
+			}
 			$used = array_filter( [ $header, self::$main, $footer ] );
 			if ( $used ) {
 				add_filter( 'gwb_has_design', '__return_true' );
@@ -142,7 +150,7 @@ final class Site {
 			// A theme made of blocks: WordPress prints this instead of the template it has found.
 			$GLOBALS['_wp_current_template_content'] = $blank
 				? '<!-- wp:post-content /-->'
-				: '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /--><!-- wp:html --><main id="content"><!-- /wp:html --><!-- wp:gwb/part {"id":' . self::$main . '} /--><!-- wp:html --></main><!-- /wp:html --><!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->';
+				: '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /--><!-- wp:html --><main id="content"' . ( Shop::is_product() ? ' class="product"' : '' ) . '><!-- /wp:html --><!-- wp:gwb/main /--><!-- wp:html --></main><!-- /wp:html --><!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->';
 			return $template;
 		}
 		return dirname( __DIR__ ) . '/templates/' . ( $blank ? 'blank' : 'site' ) . '.php';
@@ -154,7 +162,11 @@ final class Site {
 		if ( is_singular() && have_posts() ) {
 			the_post();
 		}
-		echo self::part( self::$main ); // phpcs:ignore -- compiled from checked values
+		if ( Shop::active() && is_woocommerce() ) {
+			Shop::main( fn() => self::part( self::$main ) );
+		} else {
+			echo self::part( self::$main ); // phpcs:ignore -- compiled from checked values
+		}
 	}
 
 	private static function part( int $id ): string {
@@ -189,7 +201,10 @@ final class Site {
 		if ( ! current_user_can( 'manage_options' ) || null === $name ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'goo1-builder' ), 403 );
 		}
-		$starts = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/templates/start.json' ), true );
+		$starts = json_decode( strtr( (string) file_get_contents( dirname( __DIR__ ) . '/templates/start.json' ), [
+			'"You may also like"' => wp_json_encode( __( 'You may also like', 'goo1-builder' ) ),
+			'"Sale {{post.saving}}"' => wp_json_encode( __( 'Sale', 'goo1-builder' ) . ' {{post.saving}}' ),
+		] ), true );
 		$part   = Parts::create( $name, $starts[ $place ] ?? $starts[ strtok( $place, '-' ) ] );
 		if ( is_wp_error( $part ) ) {
 			wp_die( $part );

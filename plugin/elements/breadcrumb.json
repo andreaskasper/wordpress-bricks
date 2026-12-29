@@ -1,0 +1,36 @@
+{
+  "type": "breadcrumb",
+  "label": "Breadcrumb",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/breadcrumb",
+          "parts": [
+            "link"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "font-size": "0.875em"
+    }
+  },
+  "css": ".gwb-breadcrumb.gwb-breadcrumb .woocommerce-breadcrumb{margin:0;font-size:inherit;color:inherit}",
+  "select": {
+    "link": "a"
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "link": [
+      "@text"
+    ]
+  }
+}

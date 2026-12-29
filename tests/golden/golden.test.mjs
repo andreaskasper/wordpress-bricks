@@ -61,7 +61,7 @@ const node = (depth) => {
     ...(depth < 4 && rnd(2) ? { children: Array.from({ length: rnd(4) }, () => node(depth + 1)) } : {}),
   };
 };
-const trees = [[], ...Array.from({ length: 400 }, () => Array.from({ length: 1 + rnd(3) }, () => node(0)))];
+const trees = [[], ...Array.from({ length: 700 }, () => Array.from({ length: 1 + rnd(3) }, () => node(0)))];
 const classes = Array.from({ length: 60 }, (_, i) => ({ name: `class-${i}`, styles: Object.fromEntries(['base', 'base:hover', 'md', 'sm', 'sm:hover', 'item/base'].filter(() => rnd(3)).map((key) =>
   [key, Object.fromEntries(Object.entries(definitions.rules).filter(() => !rnd(8)).map(([name, rule]) => [name, Array.isArray(rule) ? pick(rule) : pick(rnd(4) ? values.good : values.bad)]))])) }));
 const { trees: results, ...site } = php(trees, classes);

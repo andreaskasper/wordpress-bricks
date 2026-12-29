@@ -42,7 +42,7 @@ final class Compiler {
 				foreach ( $declarations as $property => $value ) {
 					$list[] = "$property:$value";
 				}
-				$css .= self::selector( self::type_class( $type ), $part, '' ) . '{' . implode( ';', $list ) . '}';
+				$css .= self::selector( self::type_class( $type ), $part, '', $def ) . '{' . implode( ';', $list ) . '}';
 			}
 			$css .= $def['css'];
 		}
@@ -188,7 +188,7 @@ final class Compiler {
 						foreach ( Elements::STATES as $state ) {
 							$set = $node['styles'][ self::style_key( $part, $breakpoint, $state ) ] ?? [];
 							if ( $set ) {
-								$rules[ $breakpoint ] .= ":root " . self::selector( "g-{$node['id']}", $part, $state ) . '{' . self::declarations( $properties, $set ) . '}';
+								$rules[ $breakpoint ] .= ":root " . self::selector( "g-{$node['id']}", $part, $state, $def ) . '{' . self::declarations( $properties, $set ) . '}';
 							}
 						}
 					}
@@ -223,9 +223,15 @@ final class Compiler {
 		return implode( ';', $list );
 	}
 
-	/** Every selector counts its class twice, so it also wins against themes without layers. */
-	private static function selector( string $name, string $part, string $state ): string {
-		return ".$name.$name" . ( '' !== $part ? " .gp-$part" : '' ) . ( '' !== $state ? ":$state" : '' );
+	/**
+	 * Every selector counts its class twice, so it also wins against themes without layers.
+	 *
+	 * @param Definition|null $def
+	 */
+	private static function selector( string $name, string $part, string $state, ?array $def = null ): string {
+		// Parts printed by another plugin have names of their own.
+		$own = isset( $def['select'][ $part ] ) ? " :is({$def['select'][ $part ]})" : " .gp-$part";
+		return ".$name.$name" . ( '' !== $part ? $own : '' ) . ( '' !== $state ? ":$state" : '' );
 	}
 
 	public static function style_key( string $part, string $breakpoint, string $state ): string {

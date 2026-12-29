@@ -1,0 +1,78 @@
+{
+  "type": "addtocart",
+  "label": "Add to cart",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/addtocart",
+          "parts": [
+            "button",
+            "field",
+            "label",
+            "stock"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "button": {
+      "box-sizing": "border-box",
+      "display": "inline-block",
+      "padding": "0.75em 1.5em",
+      "border": "0",
+      "border-radius": "6px",
+      "background": "var(--gwb-color-link,#1f2024)",
+      "color": "#fff",
+      "font": "inherit",
+      "font-weight": "600",
+      "line-height": "1.4",
+      "text-align": "center",
+      "text-decoration": "none",
+      "cursor": "pointer"
+    },
+    "field": {
+      "box-sizing": "border-box",
+      "padding": "0.7em 0.8em",
+      "border": "1px solid #8888",
+      "border-radius": "6px",
+      "background": "#fff",
+      "color": "#1f1f24",
+      "font": "inherit",
+      "line-height": "1.4"
+    }
+  },
+  "css": ".gwb-addtocart.gwb-addtocart form.cart{display:flex;flex-wrap:wrap;gap:12px;margin:0}.gwb-addtocart.gwb-addtocart form.cart>table,.gwb-addtocart.gwb-addtocart .single_variation_wrap{flex:1 0 100%;margin:0;border:0}.gwb-addtocart.gwb-addtocart :is(table,tr,td,th){border:0;background:none;text-align:start}.gwb-addtocart.gwb-addtocart .variations :is(tr,th,td){display:block;padding:0 0 .4em}.gwb-addtocart.gwb-addtocart .variations select{width:100%;margin:0}.gwb-addtocart.gwb-addtocart .variations_button{display:flex;gap:12px}.gwb-addtocart.gwb-addtocart .woocommerce-variation{margin-bottom:12px}.gwb-addtocart.gwb-addtocart .qty{width:5em;text-align:center}.gwb-addtocart.gwb-addtocart .stock{flex:1 0 100%;margin:0 0 .5em}.gwb-addtocart.gwb-addtocart :is(.disabled,:disabled,.loading){opacity:.5}.gwb-addtocart.gwb-addtocart .added_to_cart{display:inline-block;padding:.75em 0 0 1em}.gwb-addtocart.gwb-addtocart .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}",
+  "select": {
+    "button": ".button.button.button",
+    "field": "input.input-text.qty,.variations select",
+    "label": ".label label",
+    "stock": ".stock.stock"
+  },
+  "script": "",
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "button": [
+      "width",
+      "@box",
+      "@text"
+    ],
+    "field": [
+      "width",
+      "@box",
+      "@text"
+    ],
+    "label": [
+      "@text"
+    ],
+    "stock": [
+      "@text"
+    ]
+  }
+}

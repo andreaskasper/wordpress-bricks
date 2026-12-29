@@ -108,6 +108,22 @@ The option `gwb_places` maps places to sections: `header`, `footer`, `single-TYP
 and `notfound`. Pages made with the builder keep their own layout, other posts get the template of their type around
 their content. The page template `gwb-blank` shows a page without header and footer.
 
+## Shop
+
+With WooCommerce there are the elements `products`, `price`, `addtocart`, `gallery`, `details`, `rating`, `summary`,
+`sale`, `cart`, `sorting`, `breadcrumb` and `shop` (cart, checkout or account). Without it they are not registered
+and nothing is loaded. The places `single-product` and `archive-product` take the page of a product and the lists.
+The usual hooks `woocommerce_before_single_product`, `woocommerce_after_single_product` and the tabs filter still run.
+Further values: `{{post.price}}`, `{{post.saving}}`, `{{post.sku}}`, `{{post.stock}}`, `{{post.weight}}`, `{{post.size}}`.
+
+```php
+// Change which products a list shows.
+add_filter( 'gwb_products_query', fn( $query, $attributes ) => $query, 10, 2 );
+```
+
+Parts of an element whose HTML comes from another plugin get their selector from `select`,
+for example `"select": {"button": ".button"}`.
+
 ## Who may change what
 
 Administrators have the whole editor. Under Settings → Bricks other roles can get it too, or a filter decides:

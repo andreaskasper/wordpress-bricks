@@ -1,0 +1,55 @@
+{
+  "type": "details",
+  "label": "Product details",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/details",
+          "parts": [
+            "item",
+            "title",
+            "text"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "item": {
+      "border-bottom": "1px solid #8886"
+    },
+    "title": {
+      "display": "flex",
+      "justify-content": "space-between",
+      "gap": "1em",
+      "padding": "1em 0",
+      "cursor": "pointer",
+      "font-weight": "600",
+      "list-style": "none"
+    },
+    "text": {
+      "padding": "0 0 1em"
+    }
+  },
+  "css": ".gwb-details.gwb-details .gp-title::-webkit-details-marker{display:none}.gwb-details.gwb-details .gp-title::after{content:\"\";flex:none;align-self:center;width:.5em;height:.5em;margin:0 .25em;border:solid;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}.gwb-details.gwb-details [open]>.gp-title::after{rotate:-135deg}.gwb-details.gwb-details .gp-text>:first-child{margin-top:0}.gwb-details.gwb-details .gp-text>:last-child{margin-bottom:0}",
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "item": [
+      "@box"
+    ],
+    "title": [
+      "@box",
+      "@text"
+    ],
+    "text": [
+      "@box",
+      "@text"
+    ]
+  }
+}

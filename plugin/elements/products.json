@@ -1,0 +1,169 @@
+{
+  "type": "products",
+  "label": "Product list",
+  "props": {
+    "source": {
+      "label": "Which products",
+      "kind": "enum",
+      "values": [
+        "latest",
+        "current",
+        "sale",
+        "featured",
+        "related",
+        "upsells",
+        "crosssells"
+      ],
+      "default": "latest",
+      "names": true
+    },
+    "term": {
+      "label": "Category",
+      "kind": "ref",
+      "from": "terms"
+    },
+    "count": {
+      "label": "Number",
+      "kind": "number",
+      "default": "4"
+    },
+    "offset": {
+      "label": "Skip",
+      "kind": "number"
+    },
+    "order": {
+      "label": "Order",
+      "kind": "enum",
+      "values": [
+        "newest",
+        "popular",
+        "rating",
+        "cheapest",
+        "expensive",
+        "title",
+        "manual",
+        "random"
+      ],
+      "default": "newest",
+      "names": true
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/products",
+          "attrs": [
+            "source",
+            "term",
+            "count",
+            "offset",
+            "order"
+          ],
+          "body": [
+            {
+              "children": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "grid"
+    }
+  },
+  "start": {
+    "base": {
+      "grid-template-columns": "repeat(4, minmax(0, 1fr))",
+      "row-gap": "32px",
+      "column-gap": "24px"
+    },
+    "md": {
+      "grid-template-columns": "repeat(3, minmax(0, 1fr))"
+    },
+    "sm": {
+      "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+    }
+  },
+  "fill": [
+    {
+      "type": "container",
+      "props": {
+        "tag": "article"
+      },
+      "styles": {
+        "base": {
+          "row-gap": "8px",
+          "height": "100%"
+        }
+      },
+      "children": [
+        {
+          "type": "image",
+          "props": {
+            "image": {
+              "url": "{{post.image}}",
+              "alt": ""
+            },
+            "link": {
+              "url": "{{post.url}}"
+            }
+          },
+          "styles": {
+            "base": {
+              "aspect-ratio": "1/1",
+              "object-fit": "cover",
+              "width": "100%"
+            }
+          }
+        },
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{post.title}}",
+            "level": "h3",
+            "link": {
+              "url": "{{post.url}}"
+            }
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0",
+              "font-size": "1.125rem"
+            }
+          }
+        },
+        {
+          "type": "price",
+          "props": {},
+          "styles": {
+            "base": {
+              "font-size": "1rem"
+            }
+          }
+        },
+        {
+          "type": "addtocart",
+          "props": {},
+          "styles": {
+            "base": {
+              "margin-top": "auto"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "": [
+      "@place",
+      "@layout",
+      "@box",
+      "@text"
+    ]
+  }
+}

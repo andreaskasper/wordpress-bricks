@@ -7,6 +7,8 @@ final class Blocks {
 
 	private int $menus = 0;
 
+	private static int $loops = 0;
+
 	/** @var array<int, true> posts whose content is being printed */
 	private array $open = [];
 
@@ -18,21 +20,31 @@ final class Blocks {
 	public function types(): void {
 		$blocks = [
 			'menu'     => [ [ 'menu', 'open' ], fn( $a ) => $this->menu( $a ) ],
-			'posts'    => [ [ 'source', 'type', 'term', 'count', 'offset', 'order' ], fn( $a, $content, $block ) => $this->posts( $a, $block ) ],
+			'posts'    => [ [ 'source', 'type', 'term', 'count', 'offset', 'order' ], fn( $a, $content, $block ) => self::loop( $this->query( $a ), $block, 'current' === $a['source'] ) ],
 			'pages'    => [ [], fn() => $this->pages() ],
 			'content'  => [ [], fn() => $this->content() ],
 			'comments' => [ [], fn() => $this->comments() ],
 		];
 		foreach ( $blocks as $name => [ $attributes, $render ] ) {
-			register_block_type( "gwb/$name", [
-				'api_version'       => 3,
-				'attributes'        => array_fill_keys( $attributes, [ 'type' => 'string', 'default' => '' ] ),
-				'supports'          => [ 'inserter' => false, 'className' => false ],
-				// The template of a list is printed once for every post.
-				'skip_inner_blocks' => 'posts' === $name,
-				'render_callback'   => $render,
-			] );
+			self::add( $name, $attributes, $render );
 		}
+	}
+
+	/** @param list<string> $attributes */
+	public static function add( string $name, array $attributes, callable $render ): void {
+		register_block_type( "gwb/$name", [
+			'api_version'       => 3,
+			'attributes'        => array_fill_keys( $attributes, [ 'type' => 'string', 'default' => '' ] ),
+			'supports'          => [ 'inserter' => false, 'className' => false ],
+			// The template of a list is printed once for every post.
+			'skip_inner_blocks' => in_array( $name, [ 'posts', 'products' ], true ),
+			'render_callback'   => $render,
+		] );
+	}
+
+	/** Whether a list is being printed. */
+	public static function in_loop(): bool {
+		return self::$loops > 0;
 	}
 
 	/** @param array<string, string> $attributes */
@@ -100,11 +112,12 @@ final class Blocks {
 		return new \WP_Query( apply_filters( 'gwb_posts_query', $args, $attributes ) );
 	}
 
-	/** @param array<string, string> $attributes */
-	private function posts( array $attributes, \WP_Block $block ): string {
+	/** Prints the content of the block once for every post. */
+	public static function loop( \WP_Query $query, \WP_Block $block, bool $message ): string {
 		$html   = '';
 		$before = $GLOBALS['post'] ?? null;
-		$query  = $this->query( $attributes );
+		++self::$loops;
+		update_post_thumbnail_cache( $query );
 		foreach ( array_filter( (array) $query->posts, fn( $post ) => $post instanceof \WP_Post ) as $post ) {
 			$GLOBALS['post'] = $post;
 			setup_postdata( $post );
@@ -115,11 +128,12 @@ final class Blocks {
 			}
 			$html .= Fields::fill( $item );
 		}
+		--self::$loops;
 		$GLOBALS['post'] = $before;
 		if ( $before instanceof \WP_Post ) {
 			setup_postdata( $before );
 		}
-		return '' === $html && 'current' === $attributes['source'] ? '<p>' . esc_html__( 'Nothing found.', 'goo1-builder' ) . '</p>' : $html;
+		return '' === $html && $message ? '<p>' . esc_html__( 'Nothing found.', 'goo1-builder' ) . '</p>' : $html;
 	}
 
 	private function pages(): string {
@@ -179,13 +193,16 @@ final class Blocks {
 			return new \WP_Error( 'gwb_block', __( 'Unknown element.', 'goo1-builder' ), [ 'status' => 400 ] );
 		}
 		$sample = self::sample( $page );
-		if ( 'gwb/posts' === $name ) {
+		if ( 'gwb/posts' === $name || 'gwb/products' === $name ) {
 			$items = [];
-			$found = $this->query( $attributes + array_fill_keys( [ 'source', 'type', 'term', 'count', 'offset', 'order' ], '' ) );
+			if ( $sample ) {
+				$GLOBALS['post'] = $sample;
+			}
+			$found = 'gwb/products' === $name ? Shop::query( $attributes ) : $this->query( $attributes + array_fill_keys( [ 'source', 'type', 'term', 'count', 'offset', 'order' ], '' ) );
 			foreach ( (array) $found->posts as $post ) {
 				if ( $post instanceof \WP_Post ) {
 					$GLOBALS['post'] = $post;
-					$items[]         = Fields::values( $post->post_type );
+					$items[]         = Fields::values( $post->post_type ) + Shop::previews( true );
 				}
 			}
 			return [ 'items' => $items ];

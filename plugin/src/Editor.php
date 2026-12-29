@@ -129,6 +129,10 @@ final class Editor {
 		if ( is_wp_error( $page ) ) {
 			wp_die( $page );
 		}
+		$shop = Pages::built( $post ) || $page['root'] ? '' : Shop::first_content( $id );
+		if ( $shop ) {
+			$page['root'] = [ [ 'id' => 'shop01', 'type' => 'shop', 'props' => [ 'page' => $shop ], 'styles' => (object) [] ] ];
+		}
 		$view = 'publish' === $post->post_status ? (string) get_permalink( $post ) : (string) get_preview_post_link( $post );
 		if ( Parts::TYPE === $post->post_type ) {
 			$view = home_url( '/?post_type=' . Parts::TYPE . "&p=$id" );
@@ -161,7 +165,7 @@ final class Editor {
 			'parts'      => Parts::all(),
 			'options'    => Blocks::options(),
 			'fields'     => Fields::names( $type ),
-			'values'     => (object) Fields::values( $type ),
+			'values'     => (object) ( Fields::values( $type ) + Shop::previews( false ) ),
 			'definition' => Elements::get()->export(),
 			'strings'    => self::strings(),
 		];

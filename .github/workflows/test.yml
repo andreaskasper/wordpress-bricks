@@ -48,4 +48,6 @@ jobs:
           sudo systemctl start mysql
           mysql -h127.0.0.1 -uroot -proot -e 'create database wptest'
           git clone -q --depth 1 --branch "$WP" https://github.com/WordPress/WordPress "$RUNNER_TEMP/wp"
+          curl -fsSLo "$RUNNER_TEMP/woo.zip" https://github.com/woocommerce/woocommerce/releases/download/11.4.1/woocommerce.zip
+          unzip -q "$RUNNER_TEMP/woo.zip" -d "$RUNNER_TEMP/wp/wp-content/plugins"
           WP_SRC="$RUNNER_TEMP/wp" tests/integration/run.sh

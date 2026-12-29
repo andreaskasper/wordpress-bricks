@@ -1,0 +1,57 @@
+{
+  "type": "sorting",
+  "label": "Sorting",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/sorting",
+          "parts": [
+            "count",
+            "field"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "flex",
+      "flex-wrap": "wrap",
+      "justify-content": "space-between",
+      "align-items": "center",
+      "gap": "12px"
+    },
+    "field": {
+      "box-sizing": "border-box",
+      "padding": "0.7em 0.8em",
+      "border": "1px solid #8888",
+      "border-radius": "6px",
+      "background": "#fff",
+      "color": "#1f1f24",
+      "font": "inherit",
+      "line-height": "1.4"
+    }
+  },
+  "css": ".gwb-sorting.gwb-sorting :is(p,form){float:none;margin:0}",
+  "select": {
+    "count": ".woocommerce-result-count",
+    "field": "select.orderby"
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "count": [
+      "@text"
+    ],
+    "field": [
+      "width",
+      "@box",
+      "@text"
+    ]
+  }
+}

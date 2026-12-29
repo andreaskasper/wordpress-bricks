@@ -378,6 +378,7 @@ final class Pages {
 			'gwb-video'    => [],
 			'gwb-form'     => [ 'failed' => __( 'Your message could not be sent. Please check your connection and try again.', 'goo1-builder' ) ],
 			'gwb-popup'    => [ 'close' => __( 'Close', 'goo1-builder' ) ],
+			'gwb-gallery'  => [],
 			'gwb-carousel' => [ 'back' => __( 'Previous', 'goo1-builder' ), 'next' => __( 'Next', 'goo1-builder' ), 'pause' => __( 'Pause', 'goo1-builder' ) ],
 		][ $handle ] ?? null;
 		if ( '' === $handle || null === $texts || wp_script_is( $handle, 'registered' ) ) {

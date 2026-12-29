@@ -425,5 +425,382 @@
         }
       ]
     }
+  ],
+  "single-product": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "32px",
+          "padding-right": "24px",
+          "padding-bottom": "64px",
+          "padding-left": "24px",
+          "row-gap": "24px"
+        }
+      },
+      "children": [
+        {
+          "type": "breadcrumb",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "container",
+          "props": {},
+          "styles": {
+            "base": {
+              "flex-direction": "row",
+              "column-gap": "48px",
+              "row-gap": "32px"
+            },
+            "sm": {
+              "flex-direction": "column"
+            }
+          },
+          "children": [
+            {
+              "type": "container",
+              "props": {},
+              "styles": {
+                "base": {
+                  "width": "50%"
+                },
+                "sm": {
+                  "width": "100%"
+                }
+              },
+              "children": [
+                {
+                  "type": "gallery",
+                  "props": {},
+                  "styles": {}
+                }
+              ]
+            },
+            {
+              "type": "container",
+              "props": {},
+              "styles": {
+                "base": {
+                  "width": "50%",
+                  "row-gap": "16px"
+                },
+                "sm": {
+                  "width": "100%"
+                }
+              },
+              "children": [
+                {
+                  "type": "sale",
+                  "props": {
+                    "text": "Sale {{post.saving}}"
+                  },
+                  "styles": {
+                    "base": {
+                      "padding-top": "4px",
+                      "padding-right": "10px",
+                      "padding-bottom": "4px",
+                      "padding-left": "10px",
+                      "background-color": "#c22f00",
+                      "color": "#ffffff",
+                      "border-radius": "4px",
+                      "font-size": "0.875rem"
+                    }
+                  }
+                },
+                {
+                  "type": "heading",
+                  "props": {
+                    "text": "{{post.title}}",
+                    "level": "h1"
+                  },
+                  "styles": {
+                    "base": {
+                      "margin-top": "0",
+                      "margin-bottom": "0"
+                    }
+                  }
+                },
+                {
+                  "type": "rating",
+                  "props": {},
+                  "styles": {}
+                },
+                {
+                  "type": "price",
+                  "props": {},
+                  "styles": {
+                    "base": {
+                      "font-size": "1.5rem"
+                    }
+                  }
+                },
+                {
+                  "type": "summary",
+                  "props": {},
+                  "styles": {}
+                },
+                {
+                  "type": "addtocart",
+                  "props": {},
+                  "styles": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "heading",
+          "props": {
+            "text": "You may also like",
+            "level": "h2"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "32px",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "products",
+          "props": {
+            "source": "related",
+            "count": "4"
+          },
+          "styles": {
+            "base": {
+              "grid-template-columns": "repeat(4, minmax(0, 1fr))",
+              "row-gap": "32px",
+              "column-gap": "24px"
+            },
+            "md": {
+              "grid-template-columns": "repeat(3, minmax(0, 1fr))"
+            },
+            "sm": {
+              "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+            }
+          },
+          "children": [
+            {
+              "type": "container",
+              "props": {
+                "tag": "article"
+              },
+              "styles": {
+                "base": {
+                  "row-gap": "8px",
+                  "height": "100%"
+                }
+              },
+              "children": [
+                {
+                  "type": "image",
+                  "props": {
+                    "image": {
+                      "url": "{{post.image}}",
+                      "alt": ""
+                    },
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "aspect-ratio": "1/1",
+                      "object-fit": "cover",
+                      "width": "100%"
+                    }
+                  }
+                },
+                {
+                  "type": "heading",
+                  "props": {
+                    "text": "{{post.title}}",
+                    "level": "h3",
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "margin-top": "0",
+                      "margin-bottom": "0",
+                      "font-size": "1.125rem"
+                    }
+                  }
+                },
+                {
+                  "type": "price",
+                  "props": {},
+                  "styles": {
+                    "base": {
+                      "font-size": "1rem"
+                    }
+                  }
+                },
+                {
+                  "type": "addtocart",
+                  "props": {},
+                  "styles": {
+                    "base": {
+                      "margin-top": "auto"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "archive-product": [
+    {
+      "type": "container",
+      "props": {},
+      "styles": {
+        "base": {
+          "width": "100%",
+          "max-width": "1200px",
+          "margin-left": "auto",
+          "margin-right": "auto",
+          "padding-top": "32px",
+          "padding-right": "24px",
+          "padding-bottom": "64px",
+          "padding-left": "24px",
+          "row-gap": "24px"
+        }
+      },
+      "children": [
+        {
+          "type": "breadcrumb",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "heading",
+          "props": {
+            "text": "{{archive.title}}",
+            "level": "h1"
+          },
+          "styles": {
+            "base": {
+              "margin-top": "0",
+              "margin-bottom": "0"
+            }
+          }
+        },
+        {
+          "type": "sorting",
+          "props": {},
+          "styles": {}
+        },
+        {
+          "type": "products",
+          "props": {
+            "source": "current"
+          },
+          "styles": {
+            "base": {
+              "grid-template-columns": "repeat(4, minmax(0, 1fr))",
+              "row-gap": "32px",
+              "column-gap": "24px"
+            },
+            "md": {
+              "grid-template-columns": "repeat(3, minmax(0, 1fr))"
+            },
+            "sm": {
+              "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+            }
+          },
+          "children": [
+            {
+              "type": "container",
+              "props": {
+                "tag": "article"
+              },
+              "styles": {
+                "base": {
+                  "row-gap": "8px",
+                  "height": "100%"
+                }
+              },
+              "children": [
+                {
+                  "type": "image",
+                  "props": {
+                    "image": {
+                      "url": "{{post.image}}",
+                      "alt": ""
+                    },
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "aspect-ratio": "1/1",
+                      "object-fit": "cover",
+                      "width": "100%"
+                    }
+                  }
+                },
+                {
+                  "type": "heading",
+                  "props": {
+                    "text": "{{post.title}}",
+                    "level": "h3",
+                    "link": {
+                      "url": "{{post.url}}"
+                    }
+                  },
+                  "styles": {
+                    "base": {
+                      "margin-top": "0",
+                      "margin-bottom": "0",
+                      "font-size": "1.125rem"
+                    }
+                  }
+                },
+                {
+                  "type": "price",
+                  "props": {},
+                  "styles": {
+                    "base": {
+                      "font-size": "1rem"
+                    }
+                  }
+                },
+                {
+                  "type": "addtocart",
+                  "props": {},
+                  "styles": {
+                    "base": {
+                      "margin-top": "auto"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "props": {},
+          "styles": {}
+        }
+      ]
+    }
   ]
 }

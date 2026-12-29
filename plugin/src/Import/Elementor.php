@@ -816,7 +816,7 @@ final class Elementor {
 			'post-comments'                       => new Node( 'comments' ),
 			'post-info'                           => $this->post_info( $s ),
 			'template', 'global'                  => $this->part( $s, $element ),
-			default                               => null,
+			default                               => $this->shop( $type, $s ),
 		};
 		if ( ! $node ) {
 			$node       = new Node( 'container' );
@@ -1604,6 +1604,59 @@ final class Elementor {
 		$this->note( 'posts' );
 		if ( '' !== $s->text( 'pagination_type' ) && $archive ) {
 			return ( new Node( 'container' ) )->base( [ 'row-gap' => '30px' ] )->add( $node, new Node( 'pages' ) );
+		}
+		return $node;
+	}
+
+	/** Widgets of a shop. Without WooCommerce there is nothing to turn them into. */
+	private function shop( string $type, Settings $s ): ?Node {
+		if ( ! $this->elements->find( 'price' ) ) {
+			return null;
+		}
+		$type = str_replace( [ 'woocommerce-product-', 'woocommerce-' ], '', $type );
+		$new  = [
+			'price' => 'price', 'add-to-cart' => 'addtocart', 'wc-add-to-cart' => 'addtocart', 'images' => 'gallery', 'data-tabs' => 'details', 'rating' => 'rating', 'short-description' => 'summary',
+			'breadcrumb' => 'breadcrumb', 'menu-cart' => 'cart', 'cart' => 'shop', 'checkout-page' => 'shop', 'my-account' => 'shop',
+			'products' => 'products', 'wc-archive-products' => 'products', 'related' => 'products', 'upsell' => 'products',
+		][ $type ] ?? '';
+		if ( '' === $new ) {
+			return null;
+		}
+		$node = new Node( $new );
+		if ( 'products' === $new ) {
+			$from  = $s->text( 'query_post_type', 'product' );
+			$query = [ 'wc-archive-products' => 'current', 'related' => 'related', 'upsell' => 'upsells' ][ $type ]
+				?? [ 'current_query' => 'current', 'sale' => 'sale', 'featured' => 'featured', 'related_products' => 'related', 'upsells' => 'upsells', 'cross_sells' => 'crosssells' ][ $from ] ?? 'latest';
+			$columns = $s->text( 'columns', '4' );
+			$columns = is_numeric( $columns ) ? max( 1, min( 12, (int) $columns ) ) : 4;
+			$rows    = $s->text( 'rows', 'products' === $type ? '4' : '1' );
+			$node->props = [ 'source' => $query, 'count' => (string) min( 100, $columns * ( is_numeric( $rows ) ? max( 1, (int) $rows ) : 1 ) ) ];
+			foreach ( [ 'base' => (string) $columns, 'md' => $s->text( 'columns_tablet', '3' ), 'sm' => $s->text( 'columns_mobile', '2' ) ] as $breakpoint => $number ) {
+				$node->css( 'grid-template-columns', '1' === $number ? 'minmax(0, 1fr)' : "repeat($number, minmax(0, 1fr))", $breakpoint );
+			}
+			$node->css( 'row-gap', $s->length( 'row_gap' ) ?? '40px' )->css( 'column-gap', $s->length( 'column_gap' ) ?? '20px' );
+			$title = ( new Node( 'heading', [ 'text' => '{{post.title}}', 'level' => 'h3', 'link' => [ 'url' => '{{post.url}}' ] ] ) )->base( self::flat() );
+			$this->type( $title, $s, 'title_typography', 'primary' );
+			$this->color( $title, $s, 'title_color', 'color', 'primary' );
+			$price = new Node( 'price' );
+			$this->type( $price, $s, 'price_typography', 'primary' );
+			$this->color( $price, $s, 'price_color', 'color', 'primary' );
+			$node->add( ( new Node( 'container', [ 'tag' => 'article' ] ) )->base( [ 'row-gap' => '10px', 'height' => '100%' ] )->add(
+				( new Node( 'image', [ 'image' => [ 'url' => '{{post.image}}', 'alt' => '' ], 'link' => [ 'url' => '{{post.url}}' ] ] ) )->base( [ 'aspect-ratio' => '1/1', 'object-fit' => 'cover', 'width' => '100%' ] ),
+				$title,
+				$price,
+				( new Node( 'addtocart' ) )->base( [ 'margin-top' => 'auto' ] )
+			) );
+			$this->note( 'posts' );
+			return 'current' === $query && 'yes' === $s->text( 'paginate', 'wc-archive-products' === $type ? 'yes' : '' ) ? ( new Node( 'container' ) )->base( [ 'row-gap' => '30px' ] )->add( new Node( 'sorting' ), $node, new Node( 'pages' ) ) : $node;
+		}
+		if ( 'shop' === $new ) {
+			$node->props['page'] = [ 'checkout-page' => 'checkout', 'my-account' => 'account' ][ $type ] ?? 'cart';
+		}
+		if ( 'price' === $new || 'summary' === $new ) {
+			$this->type( $node, $s, 'typography', 'price' === $new ? 'primary' : 'text' );
+			$this->color( $node, $s, 'price' === $new ? 'price_color' : 'text_color', 'color', 'price' === $new ? 'primary' : 'text' );
+			$this->text_align( $node, $s, 'text_align' );
 		}
 		return $node;
 	}

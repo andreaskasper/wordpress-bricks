@@ -4,10 +4,11 @@
     "license": "GPL-2.0-or-later",
     "require-dev": {
         "php": ">=8.1",
-        "phpunit/phpunit": "^10.5",
+        "php-stubs/woocommerce-stubs": "^11.3",
+        "php-stubs/wordpress-stubs": "*",
         "phpstan/phpstan": "^2.0",
-        "szepeviktor/phpstan-wordpress": "^2.0",
-        "php-stubs/wordpress-stubs": "*"
+        "phpunit/phpunit": "^10.5",
+        "szepeviktor/phpstan-wordpress": "^2.0"
     },
     "autoload-dev": { "psr-4": { "Goo1\\Builder\\": "plugin/src/" } },
     "config": { "platform": { "php": "8.1.0" }, "sort-packages": true },

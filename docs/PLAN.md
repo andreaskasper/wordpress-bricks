@@ -153,7 +153,9 @@ der Zugriff war nur durch ein öffentlich sichtbares Nonce geschützt. Daraus fo
 Was der Builder selbst zur Seite beitragen darf. Der Build soll abbrechen, wenn
 eine Testseite darüber liegt. Gemessen in M2 mit 363 Elementen: 0 KB JavaScript, 5 KB
 CSS, keine zusätzliche Abfrage, keine Hüll-Elemente. Die Prüfung läuft in jedem Test mit.
-Shop-Seiten bekommen in M9 eigene Grenzen.
+Auf der Produktseite kommt nur das Skript der Bildergalerie dazu (Grenze 1 KB, gemessen 0,8 KB).
+Die Shop-Seite braucht mit 4 und mit 18 Produkten gleich viele Datenbankabfragen (49, mit der Vorlage von
+WooCommerce 52). Dateien und Abfragen von WooCommerce selbst zählen nicht mit.
 
 | | Grenze |
 |---|---|
@@ -220,7 +222,8 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
       Erst "Diese Version verwenden" ändert die Website, und der Weg zurück bleibt offen.
       Farben, Schriften, Abschnitte und Popups kommen mit. Einblend-Animationen und
       Hintergrund-Slideshows werden nicht übernommen und im Bericht genannt.
-- [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
+- [x] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
+  Noch offen: Filter für Produktlisten (Preis, Eigenschaften).
 - [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.
 - [ ] **M11 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.
 

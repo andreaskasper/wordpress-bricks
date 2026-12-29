@@ -11,7 +11,7 @@ export function used() {
     for (const [, inner] of read(`editor/src/${file}`).matchAll(/\bt\(((?:[^()']|\([^()]*\)|'(?:[^'\\]|\\.)*')*)\)/g))
       for (const [, text] of inner.matchAll(/'((?:[^'\\]|\\.)+)'/g)) if (/^[A-Z%]/.test(text)) texts.add(text);
   const parts = (styles) => Object.keys(styles ?? {}).filter(Boolean).forEach((part) => texts.add(part.charAt(0).toUpperCase() + part.slice(1)));
-  const labels = (value) => { if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) if (k === 'label' && typeof v === 'string') texts.add(v); else labels(v); };
+  const labels = (value) => { if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) if (k === 'label' && typeof v === 'string') texts.add(v); else if (k !== 'select') labels(v); };
   for (const file of readdirSync(new URL('../../plugin/elements', import.meta.url))) { const def = JSON.parse(read(`plugin/elements/${file}`)); labels(def); for (const rule of Object.values(def.props ?? {})) if (rule.names) rule.values.forEach((v) => texts.add(v.charAt(0).toUpperCase() + v.slice(1).replace(/-/g, ' '))); if (def.type) parts(def.styles); }
   const visible = (rules) => Object.values(rules ?? {}).forEach((rule) => { if (rule.translate) [rule.default].flat().flatMap((v) => (typeof v === 'string' ? [v] : Object.entries(v).filter(([k]) => ['label', 'title', 'text'].includes(k)).map(([, v]) => v))).forEach((v) => texts.add(v)); if (rule.props) names(rule.props); });
   const names = (rules) => Object.values(rules).forEach((rule) => { if (rule.names) rule.values.forEach((v) => texts.add(v.charAt(0).toUpperCase() + v.slice(1).replace(/-/g, ' '))); });

@@ -32,6 +32,8 @@ export interface Definition {
   /** What a new element contains. */
   fill: Omit<Node, 'id'>[];
   css: string;
+  /** Selectors of parts whose HTML comes from another plugin. */
+  select: Record<string, string>;
   /** New elements get an anchor beginning with this word. */
   anchor: string;
 }
@@ -46,7 +48,8 @@ const voids = ['img', 'input', 'br', 'hr', 'source'];
 /** Quotes in a text stay as they are, shortcodes need them. */
 const escape = (v: string, quotes = true) => v.replace(/&/g, '&amp;').replace(/"/g, quotes ? '&quot;' : '"').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const typeClass = (type: string) => 'gwb-' + type.replace('/', '-');
-const selector = (name: string, part: string, state: string) => `.${name}.${name}${part && ` .gp-${part}`}${state && `:${state}`}`;
+/** Parts printed by another plugin have names of their own. */
+const selector = (name: string, part: string, state: string, def?: Definition) => `.${name}.${name}${part && (def?.select[part] ? ` :is(${def.select[part]})` : ` .gp-${part}`)}${state && `:${state}`}`;
 export const styleKey = (part: string, breakpoint: Breakpoint, state: string) => `${part && `${part}/`}${breakpoint}${state && `:${state}`}`;
 
 export function read(props: Record<string, Rule>, values: Values, path: string): string {
@@ -147,7 +150,7 @@ export class Compiler {
         types.add(def);
         for (const breakpoint of names) for (const [part, properties] of Object.entries(def.styles)) for (const state of states) {
           const set = node.styles[styleKey(part, breakpoint, state)];
-          if (set && Object.keys(set).length) rules[breakpoint] += `:root ${selector(`g-${node.id}`, part, state)}{${declarations(properties, set)}}`;
+          if (set && Object.keys(set).length) rules[breakpoint] += `:root ${selector(`g-${node.id}`, part, state, def)}{${declarations(properties, set)}}`;
         }
       }
       walk(node.children ?? []);
@@ -155,7 +158,7 @@ export class Compiler {
     walk(nodes);
     let css = '';
     for (const def of types) {
-      for (const [part, set] of Object.entries(def.base)) css += `${selector(typeClass(def.type), part, '')}{${Object.entries(set).map((d) => d.join(':')).join(';')}}`;
+      for (const [part, set] of Object.entries(def.base)) css += `${selector(typeClass(def.type), part, '', def)}{${Object.entries(set).map((d) => d.join(':')).join(';')}}`;
       css += def.css;
     }
     for (const breakpoint of names) {

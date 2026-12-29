@@ -1,0 +1,49 @@
+{
+  "type": "price",
+  "label": "Price",
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/price",
+          "parts": [
+            "old",
+            "new"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "font-size": "1.25em",
+      "font-weight": "600"
+    },
+    "old": {
+      "opacity": "0.6",
+      "font-weight": "400"
+    },
+    "new": {
+      "text-decoration": "none"
+    }
+  },
+  "css": ".gwb-price.gwb-price .price{margin:0;color:inherit;font-size:inherit}.gwb-price.gwb-price .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}",
+  "select": {
+    "old": "del",
+    "new": "ins"
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "old": [
+      "@text"
+    ],
+    "new": [
+      "@text"
+    ]
+  }
+}

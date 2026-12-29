@@ -5,7 +5,7 @@ namespace Goo1\Builder;
 /**
  * The known elements and style properties. Loaded for saving and editing, never for visitors.
  *
- * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, script: string, anchor: string}
+ * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, select: array<string, string>, script: string, anchor: string}
  */
 final class Elements {
 
@@ -22,6 +22,9 @@ final class Elements {
 	public const LINE   = [ 'line' => [ 'kind' => 'text' ] ];
 	private const KINDS = [ 'key', 'mail', 'lines', 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list', 'ref' ];
 
+	/** Elements that only make sense in a shop. */
+	public const SHOP = [ 'products', 'price', 'addtocart', 'gallery', 'details', 'rating', 'summary', 'sale', 'cart', 'sorting', 'breadcrumb', 'shop' ];
+
 	/** @var array<string, Definition> */
 	private array $all = [];
 
@@ -34,7 +37,7 @@ final class Elements {
 	/** @var array<string, list<string>> */
 	private array $groups;
 
-	public function __construct( string $dir ) {
+	public function __construct( private string $dir ) {
 		$styles   = self::read( "$dir/styles.json" );
 		$patterns = [];
 		foreach ( $styles['patterns'] as $name => $pattern ) {
@@ -55,9 +58,18 @@ final class Elements {
 		static $elements = null;
 		if ( ! $elements ) {
 			$elements = new self( dirname( __DIR__ ) . '/elements' );
+			if ( Shop::active() ) {
+				$elements->add_shop();
+			}
 			do_action( 'gwb_elements', $elements );
 		}
 		return $elements;
+	}
+
+	public function add_shop(): void {
+		foreach ( self::SHOP as $type ) {
+			$this->add( "$this->dir/$type.json" );
+		}
 	}
 
 	/**
@@ -87,7 +99,7 @@ final class Elements {
 		if ( isset( $this->all[ $def['type'] ] ) ) {
 			throw new \InvalidArgumentException( 'the type exists already' );
 		}
-		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'script' => '', 'anchor' => '' ];
+		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'select' => [], 'script' => '', 'anchor' => '' ];
 		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
 			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
 		}
@@ -107,6 +119,12 @@ final class Elements {
 			$unknown = array_diff( array_keys( $def[ $key ] ), $parts );
 			if ( $unknown ) {
 				throw new \InvalidArgumentException( "$key names a part the view does not have: " . implode( ', ', $unknown ) );
+			}
+		}
+		foreach ( $def['select'] as $part => $selector ) {
+			// Ends up in the stylesheet, so nothing that could leave the selector.
+			if ( ! in_array( $part, $parts, true ) || ! is_string( $selector ) || ! preg_match( '/^[a-zA-Z0-9 .,:#>_-]+$/D', $selector ) ) {
+				throw new \InvalidArgumentException( "select has an invalid entry for $part" );
 			}
 		}
 		foreach ( $def['styles'] as $part => $names ) {
@@ -138,7 +156,7 @@ final class Elements {
 	 */
 	public function export(): array {
 		return [
-			'elements' => array_values( array_map( fn( $def ) => [ 'props' => (object) $def['props'], 'base' => (object) $def['base'], 'styles' => (object) $def['styles'], 'start' => (object) $def['start'] ] + $def, $this->all ) ),
+			'elements' => array_values( array_map( fn( $def ) => [ 'props' => (object) $def['props'], 'base' => (object) $def['base'], 'styles' => (object) $def['styles'], 'start' => (object) $def['start'], 'select' => (object) $def['select'] ] + $def, $this->all ) ),
 			'rules'    => $this->rules,
 			'kinds'    => $this->kinds,
 			'groups'   => $this->groups,

@@ -5,6 +5,7 @@ require __DIR__ . '/../../vendor/autoload.php';
 use Goo1\Builder\{Cleaner, Compiler, Elements};
 
 $elements = new Elements( __DIR__ . '/../../plugin/elements' );
+$elements->add_shop();
 $elements->add( __DIR__ . '/list.json' );
 $compiler = new Compiler( $elements );
 $cleaner  = new Cleaner( $elements, fn( $kind, $html ) => $html );

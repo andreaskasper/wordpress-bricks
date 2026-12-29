@@ -1,0 +1,52 @@
+{
+  "type": "sale",
+  "label": "Sale badge",
+  "props": {
+    "text": {
+      "label": "Text",
+      "kind": "inline",
+      "default": "Sale",
+      "translate": true
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/sale",
+          "body": [
+            {
+              "prop": "text"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "width": "fit-content"
+    }
+  },
+  "css": ".gwb-sale.gwb-sale:empty{display:none}",
+  "start": {
+    "base": {
+      "padding-top": "4px",
+      "padding-right": "10px",
+      "padding-bottom": "4px",
+      "padding-left": "10px",
+      "background-color": "#c22f00",
+      "color": "#ffffff",
+      "border-radius": "4px",
+      "font-size": "0.875rem"
+    }
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ]
+  }
+}

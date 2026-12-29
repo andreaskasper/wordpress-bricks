@@ -1,0 +1,101 @@
+{
+  "type": "shop",
+  "label": "Shop page",
+  "props": {
+    "page": {
+      "label": "Which page",
+      "kind": "enum",
+      "values": [
+        "cart",
+        "checkout",
+        "account"
+      ],
+      "default": "cart",
+      "names": true
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "block": "gwb/shop",
+          "attrs": [
+            "page"
+          ],
+          "parts": [
+            "heading",
+            "button",
+            "field",
+            "label",
+            "table"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "width": "100%"
+    },
+    "button": {
+      "box-sizing": "border-box",
+      "display": "inline-block",
+      "padding": "0.75em 1.5em",
+      "border": "0",
+      "border-radius": "6px",
+      "background": "var(--gwb-color-link,#1f2024)",
+      "color": "#fff",
+      "font": "inherit",
+      "font-weight": "600",
+      "line-height": "1.4",
+      "text-align": "center",
+      "text-decoration": "none",
+      "cursor": "pointer"
+    },
+    "field": {
+      "box-sizing": "border-box",
+      "padding": "0.7em 0.8em",
+      "border": "1px solid #8888",
+      "border-radius": "6px",
+      "background": "#fff",
+      "color": "#1f1f24",
+      "font": "inherit",
+      "line-height": "1.4",
+      "width": "100%"
+    }
+  },
+  "css": ".gwb-shop.gwb-shop .woocommerce::after{content:\"\";display:block;clear:both}.gwb-shop.gwb-shop input.qty.qty.qty{width:5em}.gwb-shop.gwb-shop #coupon_code#coupon_code{width:12em;flex:1;min-width:0;padding:.7em .8em}.gwb-shop.gwb-shop .coupon.coupon.coupon{display:flex;gap:8px}.gwb-shop.gwb-shop .coupon.coupon.coupon::before,.gwb-shop.gwb-shop .coupon.coupon.coupon::after{content:none}.gwb-shop.gwb-shop .select2-container .select2-selection--single{height:auto;padding:.45em .3em;border:1px solid #8888;border-radius:6px}.gwb-shop.gwb-shop .select2-container .select2-selection__arrow{height:100%}.gwb-shop.gwb-shop :is(.checkout-button,#place_order){width:100%;font-size:1.1em}.gwb-shop.gwb-shop :disabled{opacity:.5}.gwb-shop.gwb-shop .woocommerce-MyAccount-navigation ul{margin:0;padding:0;list-style:none}.gwb-shop.gwb-shop .woocommerce-MyAccount-navigation a{display:block;padding:.6em 0}.gwb-shop.gwb-shop .is-active a{font-weight:600}",
+  "select": {
+    "heading": "h2,h3",
+    "button": ".button.button.button",
+    "field": "input.input-text.input-text,textarea.input-text,select",
+    "label": "label",
+    "table": "table.shop_table.shop_table"
+  },
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "heading": [
+      "@text"
+    ],
+    "button": [
+      "@box",
+      "@text"
+    ],
+    "field": [
+      "@box",
+      "@text"
+    ],
+    "label": [
+      "@text"
+    ],
+    "table": [
+      "@box",
+      "@text"
+    ]
+  }
+}
