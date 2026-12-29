@@ -153,7 +153,6 @@ der Zugriff war nur durch ein öffentlich sichtbares Nonce geschützt. Daraus fo
 Was der Builder selbst zur Seite beitragen darf. Der Build soll abbrechen, wenn
 eine Testseite darüber liegt. Gemessen in M2 mit 363 Elementen: 0 KB JavaScript, 5 KB
 CSS, keine zusätzliche Abfrage, keine Hüll-Elemente. Die Prüfung läuft in jedem Test mit.
-Menü, Popup und Formular gibt es noch nicht.
 Shop-Seiten bekommen in M9 eigene Grenzen.
 
 | | Grenze |
@@ -213,7 +212,9 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
       Archive, dynamische Felder, Beitragslisten. Vorlagen sind wiederverwendbare Abschnitte,
       die unter Einstellungen → Bricks einem Bereich zugeordnet werden. Sie laufen auch in fremden Themes.
-- [ ] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
+- [x] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
+      Eingänge werden nur per E-Mail verschickt, nicht gespeichert. Akkordeon ganz ohne JavaScript,
+      die anderen laden ihr Skript nur auf Seiten, die sie benutzen.
 - [ ] **M8 Elementor-Import.**
 - [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
 - [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.

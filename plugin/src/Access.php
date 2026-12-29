@@ -42,7 +42,7 @@ final class Access {
 		foreach ( $nodes as &$node ) {
 			[ $type, $props ] = $given[ '#' . $node['id'] ] ?? [ '', [] ];
 			foreach ( $type === $node['type'] ? $elements->find( $type )['props'] ?? [] : [] as $name => $rule ) {
-				if ( in_array( $rule['kind'], [ 'text', 'inline', 'rich', 'link', 'url', 'image', 'icon', 'list' ], true ) ) {
+				if ( in_array( $rule['kind'], [ 'text', 'lines', 'inline', 'rich', 'link', 'url', 'image', 'icon', 'list' ], true ) ) {
 					unset( $node['props'][ $name ] );
 					if ( isset( $props[ $name ] ) ) {
 						$node['props'][ $name ] = $props[ $name ];

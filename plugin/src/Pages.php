@@ -94,6 +94,16 @@ final class Pages {
 		return self::built( get_post( $id ) ) || ( Access::full() && 'builder' !== get_post_meta( $id, '_elementor_edit_mode', true ) );
 	}
 
+	/** @return array<int, array<string, mixed>> The stored tree, empty if there is none. */
+	public function root( int $id ): array {
+		$tree = $this->tree( $id );
+		try {
+			return $tree ? Document::decode( $tree->post_content ) : [];
+		} catch ( \UnexpectedValueException ) {
+			return [];
+		}
+	}
+
 	/** @return array<string, mixed>|\WP_Error */
 	public function load( int $id ): array|\WP_Error {
 		$tree = $this->tree( $id );
@@ -348,8 +358,8 @@ final class Pages {
 		if ( $file ) {
 			Files::enqueue( "gwb-$post->ID", $file );
 		}
-		wp_register_script( 'gwb-video', plugins_url( 'assets/video.js', PLUGIN_FILE ) ?: false, [], (string) filemtime( dirname( PLUGIN_FILE ) . '/assets/video.js' ), [ 'strategy' => 'defer' ] );
 		foreach ( $attributes['js'] ?? [] as $handle ) {
+			self::register_script( $handle );
 			wp_enqueue_script( $handle );
 		}
 		$parts = array_diff( $attributes['parts'] ?? [], $this->loaded );
@@ -359,6 +369,24 @@ final class Pages {
 			foreach ( array_filter( array_map( 'get_post', $parts ) ) as $part ) {
 				$this->load_files( $part );
 			}
+		}
+	}
+
+	/** The scripts of the plugin are registered only on pages that use them. */
+	private static function register_script( string $handle ): void {
+		$texts = [
+			'gwb-video'    => [],
+			'gwb-form'     => [ 'failed' => __( 'Your message could not be sent. Please check your connection and try again.', 'goo1-builder' ) ],
+			'gwb-popup'    => [ 'close' => __( 'Close', 'goo1-builder' ) ],
+			'gwb-carousel' => [ 'back' => __( 'Previous', 'goo1-builder' ), 'next' => __( 'Next', 'goo1-builder' ), 'pause' => __( 'Pause', 'goo1-builder' ) ],
+		][ $handle ] ?? null;
+		if ( '' === $handle || null === $texts || wp_script_is( $handle, 'registered' ) ) {
+			return;
+		}
+		$file = 'assets/' . substr( $handle, 4 ) . '.js';
+		wp_register_script( $handle, plugins_url( $file, PLUGIN_FILE ) ?: false, [], (string) filemtime( dirname( PLUGIN_FILE ) . "/$file" ), [ 'strategy' => 'defer' ] );
+		if ( $texts ) {
+			wp_add_inline_script( $handle, 'window.gwbText={...window.gwbText,...' . wp_json_encode( $texts, JSON_HEX_TAG ) . '}', 'before' );
 		}
 	}
 

@@ -12,6 +12,7 @@ final class Plugin {
 		( new Design() )->register();
 		( new Parts() )->register();
 		( new Blocks() )->register();
+		( new Forms() )->register();
 		( new Site() )->register();
 		( new Editor() )->register();
 		if ( is_admin() ) {

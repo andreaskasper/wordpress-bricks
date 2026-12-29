@@ -1,0 +1,118 @@
+{
+  "type": "popup",
+  "label": "Popup",
+  "script": "gwb-popup",
+  "anchor": "popup",
+  "props": {
+    "open": {
+      "label": "Opens",
+      "kind": "enum",
+      "values": [
+        "on-click",
+        "after-seconds",
+        "after-scrolling",
+        "on-leaving"
+      ],
+      "default": "on-click",
+      "names": true
+    },
+    "after": {
+      "label": "Seconds or percent of the page",
+      "kind": "number",
+      "default": "5"
+    },
+    "again": {
+      "label": "Days until it opens by itself again",
+      "kind": "number",
+      "default": "7"
+    },
+    "label": {
+      "label": "Name for screen readers",
+      "kind": "text"
+    }
+  },
+  "view": [
+    {
+      "tag": "dialog",
+      "attrs": {
+        "closedby": "any",
+        "aria-label": {
+          "prop": "label"
+        },
+        "data-open": {
+          "prop": "open",
+          "map": {
+            "after-seconds": "time",
+            "after-scrolling": "scroll",
+            "on-leaving": "leave"
+          }
+        },
+        "data-after": {
+          "prop": "after"
+        },
+        "data-again": {
+          "prop": "again"
+        }
+      },
+      "body": [
+        {
+          "tag": "form",
+          "part": "close",
+          "attrs": {
+            "method": "dialog"
+          },
+          "body": [
+            {
+              "tag": "button",
+              "body": [
+                {
+                  "raw": "<svg viewbox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.500 2.500L8 7l4.500-4.500 1 1L9 8l4.500 4.500-1 1L8 9l-4.500 4.500-1-1L7 8 2.500 3.500z\"/></svg>"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "children": true
+        }
+      ]
+    }
+  ],
+  "css": ".gwb-popup.gwb-popup{box-sizing:border-box;margin:auto;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:32px;border:0;background:var(--gwb-color-background,#fff);color:inherit;overflow:auto}.gwb-popup.gwb-popup::backdrop{background:#0009}.gwb-popup.gwb-popup>.gp-close{position:sticky;top:0;z-index:1;float:right;margin:-20px -20px 0 8px}.gwb-popup.gwb-popup>.gp-close button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.gwb-popup.gwb-popup>.gp-close svg{width:16px;height:16px;fill:currentColor}",
+  "fill": [
+    {
+      "type": "heading",
+      "props": {
+        "text": "Headline",
+        "level": "h2"
+      },
+      "styles": {
+        "base": {
+          "margin-top": "0"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "props": {},
+      "styles": {}
+    }
+  ],
+  "styles": {
+    "": [
+      "width",
+      "max-width",
+      "height",
+      "min-height",
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+      "@box",
+      "@text"
+    ],
+    "close": [
+      "color"
+    ]
+  }
+}

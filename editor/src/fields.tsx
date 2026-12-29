@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { validUrl } from './clean';
+import { validMail, validUrl } from './clean';
 import type { Breakpoint, Definition, Fields, Node, Rule, Value, Values } from './compiler';
-import { styleKey } from './compiler';
+import { read, styleKey } from './compiler';
 import { compiler, data, request, t, tokenValue, words, type Site, type Token } from './env';
 
 type Set = (value: Value | undefined, key: string) => void;
@@ -25,7 +25,7 @@ export function Checked({ id, value, placeholder, label, list, check, set }: { i
 /* ---------- content ---------- */
 
 /** What people without the whole editor may change. The server checks the same list. */
-const simple = ['text', 'inline', 'rich', 'link', 'url', 'image', 'icon', 'list'];
+const simple = ['text', 'lines', 'inline', 'rich', 'link', 'url', 'image', 'icon', 'list'];
 
 export function Content({ node, def, set }: { node: Node; def: Definition; set: Set }) {
   return <>{Object.entries(def.props).filter(([, rule]) => data.full || simple.includes(rule.kind)).map(([name, rule]) => <Field key={name} name={name} rule={rule} value={node.props[name]} set={(v, k) => set(v === undefined ? undefined : v, `${name} ${k}`)} />)}</>;
@@ -36,6 +36,11 @@ function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Va
   const box = () => document.getElementById(id) as HTMLInputElement;
   const insert = (field: string) => { const { selectionStart: from, selectionEnd: to } = box(); set(now.slice(0, from ?? now.length) + field + now.slice(to ?? now.length), ''); };
   switch (rule.kind) {
+    case 'key': return null;
+    case 'mail':
+      return <Row label={label} id={id}><Checked id={id} value={now} placeholder={t('Email of the website')} check={(v) => (validMail(v) ? v : null)} set={(v) => set(v || undefined, 'typing')} /></Row>;
+    case 'lines':
+      return <div class="row tall"><label for={id}>{label}</label><textarea id={id} rows={4} value={now} onInput={(e) => set(e.currentTarget.value, 'typing')} /></div>;
     case 'ref':
       return <Row label={label} id={id}><select id={id} value={now} onChange={(e) => set(e.currentTarget.value || undefined, '')}><option value="">{t('Automatic')}</option>{(data.options[rule.from!] ?? []).map(([v, name]) => <option value={v}>{name}</option>)}</select></Row>;
     case 'enum':
@@ -121,7 +126,7 @@ function List({ label, rule, items, set }: { label: string; rule: Rule; items: F
   const swap = (a: number, b: number) => { const next = [...items]; [next[a], next[b]] = [next[b], next[a]]; set(next, ''); };
   return <fieldset><legend>{label}</legend>
     {items.map((item, i) => <details key={i}><summary>{String(Object.entries(item).find(([name, v]) => ['text', 'inline', 'rich'].includes(rule.props![name]?.kind) && v)?.[1] ?? t('Item %s', String(i + 1))).replace(/<[^>]*>/g, '')}</summary>
-      {Object.entries(rule.props!).map(([name, sub]) => <Field key={name} name={name} rule={sub} value={(item as Values)[name]} set={(v, k) => { const next = { ...(item as Values) }; if (v === undefined) delete next[name]; else next[name] = v; set(items.with(i, next as Fields), `${i} ${name} ${k}`); }} />)}
+      {Object.entries(rule.props!).filter(([, sub]) => Object.entries(sub.when ?? {}).every(([other, values]) => values.includes(read(rule.props!, item, other)))).map(([name, sub]) => <Field key={name} name={name} rule={sub} value={(item as Values)[name]} set={(v, k) => { const next = { ...(item as Values) }; if (v === undefined) delete next[name]; else next[name] = v; set(items.with(i, next as Fields), `${i} ${name} ${k}`); }} />)}
       <div class="buttons"><button disabled={!i} onClick={() => swap(i, i - 1)}>{t('Up')}</button><button disabled={i === items.length - 1} onClick={() => swap(i, i + 1)}>{t('Down')}</button><button onClick={() => set(items.toSpliced(i, 1), '')}>{t('Remove')}</button></div>
     </details>)}
     <button onClick={() => set([...items, {}], '')}>{t('Add item')}</button></fieldset>;
@@ -169,7 +174,7 @@ function MediaPicker({ pick, close }: { pick: (image: Fields) => void; close: ()
 /* ---------- design ---------- */
 
 const sides = ['top', 'right', 'bottom', 'left'];
-const titles: Record<string, string> = { place: 'Position and size', layout: 'Arrangement', box: 'Background and border', text: 'Typography' };
+const titles: Record<string, string> = { slides: 'Slides', place: 'Position and size', layout: 'Arrangement', box: 'Background and border', text: 'Typography' };
 const larger: Record<Breakpoint, Breakpoint[]> = { base: [], md: ['base'], sm: ['md', 'base'] };
 
 /** 12 becomes 12px where a length is expected. */

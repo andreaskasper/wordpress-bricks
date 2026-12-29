@@ -62,6 +62,7 @@ final class Parts {
 			return '';
 		}
 		$this->open[ $id ] = true;
+		Forms::section( $id );
 		$html              = do_blocks( $post->post_content );
 		unset( $this->open[ $id ] );
 		return $html;

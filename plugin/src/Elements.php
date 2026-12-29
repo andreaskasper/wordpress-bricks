@@ -5,7 +5,7 @@ namespace Goo1\Builder;
 /**
  * The known elements and style properties. Loaded for saving and editing, never for visitors.
  *
- * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, script: string}
+ * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, start: array<string, array<string, string>>, fill: list<array<string, mixed>>, css: string, script: string, anchor: string}
  */
 final class Elements {
 
@@ -18,7 +18,9 @@ final class Elements {
 		'link'  => [ 'url' => [ 'kind' => 'url' ], 'target' => [ 'kind' => 'enum', 'values' => [ '_blank' ] ], 'rel' => [ 'kind' => 'text' ] ],
 		'image' => [ 'id' => [ 'kind' => 'number' ], 'url' => [ 'kind' => 'url' ], 'alt' => [ 'kind' => 'text' ], 'width' => [ 'kind' => 'number' ], 'height' => [ 'kind' => 'number' ], 'srcset' => [ 'kind' => 'srcset' ], 'sizes' => [ 'kind' => 'text' ] ],
 	];
-	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list', 'ref' ];
+	/** What the lines of a text are called inside "lines". */
+	public const LINE   = [ 'line' => [ 'kind' => 'text' ] ];
+	private const KINDS = [ 'key', 'mail', 'lines', 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list', 'ref' ];
 
 	/** @var array<string, Definition> */
 	private array $all = [];
@@ -43,7 +45,7 @@ final class Elements {
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
-		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part', 'menu', 'posts', 'pages', 'content', 'comments', 'search' ] as $type ) {
+		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part', 'menu', 'posts', 'pages', 'content', 'comments', 'search', 'form', 'accordion', 'carousel', 'popup' ] as $type ) {
 			$this->add( "$dir/$type.json" );
 		}
 	}
@@ -85,9 +87,12 @@ final class Elements {
 		if ( isset( $this->all[ $def['type'] ] ) ) {
 			throw new \InvalidArgumentException( 'the type exists already' );
 		}
-		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'script' => '' ];
+		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'start' => [], 'fill' => [], 'css' => '', 'script' => '', 'anchor' => '' ];
 		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
 			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
+		}
+		if ( ! is_string( $def['anchor'] ) || ! preg_match( '/^([a-z]{1,20})?$/D', $def['anchor'] ) ) {
+			throw new \InvalidArgumentException( 'anchor must be a short lowercase word' );
 		}
 		if ( ! is_string( $def['css'] ) || str_contains( $def['css'], '<' ) ) {
 			throw new \InvalidArgumentException( 'css must be a text without tags' );
@@ -207,6 +212,9 @@ final class Elements {
 			if ( isset( $view['if'] ) ) {
 				self::rule( $props, $view['if'] );
 			}
+			if ( isset( $view['is'] ) && ( ! isset( $view['if'] ) || ! is_array( $view['is'] ) ) ) {
+				throw new \InvalidArgumentException( 'is needs a list of values, and an if' );
+			}
 			if ( isset( $view['tag'] ) ) {
 				if ( is_array( $view['tag'] ) ? 'enum' !== self::rule( $props, $view['tag']['prop'] ?? '' )['kind'] : ! preg_match( '/^[a-z][a-z0-9-]*$/D', $view['tag'] ) ) {
 					throw new \InvalidArgumentException( 'a tag must be a name or an enum property' );
@@ -216,7 +224,10 @@ final class Elements {
 						throw new \InvalidArgumentException( "attribute $name is not allowed" );
 					}
 					if ( is_array( $source ) ) {
-						$rule = self::rule( $props, $source['prop'] ?? '' );
+						$rule = isset( $source['own'] ) ? [ 'kind' => 'key' ] : self::rule( $props, $source['prop'] ?? '' );
+						if ( 'url' === $rule['kind'] && isset( $source['before'] ) ) {
+							throw new \InvalidArgumentException( 'an address cannot have something before it' );
+						}
 						if ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'poster', 'data' ], true ) && 'url' !== $rule['kind'] ) {
 							throw new \InvalidArgumentException( "attribute $name needs a property of kind url" );
 						}
@@ -240,7 +251,15 @@ final class Elements {
 					throw new \InvalidArgumentException( 'each needs a property of kind list' );
 				}
 				self::check_view( $view['body'] ?? [], $rule['props'], $parts );
+			} elseif ( isset( $view['lines'] ) ) {
+				if ( 'lines' !== self::rule( $props, $view['lines'] )['kind'] ) {
+					throw new \InvalidArgumentException( 'lines needs a property of kind lines' );
+				}
+				self::check_view( $view['body'] ?? [], self::LINE + $props, $parts );
 			} elseif ( isset( $view['block'] ) ) {
+				if ( isset( $view['own'] ) && ! preg_match( '/^[a-z]+$/D', $view['own'] ) ) {
+					throw new \InvalidArgumentException( 'own must name an attribute of the block' );
+				}
 				if ( ! is_string( $view['block'] ) || ! preg_match( '~^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$~D', $view['block'] ) ) {
 					throw new \InvalidArgumentException( 'a block needs its full name, for example "acme/events"' );
 				}

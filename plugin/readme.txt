@@ -8,6 +8,12 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.7 =
+
+* New element: form. It sends an email, works without JavaScript and keeps spam out without a captcha or outside services.
+* New elements: popup, accordion and carousel. Popups open from a link, after some time, after scrolling or when leaving.
+* Scripts load only on pages that need them, less than 3 KB together.
+
 = 0.1.0-alpha.6 =
 
 * Build the header, the footer and templates for posts, archives, search results and missing pages. Choose them under Settings, Bricks. This works in other themes too.

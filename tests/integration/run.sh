@@ -132,6 +132,36 @@ get "$LARGE" >/dev/null; get "$PLAIN" >/dev/null
 built=$(get "$LARGE"); plain=$(get "$PLAIN"); count() { grep -o 'queries:[0-9]*' <<<"$1"; }
 is 'no extra database queries' "$(count "$built")" "$(count "$plain")"
 is 'only the script of the element that needs one' "$(grep -o '<script[^>]*src=[^ >]*' <<<"$built" | grep -o '/[^/]*js')" '/card.js'
+is 'pages without a form get none of its files' "$(grep -c 'gwb-form' <<<"$built" || true)" 0
+# forms: "send PAGE FORM field=value ..." answers as JSON
+MAIL=$WORK/mail.txt
+cat >"$SITE/wp-content/mu-plugins/mail.php" <<PHP
+<?php add_filter( 'pre_wp_mail', function ( \$x, \$mail ) { file_put_contents( '$MAIL', wp_json_encode( [ \$mail['to'], \$mail['subject'], \$mail['message'], \$mail['headers'] ], JSON_UNESCAPED_SLASHES ) . "\n", FILE_APPEND ); return ! file_exists( '$MAIL.off' ); }, 10, 2 );
+PHP
+page=$(get "$FORM")
+token() { grep -o "value=\"$1\"><input type=\"hidden\" name=\"gwb_time\" value=\"[^\"]*" <<<"$page" | sed 's/.*"//'; }
+send() { local id=$1 form=$2; shift 2; local args=(); for f in "$@"; do args+=(--form-string "$f"); done; curl -s -H 'Accept: application/json' "http://localhost:$SPORT/?page_id=$id" --form-string "gwb_form=$form" "${args[@]}"; }
+is 'only the scripts of the elements on the page' "$(grep -o 'assets/[a-z]*\.js' <<<"$page" | sort | tr '\n' ' ')" 'assets/carousel.js assets/form.js assets/popup.js '
+t=$(token "$FORM.form01")
+is 'a form sent at once is refused' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=me@example.com | grep -o 'spam')" spam
+sleep 2
+is 'missing and wrong answers are named' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=nobody f3=Nothing)" '{"message":"Please check: Email, Topic","fields":["f2","f3"],"ok":false}'
+is 'the hidden field catches robots' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=me@example.com gwb_more=x | grep -o spam)" spam
+is 'a made up time is refused' "$(send "$FORM" "$FORM.form01" "gwb_time=1.abc" f2=me@example.com | grep -o spam)" spam
+is 'no mail so far' "$([ -e "$MAIL" ] && echo mail || echo none)" none
+is 'a form is sent' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" $'f1=Eve\r\nBcc: z@example.org' f2=me@example.com f3=Shop 'f4[]=Tue' 'f4[]=Bad' $'f5=One\nTwo' extra=1)" '{"message":"Thank you. Your message has been sent.","ok":true}'
+is 'the mail holds the answers' "$(cat "$MAIL")" '[["a@example.org","b@example.org"],"From Test","Name: Eve Bcc: z@example.org\n\nEmail: me@example.com\n\nTopic: Shop\n\nDays: Tue\n\nText:\nOne\nTwo\n\n-- \n'"http://localhost:$SPORT"'/",["Reply-To: me@example.com"]]'
+is 'without scripts the visitor comes back to the form' "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:$SPORT/?page_id=$FORM" -d "gwb_form=$FORM.form01" -d "gwb_time=$t" -d f2=me@example.com)" "303 http://localhost:$SPORT/?page_id=$FORM&gwb_sent=$FORM.form01#gwb-form01"
+is 'and reads the thanks there' "$(curl -s "http://localhost:$SPORT/?page_id=$FORM&gwb_sent=$FORM.form01" | grep -o 'id="gwb-form01">[^<]*')" 'id="gwb-form01">Thank you. Your message has been sent.'
+is 'without scripts mistakes show on the page' "$(curl -s "http://localhost:$SPORT/?page_id=$FORM" -d "gwb_form=$FORM.form01" -d "gwb_time=$t" | grep -o 'id="gwb-form01">[^<]*')" 'id="gwb-form01">Please check: Email'
+touch "$MAIL.off"
+is 'a mail that fails is reported' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=me@example.com | grep -o '"ok":false')" '"ok":false'
+rm "$MAIL.off"
+page=$(get "$AROUND"); t=$(token "$SHARED.form02"); sleep 2
+is 'a form in a section leads to the next page' "$(send "$AROUND" "$SHARED.form02" "gwb_time=$t" f1= )" '{"message":"Thank you. Your message has been sent.","next":"https:\/\/example.com\/thanks","ok":true}'
+is 'a form on a hidden page does not answer' "$(send "$FORM" "$SECRET.form03" "gwb_time=$t" | grep -o 'reload')" reload
+for i in $(seq 25); do last=$(send "$AROUND" "$SHARED.form02" "gwb_time=$t" f1=); done
+is 'too many messages are stopped' "$(grep -o 'Too many' <<<"$last")" 'Too many'
 is 'text stays as written' "$(grep -c "It's \"one\" :) Wordpress" <<<"$built")" 1
 is 'the stylesheet is linked or printed' "$(grep -cE "gwb-$LARGE(-inline)?-css" <<<"$built")" 1
 is 'the design comes before the page' "$(grep -oE "id=['\"]gwb-[a-z0-9]+(-inline)?-css" <<<"$built" | grep -oE 'gwb-(design|[0-9]+)' | tr '\n' ' ')" "gwb-design gwb-$LARGE "

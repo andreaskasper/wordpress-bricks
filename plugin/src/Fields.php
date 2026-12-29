@@ -29,6 +29,11 @@ final class Fields {
 		return (string) preg_replace_callback( '~' . self::NAME . '~', fn( $m ) => str_replace( [ '[', '{' ], [ '&#091;', '&#123;' ], esc_html( self::value( $m[1] ) ) ), $html );
 	}
 
+	/** Fills in the values of a text that is not HTML. */
+	public static function text( string $text ): string {
+		return (string) preg_replace_callback( '~' . self::NAME . '~', fn( $m ) => self::value( $m[1] ), $text );
+	}
+
 	/** A value as plain text. */
 	public static function value( string $name ): string {
 		[ $group, $key, $sub ] = explode( '.', $name ) + [ '', '', '' ];

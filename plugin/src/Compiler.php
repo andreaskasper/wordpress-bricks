@@ -115,7 +115,8 @@ final class Compiler {
 	private function view( array $views, array $props, array $values, array $node, array $def, bool $outer = false ): string {
 		$html = '';
 		foreach ( $views as $view ) {
-			if ( isset( $view['if'] ) && '' === self::value( $props, $values, $view['if'] ) ) {
+			$test = isset( $view['if'] ) ? self::value( $props, $values, $view['if'] ) : '1';
+			if ( isset( $view['is'] ) ? ! in_array( $test, $view['is'], true ) : '' === $test ) {
 				$html .= $this->view( $view['else'] ?? [], $props, $values, $node, $def, $outer );
 			} elseif ( isset( $view['tag'] ) ) {
 				$tag     = is_array( $view['tag'] ) ? self::value( $props, $values, $view['tag']['prop'] ) : $view['tag'];
@@ -125,9 +126,12 @@ final class Compiler {
 					$html .= " id=\"{$node['anchor']}\"";
 				}
 				foreach ( $view['attrs'] ?? [] as $name => $source ) {
-					$value = is_array( $source ) ? self::value( $props, $values, $source['prop'] ) : $source;
+					$value = is_array( $source ) ? ( isset( $source['own'] ) ? $node['id'] : self::value( $props, $values, $source['prop'] ) ) : $source;
 					if ( is_array( $source ) && isset( $source['map'] ) ) {
 						$value = $source['map'][ $value ] ?? '';
+					}
+					if ( '' !== $value && is_array( $source ) ) {
+						$value = ( $source['before'] ?? '' ) . $value . ( $source['after'] ?? '' );
 					}
 					if ( '' !== $value || ! empty( $source['keep'] ) ) {
 						$html .= " $name=\"" . self::escape( $value ) . '"';
@@ -141,8 +145,14 @@ final class Compiler {
 				foreach ( $values[ $view['each'] ] ?? $props[ $view['each'] ]['default'] ?? [] as $item ) {
 					$html .= $this->view( $view['body'], $props[ $view['each'] ]['props'], $item, $node, $def );
 				}
+			} elseif ( isset( $view['lines'] ) ) {
+				foreach ( explode( "\n", self::value( $props, $values, $view['lines'] ) ) as $line ) {
+					if ( '' !== $line ) {
+						$html .= $this->view( $view['body'], Elements::LINE + $props, [ 'line' => $line ] + $values, $node, $def );
+					}
+				}
 			} elseif ( isset( $view['block'] ) ) {
-				$list = [];
+				$list = isset( $view['own'] ) ? [ "\"{$view['own']}\":\"{$node['id']}\"" ] : [];
 				foreach ( $view['attrs'] ?? [] as $name ) {
 					$value = self::value( $props, $values, $name );
 					if ( '' !== $value ) {

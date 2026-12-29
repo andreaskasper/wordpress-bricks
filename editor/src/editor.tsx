@@ -21,7 +21,7 @@ const label = (node: Node, parts: Part[]) => {
   if (node.type === 'part') return parts.find((p) => p.id === Number(node.props.ref))?.title ?? t('Section');
   const def = compiler.elements.get(node.type);
   if (node.name) return node.name;
-  const text = Object.entries(def?.props ?? {}).map(([name, rule]) => (['text', 'inline', 'rich'].includes(rule.kind) && !node.children ? node.props[name] ?? rule.default : '')).find((v) => typeof v === 'string' && v) as string | undefined;
+  const text = Object.entries(def?.props ?? {}).map(([name, rule]) => (['text', 'inline', 'rich'].includes(rule.kind) && !rule.translate && !node.children ? node.props[name] ?? rule.default : '')).find((v) => typeof v === 'string' && v) as string | undefined;
   return (text && new DOMParser().parseFromString(text, 'text/html').body.textContent!.replace(/\{\{([\w.-]+)\}\}/g, (all, name) => data.fields[name] ?? all).slice(0, 60)) || t(def?.label ?? node.type);
 };
 
@@ -113,7 +113,10 @@ function App() {
     change(insert(remove(now, selected), copy, at));
     setSelected(copy[0]?.id ?? '');
   }
-  const create = (type: string): Node => ({ id: newId(), type, props: {}, styles: compiler.elements.get(type)!.start ?? {}, ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: withNewIds((compiler.elements.get(type)!.fill ?? []) as Node[]) } : {}) });
+  /** Texts a visitor sees come in the language of the user. */
+  const translated = (value: Value): Value => (typeof value === 'string' ? t(value) : Array.isArray(value) ? value.map((item) => Object.fromEntries(Object.entries(item).map(([name, v]) => [name, data.strings[v] ?? v]))) : value);
+  const anchored = (word: string) => `${word}-${newId().slice(0, 4)}`;
+  const create = (type: string): Node => ({ id: newId(), type, props: Object.fromEntries(Object.entries(compiler.elements.get(type)!.props).filter(([, rule]) => rule.translate).map(([name, rule]) => [name, translated(rule.default!)])), styles: compiler.elements.get(type)!.start ?? {}, ...(compiler.elements.get(type)!.anchor ? { anchor: anchored(compiler.elements.get(type)!.anchor) } : {}), ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: withNewIds((compiler.elements.get(type)!.fill ?? []) as Node[]) } : {}) });
   function add(type: string, place = placeFor(tree.latest(), selected)) {
     const added = create(type);
     change(insert(tree.latest(), [added], place));
@@ -137,7 +140,8 @@ function App() {
   function duplicate() {
     const now = tree.latest(), source = find(now, selected), at = placeOf(now, selected);
     if (!source || !at) return;
-    const [copy] = withNewIds([source]);
+    const [same] = withNewIds([source]), word = compiler.elements.get(same.type)?.anchor;
+    const copy = word ? { ...same, anchor: anchored(word) } : same;
     change(insert(now, [copy], { parent: at.parent, index: at.index + 1 }));
     select(copy.id);
   }
@@ -206,7 +210,7 @@ function App() {
     doc.addEventListener('keydown', (e) => now().shortcut(e));
     for (const kind of ['copy', 'cut', 'paste'] as const) doc.addEventListener(kind, (e) => now().clipboard(e));
     const measure = () => setLayout((n) => n + 1);
-    doc.defaultView!.addEventListener('scroll', measure, { passive: true });
+    doc.addEventListener('scroll', measure, { passive: true, capture: true });
     new ResizeObserver(measure).observe(doc.body);
     doc.addEventListener('load', measure, true);
     setCanvas(opened);
@@ -414,6 +418,7 @@ function App() {
       {node.type === 'part' ? <><p>{t('This section can be used on several pages. Changes to it show everywhere.')}</p>
         <div class="buttons"><a class="button" href={`${data.edit}${node.props.ref}`} target="_blank" rel="noopener">{t('Edit section')}</a>{data.full ? <button onClick={detach}>{t('Turn into a copy')}</button> : null}</div></>
       : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button></div> : null}
+        {def.anchor && node.anchor ? <p>{t('Links to %s open it.', `#${node.anchor}`)}</p> : null}
         {tab === 'content' ? <><Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />{data.full ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>
           : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
             <Design key={`${selected} ${styled}`} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} set={setStyle} /></>}</>
@@ -476,6 +481,7 @@ const icons: Record<string, string> = {
   iconlist: 'M2.500 4l1 1 1.500-2M2.500 8.500l1 1 1.500-2M2.500 13l1 1 1.500-2M7.500 4h6M7.500 8.500h6M7.500 13h6', iconbox: 'M8 2l2.500 2.500L8 7 5.500 4.500zM3 10h10M5 13h6',
   imagebox: 'M3.500 2.500h9v5h-9zM3 10.500h10M5 13.500h6', social: 'M5.500 8a2 2 0 11-4 0 2 2 0 014 0M14.500 4a2 2 0 11-4 0 2 2 0 014 0M14.500 12a2 2 0 11-4 0 2 2 0 014 0M5.300 7l5.400-2.200M5.300 9l5.400 2.200',
   shortcode: 'M5 3H3v10h2M11 3h2v10h-2M9 5l-2 6', html: 'M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500M9 3.500l-2 9',
+  form: 'M2.500 2.500h11v3h-11zM2.500 7.500h11v3h-11zM2.500 13.500h5', accordion: 'M2.500 3h11v3h-11zM2.500 8.500h11M2.500 12.500h11', popup: 'M2.500 4.500h8v8h-8zM12 2.500h1.500V4M9.500 6.500l4-4', carousel: 'M5 3.500h6v9H5zM3 6L1.500 8 3 10M13 6l1.500 2-1.500 2',
   image: 'M2.500 3.500h11v9h-11zM3 11.500l3.500-4 2.500 3 2-2 2.500 3', button: 'M2.500 5h11v6h-11zM5.500 8h5',
 };
 const Icon = ({ type }: { type: string }) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icons[type] ?? 'M8 2.500l5 2.750v5.500L8 13.500l-5-2.750v-5.500z'} /></svg>;

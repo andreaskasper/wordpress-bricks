@@ -10,6 +10,9 @@ const own = `
 body.gwb-dragging *{cursor:grabbing!important;user-select:none!important}
 hr.gwb-divider{position:relative;overflow:visible}
 hr.gwb-divider::after{content:"";position:absolute;inset:-9px 0}
+dialog.gwb-popup:not([open]){display:block;position:relative;inset:auto;margin:16px auto;max-height:none;outline:1px dashed #8d8d99}
+.gwb-carousel>.gp-nav[hidden]{display:flex!important}
+.gwb-form :is(input,select,textarea){pointer-events:none}
 [contenteditable]{outline:none;cursor:text}`;
 
 /**
@@ -57,6 +60,7 @@ export class Canvas {
     const template = this.doc.createElement('template');
     template.innerHTML = fill(this.compiler.preview(root));
     const content = this.doc.importNode(template.content, true);
+    const scrolled = [...this.elements].flatMap(([id, element]) => { const at = element.querySelector(':scope > .gp-track')?.scrollLeft; return at ? [[id, at] as const] : []; });
     this.elements.clear();
     this.texts.clear();
     for (const element of content.querySelectorAll<HTMLElement>('[data-gwb-id],[data-gwb-text]')) {
@@ -77,6 +81,7 @@ export class Canvas {
     this.range.deleteContents();
     this.range.insertNode(content);
     scroller.scrollTop = top;
+    for (const [id, left] of scrolled) this.elements.get(id)?.querySelector(':scope > .gp-track')?.scrollTo({ left, behavior: 'instant' });
   }
 
   /** The text of an element, at this place on the page if it has several. */
@@ -98,9 +103,10 @@ export class Canvas {
   private sideways(parent: string): boolean {
     const element = parent ? this.elements.get(parent) : this.body;
     if (!element) return false;
-    const style = this.doc.defaultView!.getComputedStyle(element);
+    // Slides lie one level deeper than their carousel.
+    const style = this.doc.defaultView!.getComputedStyle(element.querySelector(':scope > .gp-track') ?? element);
     if (style.display.endsWith('flex')) return style.flexDirection.startsWith('row');
-    return style.display.endsWith('grid') && style.gridTemplateColumns.split(' ').length > 1;
+    return style.display.endsWith('grid') && (style.gridAutoFlow.startsWith('column') || style.gridTemplateColumns.split(' ').length > 1);
   }
 
   /** Where something dropped at this point goes, and the line that shows it. */

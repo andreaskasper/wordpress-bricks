@@ -230,6 +230,20 @@ update_option( 'gwb_test_places', $places );
 wp_update_post( [ 'ID' => $other, 'post_content' => 'Body of the second post', 'comment_status' => 'open' ] );
 $blank = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Blank', 'post_content' => 'Landing', 'page_template' => 'gwb-blank' ] );
 
+// forms
+$fields = [ [ 'label' => 'Name', 'key' => 'f1' ], [ 'label' => 'Email', 'key' => 'f2', 'type' => 'email', 'required' => '1' ], [ 'label' => 'Topic', 'type' => 'dropdown', 'options' => "Shop\nOther" ], [ 'label' => 'Days', 'key' => 'f1', 'type' => 'multiple-choice', 'options' => "Mon\nTue" ], [ 'label' => 'Text', 'type' => 'long-text' ] ];
+$form   = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Form' ] );
+$made   = $call( 'POST', $form, [ 'version' => '', 'root' => [ [ 'id' => 'form01', 'type' => 'form', 'props' => [ 'fields' => $fields, 'to' => 'a@example.org, b@example.org', 'subject' => 'From {{site.name}}' ] ], [ 'type' => 'form', 'props' => [ 'to' => "x@example.org\nBcc: y@example.org" ] ], [ 'type' => 'popup', 'anchor' => 'popup-1' ], [ 'type' => 'carousel', 'children' => [ $heading( 'Slide' ) ] ], [ 'type' => 'accordion' ] ] ] )->get_data();
+$made   = json_decode( (string) wp_json_encode( $made ), true );
+$check( 'every field gets its own key', array_column( $made['root'][0]['props']['fields'], 'key' ), [ 'f1', 'f2', 'f3', 'f4', 'f5' ] );
+$check( 'an invalid recipient is left out', isset( $made['root'][1]['props']['to'] ), false );
+$check( 'the recipient is not on the page', str_contains( get_post( $form )->post_content, 'example.org' ), false );
+$shared = Parts::create( 'Form section', [ [ 'id' => 'form02', 'type' => 'form', 'props' => [ 'fields' => [ [ 'label' => 'Mail', 'key' => 'f1', 'type' => 'email' ] ], 'next' => 'https://example.com/thanks' ] ] ] );
+$around = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Form in a section' ] );
+$call( 'POST', $around, [ 'version' => '', 'root' => [ $ref( $shared['id'] ) ] ] );
+$secret = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Hidden form' ] );
+$call( 'POST', $secret, [ 'version' => '', 'root' => [ [ 'id' => 'form03', 'type' => 'form' ] ] ] );
+
 // a realistic page for the performance limits: 40 sections with 8 elements each
 $sections = [];
 for ( $i = 0; $i < 40; $i++ ) {
@@ -252,5 +266,5 @@ $gzip = strlen( (string) gzencode( $result['css'], 6 ) );
 $check( "the stylesheet of 363 elements stays under 15 KB ($gzip bytes)", $gzip < 15 * 1024 );
 $check( 'one HTML tag per element, no wrappers', preg_match_all( '/<(div|h2|a|p)\b/', $result['html'] ), 40 * 11 + 1 );
 $plain = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Large', 'post_content' => wp_slash( "<!-- wp:html -->\n{$result['html']}\n<!-- /wp:html -->" ) ] );
-file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']} SECOND=$other BLANK=$blank SELF=$self" );
+file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']} SECOND=$other BLANK=$blank SELF=$self FORM=$form AROUND=$around SHARED={$shared['id']} SECRET=$secret" );
 exit( $fail ? 1 : 0 );

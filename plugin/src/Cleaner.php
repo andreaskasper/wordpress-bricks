@@ -15,6 +15,9 @@ final class Cleaner {
 	private const ICON   = '/^[MmZzLlHhVvCcSsQqTtAa0-9 ,.-]{1,8000}$/D';
 	private const SRCSET = '~^(?:https?://|/)[^\x00-\x20"<>\\\\\x7f,]+ [0-9]{1,5}w(?:, (?:https?://|/)[^\x00-\x20"<>\\\\\x7f,]+ [0-9]{1,5}w){0,19}$~D';
 
+	/** One or more email addresses. */
+	private const MAIL = '/^(?:[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+(?:, ?(?=\S)|$)){1,10}$/D';
+
 	/** @var array<string, bool> */
 	private array $ids = [];
 	private int $count = 0;
@@ -95,6 +98,9 @@ final class Cleaner {
 			if ( 'list' === $rule['kind'] ) {
 				if ( is_array( $value ) ) {
 					$out[ $name ] = array_values( array_map( fn( $item ) => $this->props( $rule['props'], $item ), array_filter( $value, 'is_array' ) ) );
+					foreach ( $rule['props'] as $key => $field ) {
+						$out[ $name ] = 'key' === $field['kind'] ? self::keys( $out[ $name ], $key ) : $out[ $name ];
+					}
 				}
 			} elseif ( isset( Elements::OBJECTS[ $rule['kind'] ] ) ) {
 				$fields = is_array( $value ) ? $this->props( Elements::OBJECTS[ $rule['kind'] ], $value ) : [];
@@ -110,7 +116,9 @@ final class Cleaner {
 					'icon'   => preg_match( self::ICON, $value ) ? $value : null,
 					'srcset' => preg_match( self::SRCSET, $value ) ? $value : null,
 					'ref'    => preg_match( '/^[a-zA-Z0-9_]{1,64}(?:-[a-zA-Z0-9_]+)*$/D', $value ) ? $value : null,
-					'text'   => self::text( $value ),
+					'key'    => preg_match( '/^[a-z][a-z0-9]{0,15}$/D', $value ) ? $value : null,
+					'mail'   => '' === $value || preg_match( self::MAIL, $value ) ? $value : null,
+					'text', 'lines' => self::text( $value ),
 					default  => self::without_blocks( ( $this->filter )( $rule['kind'], self::text( $value ) ) ),
 				};
 				if ( null !== $value ) {
@@ -119,6 +127,25 @@ final class Cleaner {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Every item of a list keeps its own key, so answers to a form still fit after the fields were sorted.
+	 *
+	 * @param list<array<string, mixed>> $items
+	 * @return list<array<string, mixed>>
+	 */
+	private static function keys( array $items, string $name ): array {
+		$used = array_column( $items, $name );
+		$last = max( [ 0, ...array_map( fn( $key ) => preg_match( '/^f([0-9]{1,6})$/D', $key, $m ) ? (int) $m[1] : 0, $used ) ] );
+		$seen = [];
+		foreach ( $items as &$item ) {
+			if ( ! isset( $item[ $name ] ) || isset( $seen[ $item[ $name ] ] ) ) {
+				$item[ $name ] = 'f' . ++$last;
+			}
+			$seen[ $item[ $name ] ] = true;
+		}
+		return $items;
 	}
 
 	/**

@@ -73,6 +73,35 @@ the block with a `render_callback` in PHP, and the editor shows its output too. 
 properties of the kinds `enum`, `bool`, `number` and `ref`. With `body` the block gets content,
 for example a template for each entry of a list.
 
+## More for the view
+
+- `"if": "type", "is": ["a", "b"]` prints an entry only for these values, otherwise its `else`.
+- An attribute can have `before` and `after`, for example `{"prop": "key", "after": "[]"}`.
+  `{"own": true}` is the id of the element, for names that must be unique on a page.
+- `"lines": "options"` repeats its `body` for every line of a property of kind `lines`. The line is `{"prop": "line"}`.
+- `"anchor": "popup"` gives every new element an anchor like `popup-ab12`.
+
+Further kinds: `lines` (one value per line), `mail` (email addresses, changed by full editors only) and
+`key` (inside a list: a fixed name for every item, given by the server). `when` shows a property in the panel only
+if another one has certain values. `translate` puts the default into new elements in the language of the user.
+
+## Forms
+
+A form is posted to the page it is on. The server reads its fields from the stored tree, checks the answers
+and sends them by email. Nothing is stored. Against spam there are a hidden field, a signed time, the
+disallowed words from Settings → Discussion and a limit of 20 messages in ten minutes for every form and visitor.
+
+```php
+// Another check, for example a captcha.
+add_filter( 'gwb_form_spam', fn( $spam, $answers, $post ) => $spam || ! my_captcha_ok( $post ), 10, 3 );
+// Change the email: to, subject, message, headers.
+add_filter( 'gwb_form_mail', fn( $mail, $answers, $props ) => $mail, 10, 3 );
+// Pass the answers on. Each has key, label, type and value.
+add_action( 'gwb_form_sent', function ( $answers, $form, $props ) {}, 10, 3 );
+```
+
+In the browser a sent form fires the event `gwb:sent`, for example for statistics.
+
 ## Header, footer and templates
 
 The option `gwb_places` maps places to sections: `header`, `footer`, `single-TYPE`, `archive-TYPE`, `search`

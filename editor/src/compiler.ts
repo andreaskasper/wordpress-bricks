@@ -12,15 +12,15 @@ export interface Node {
   classes?: string[];
   children?: Node[];
 }
-export interface Rule { kind: string; label?: string; default?: Value; values?: string[]; names?: boolean; from?: string; props?: Record<string, Rule> }
-export type Source = string | { prop: string; map?: Record<string, string>; keep?: boolean };
+export interface Rule { kind: string; label?: string; default?: Value; values?: string[]; names?: boolean; from?: string; translate?: boolean; when?: Record<string, string[]>; props?: Record<string, Rule> }
+export type Source = string | { prop?: string; own?: true; before?: string; after?: string; map?: Record<string, string>; keep?: boolean };
 export interface View {
-  if?: string; else?: View[];
+  if?: string; is?: string[]; else?: View[];
   tag?: string | { prop: string }; attrs?: Record<string, Source> | string[]; part?: string;
-  each?: string; body?: View[];
+  each?: string; lines?: string; body?: View[];
   prop?: string; children?: true; raw?: string;
   /** Something the server prints on every request, for example a menu. */
-  block?: string; parts?: string[];
+  block?: string; parts?: string[]; own?: string;
 }
 export interface Definition {
   type: string; label: string; script: string;
@@ -32,12 +32,15 @@ export interface Definition {
   /** What a new element contains. */
   fill: Omit<Node, 'id'>[];
   css: string;
+  /** New elements get an anchor beginning with this word. */
+  anchor: string;
 }
 
 export const breakpoints = { base: '', md: '(max-width:1024px)', sm: '(max-width:767px)' };
 export type Breakpoint = keyof typeof breakpoints;
 const names = Object.keys(breakpoints) as Breakpoint[];
 const states = ['', 'hover'];
+const line: Record<string, Rule> = { line: { kind: 'text' } };
 const voids = ['img', 'input', 'br', 'hr', 'source'];
 
 /** Quotes in a text stay as they are, shortcodes need them. */
@@ -165,7 +168,8 @@ export class Compiler {
   private view(views: View[], props: Record<string, Rule>, values: Values, node: Node, def: Definition, outer = false, mark = false): string {
     let html = '';
     for (const view of views) {
-      if (view.if !== undefined && read(props, values, view.if) === '') {
+      const test = view.if === undefined ? '1' : read(props, values, view.if);
+      if (view.is ? !view.is.includes(test) : test === '') {
         html += this.view(view.else ?? [], props, values, node, def, outer, mark);
       } else if (view.tag !== undefined) {
         const tag = typeof view.tag === 'string' ? view.tag : read(props, values, view.tag.prop);
@@ -178,8 +182,9 @@ export class Compiler {
         if (outer && node.anchor !== undefined) html += ` id="${node.anchor}"`;
         for (const [name, source] of Object.entries((view.attrs ?? {}) as Record<string, Source>)) {
           const plain = typeof source === 'string';
-          let value = plain ? source : read(props, values, source.prop);
+          let value = plain ? source : source.own ? node.id : read(props, values, source.prop!);
           if (!plain && source.map) value = source.map[value] ?? '';
+          if (value !== '' && !plain) value = (source.before ?? '') + value + (source.after ?? '');
           if (value !== '' || (!plain && source.keep)) html += ` ${name}="${escape(value)}"`;
         }
         html += '>';
@@ -187,8 +192,10 @@ export class Compiler {
       } else if (view.each !== undefined) {
         const rule = props[view.each];
         for (const item of (values[view.each] ?? rule.default ?? []) as Fields[]) html += this.view(view.body ?? [], rule.props!, item, node, def, false, mark);
+      } else if (view.lines !== undefined) {
+        for (const text of read(props, values, view.lines).split('\n')) if (text) html += this.view(view.body ?? [], { ...props, ...line }, { ...values, line: text }, node, def, false, mark);
       } else if (view.block !== undefined) {
-        const list = ((view.attrs ?? []) as string[]).map((name) => [name, read(props, values, name)]).filter(([, value]) => value !== '');
+        const list = [...(view.own ? [[view.own, node.id]] : []), ...((view.attrs ?? []) as string[]).map((name) => [name, read(props, values, name)]).filter(([, value]) => value !== '')];
         const body = view.body && this.view(view.body, props, values, node, def, false, mark);
         const open = `<!-- wp:${view.block} ${list.length ? `{${list.map(([name, value]) => `"${name}":"${value}"`).join(',')}} ` : ''}`;
         html += this.live ? this.block(view.block, Object.fromEntries(list), body ?? '') : body === undefined ? `${open}/-->` : `${open}-->${body}<!-- /wp:${view.block} -->`;

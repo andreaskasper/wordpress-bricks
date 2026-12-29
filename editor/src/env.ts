@@ -37,7 +37,10 @@ export function partsCss(nodes: Node[], seen = new Set<number>()): string {
 /** Translates an English text. %s is replaced by the value. */
 export const t = (text: string, value = ''): string => (data.strings[text] ?? text).replace('%s', () => value);
 /** "font-size" becomes "Font size", then translated. */
-export const words = (name: string): string => t(name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]/g, ' '));
+export const words = (name: string): string => {
+  const plain = name.replace(/^--gwb-/, '').replace(/[-_]/g, ' ');
+  return t(plain.charAt(0).toUpperCase() + plain.slice(1));
+};
 
 export async function request<T>(url: string, method = 'GET', body?: FormData | object): Promise<T> {
   const json = body !== undefined && !(body instanceof FormData);

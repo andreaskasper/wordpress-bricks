@@ -1,0 +1,520 @@
+{
+  "type": "form",
+  "label": "Form",
+  "script": "gwb-form",
+  "props": {
+    "fields": {
+      "label": "Fields",
+      "kind": "list",
+      "translate": true,
+      "props": {
+        "label": {
+          "label": "Label",
+          "kind": "text"
+        },
+        "key": {
+          "kind": "key"
+        },
+        "type": {
+          "label": "Type",
+          "kind": "enum",
+          "values": [
+            "text",
+            "email",
+            "phone",
+            "number",
+            "date",
+            "address",
+            "long-text",
+            "dropdown",
+            "single-choice",
+            "multiple-choice",
+            "consent"
+          ],
+          "default": "text",
+          "names": true
+        },
+        "options": {
+          "label": "Options, one per line",
+          "kind": "lines",
+          "when": {
+            "type": [
+              "dropdown",
+              "single-choice",
+              "multiple-choice"
+            ]
+          }
+        },
+        "placeholder": {
+          "label": "Placeholder",
+          "kind": "text",
+          "when": {
+            "type": [
+              "text",
+              "email",
+              "phone",
+              "number",
+              "address",
+              "long-text",
+              "dropdown"
+            ]
+          }
+        },
+        "required": {
+          "label": "Required",
+          "kind": "bool"
+        },
+        "width": {
+          "label": "Width",
+          "kind": "enum",
+          "values": [
+            "full",
+            "half"
+          ],
+          "default": "full",
+          "names": true
+        }
+      },
+      "default": [
+        {
+          "label": "Name",
+          "key": "f1",
+          "width": "half"
+        },
+        {
+          "label": "Email",
+          "key": "f2",
+          "type": "email",
+          "required": "1",
+          "width": "half"
+        },
+        {
+          "label": "Message",
+          "key": "f3",
+          "type": "long-text",
+          "required": "1"
+        }
+      ]
+    },
+    "button": {
+      "label": "Button",
+      "kind": "inline",
+      "default": "Send",
+      "translate": true
+    },
+    "to": {
+      "label": "Send to",
+      "kind": "mail"
+    },
+    "subject": {
+      "label": "Subject",
+      "kind": "text"
+    },
+    "thanks": {
+      "label": "Message after sending",
+      "kind": "text"
+    },
+    "next": {
+      "label": "Page after sending",
+      "kind": "url"
+    }
+  },
+  "view": [
+    {
+      "tag": "form",
+      "attrs": {
+        "method": "post"
+      },
+      "body": [
+        {
+          "each": "fields",
+          "body": [
+            {
+              "if": "type",
+              "is": [
+                "consent"
+              ],
+              "tag": "label",
+              "part": "choice",
+              "attrs": {
+                "data-width": {
+                  "prop": "width",
+                  "map": {
+                    "half": "half"
+                  }
+                }
+              },
+              "body": [
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "checkbox",
+                    "name": {
+                      "prop": "key"
+                    },
+                    "value": "1",
+                    "required": {
+                      "prop": "required",
+                      "map": {
+                        "1": "required"
+                      }
+                    }
+                  }
+                },
+                {
+                  "tag": "span",
+                  "body": [
+                    {
+                      "prop": "label"
+                    },
+                    {
+                      "if": "required",
+                      "raw": "<span aria-hidden=\"true\"> *</span>"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "if": "type",
+                  "is": [
+                    "single-choice"
+                  ],
+                  "tag": "fieldset",
+                  "part": "group",
+                  "attrs": {
+                    "data-width": {
+                      "prop": "width",
+                      "map": {
+                        "half": "half"
+                      }
+                    }
+                  },
+                  "body": [
+                    {
+                      "tag": "legend",
+                      "part": "label",
+                      "body": [
+                        {
+                          "prop": "label"
+                        },
+                        {
+                          "if": "required",
+                          "raw": "<span aria-hidden=\"true\"> *</span>"
+                        }
+                      ]
+                    },
+                    {
+                      "lines": "options",
+                      "body": [
+                        {
+                          "tag": "label",
+                          "part": "choice",
+                          "body": [
+                            {
+                              "tag": "input",
+                              "attrs": {
+                                "type": "radio",
+                                "name": {
+                                  "prop": "key",
+                                  "after": ""
+                                },
+                                "value": {
+                                  "prop": "line"
+                                },
+                                "required": {
+                                  "prop": "required",
+                                  "map": {
+                                    "1": "required"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "tag": "span",
+                              "body": [
+                                {
+                                  "prop": "line"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "if": "type",
+                      "is": [
+                        "multiple-choice"
+                      ],
+                      "tag": "fieldset",
+                      "part": "group",
+                      "attrs": {
+                        "data-width": {
+                          "prop": "width",
+                          "map": {
+                            "half": "half"
+                          }
+                        }
+                      },
+                      "body": [
+                        {
+                          "tag": "legend",
+                          "part": "label",
+                          "body": [
+                            {
+                              "prop": "label"
+                            },
+                            {
+                              "if": "required",
+                              "raw": "<span aria-hidden=\"true\"> *</span>"
+                            }
+                          ]
+                        },
+                        {
+                          "lines": "options",
+                          "body": [
+                            {
+                              "tag": "label",
+                              "part": "choice",
+                              "body": [
+                                {
+                                  "tag": "input",
+                                  "attrs": {
+                                    "type": "checkbox",
+                                    "name": {
+                                      "prop": "key",
+                                      "after": "[]"
+                                    },
+                                    "value": {
+                                      "prop": "line"
+                                    }
+                                  }
+                                },
+                                {
+                                  "tag": "span",
+                                  "body": [
+                                    {
+                                      "prop": "line"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "tag": "label",
+                          "part": "field",
+                          "attrs": {
+                            "data-width": {
+                              "prop": "width",
+                              "map": {
+                                "half": "half"
+                              }
+                            }
+                          },
+                          "body": [
+                            {
+                              "tag": "span",
+                              "part": "label",
+                              "body": [
+                                {
+                                  "prop": "label"
+                                },
+                                {
+                                  "if": "required",
+                                  "raw": "<span aria-hidden=\"true\"> *</span>"
+                                }
+                              ]
+                            },
+                            {
+                              "if": "type",
+                              "is": [
+                                "long-text"
+                              ],
+                              "tag": "textarea",
+                              "part": "input",
+                              "attrs": {
+                                "name": {
+                                  "prop": "key"
+                                },
+                                "rows": "5",
+                                "maxlength": "10000",
+                                "placeholder": {
+                                  "prop": "placeholder"
+                                },
+                                "required": {
+                                  "prop": "required",
+                                  "map": {
+                                    "1": "required"
+                                  }
+                                }
+                              },
+                              "else": [
+                                {
+                                  "if": "type",
+                                  "is": [
+                                    "dropdown"
+                                  ],
+                                  "tag": "select",
+                                  "part": "input",
+                                  "attrs": {
+                                    "name": {
+                                      "prop": "key"
+                                    },
+                                    "required": {
+                                      "prop": "required",
+                                      "map": {
+                                        "1": "required"
+                                      }
+                                    }
+                                  },
+                                  "body": [
+                                    {
+                                      "tag": "option",
+                                      "attrs": {
+                                        "value": {
+                                          "prop": "placeholder",
+                                          "keep": true,
+                                          "map": {}
+                                        }
+                                      },
+                                      "body": [
+                                        {
+                                          "prop": "placeholder"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "lines": "options",
+                                      "body": [
+                                        {
+                                          "tag": "option",
+                                          "body": [
+                                            {
+                                              "prop": "line"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "tag": "input",
+                                      "part": "input",
+                                      "attrs": {
+                                        "type": {
+                                          "prop": "type",
+                                          "map": {
+                                            "text": "text",
+                                            "email": "email",
+                                            "phone": "tel",
+                                            "number": "number",
+                                            "date": "date",
+                                            "address": "url"
+                                          }
+                                        },
+                                        "name": {
+                                          "prop": "key"
+                                        },
+                                        "autocomplete": {
+                                          "prop": "type",
+                                          "map": {
+                                            "email": "email",
+                                            "phone": "tel"
+                                          }
+                                        },
+                                        "step": {
+                                          "prop": "type",
+                                          "map": {
+                                            "number": "any"
+                                          }
+                                        },
+                                        "maxlength": "1000",
+                                        "placeholder": {
+                                          "prop": "placeholder"
+                                        },
+                                        "required": {
+                                          "prop": "required",
+                                          "map": {
+                                            "1": "required"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "button",
+          "part": "button",
+          "attrs": {
+            "type": "submit"
+          },
+          "body": [
+            {
+              "prop": "button"
+            }
+          ]
+        },
+        {
+          "block": "gwb/form",
+          "own": "form",
+          "parts": [
+            "status"
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "": {
+      "display": "grid",
+      "grid-template-columns": "repeat(2, minmax(0, 1fr))",
+      "gap": "20px",
+      "position": "relative"
+    }
+  },
+  "css": ".gwb-form.gwb-form>*{grid-column:1/-1;min-width:0}.gwb-form.gwb-form>[data-width]{grid-column:auto}.gwb-form.gwb-form .gp-field{display:grid;gap:6px;align-content:start}.gwb-form.gwb-form .gp-group{margin:0;padding:0;border:0}.gwb-form.gwb-form .gp-group .gp-label{padding:0 0 6px}.gwb-form.gwb-form .gp-choice{display:flex;gap:10px;align-items:baseline;padding:4px 0}.gwb-form.gwb-form .gp-choice input{flex:none;margin:0}.gwb-form.gwb-form .gp-input{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:.7em .8em;border:1px solid #767676;border-radius:4px;background:#fff;color:#1f2024;font:inherit}.gwb-form.gwb-form textarea.gp-input{resize:vertical}.gwb-form.gwb-form [aria-invalid]{border-color:#c4260b;outline-color:#c4260b}.gwb-form.gwb-form .gp-button{justify-self:start;padding:.75em 1.5em;border:0;border-radius:6px;background:#1f2024;color:#fff;font:inherit;cursor:pointer}.gwb-form.gwb-form .gp-button:disabled{opacity:.6;cursor:wait}.gwb-form.gwb-form .gp-status{margin:0}.gwb-form.gwb-form .gp-status:empty{display:none}.gwb-form.gwb-form .gp-trap{position:absolute;left:-9999px}@media (max-width:767px){.gwb-form.gwb-form>[data-width]{grid-column:1/-1}}",
+  "styles": {
+    "": [
+      "@place",
+      "row-gap",
+      "column-gap",
+      "@box",
+      "@text"
+    ],
+    "label": [
+      "@text"
+    ],
+    "input": [
+      "@box",
+      "@text"
+    ],
+    "button": [
+      "justify-self",
+      "@box",
+      "@text"
+    ],
+    "status": [
+      "@text"
+    ]
+  }
+}

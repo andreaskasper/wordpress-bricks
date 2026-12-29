@@ -1,0 +1,159 @@
+{
+  "type": "accordion",
+  "label": "Accordion",
+  "props": {
+    "items": {
+      "label": "Items",
+      "kind": "list",
+      "translate": true,
+      "props": {
+        "title": {
+          "label": "Title",
+          "kind": "inline"
+        },
+        "text": {
+          "label": "Text",
+          "kind": "rich"
+        },
+        "open": {
+          "label": "Open at the start",
+          "kind": "bool"
+        }
+      },
+      "default": [
+        {
+          "title": "First question",
+          "text": "<p>Answer</p>",
+          "open": "1"
+        },
+        {
+          "title": "Second question",
+          "text": "<p>Answer</p>"
+        }
+      ]
+    },
+    "single": {
+      "label": "Only one open at a time",
+      "kind": "bool",
+      "default": "1"
+    }
+  },
+  "view": [
+    {
+      "tag": "div",
+      "body": [
+        {
+          "if": "single",
+          "each": "items",
+          "body": [
+            {
+              "tag": "details",
+              "part": "item",
+              "attrs": {
+                "name": {
+                  "own": true,
+                  "before": "gwb-"
+                },
+                "open": {
+                  "prop": "open"
+                }
+              },
+              "body": [
+                {
+                  "tag": "summary",
+                  "part": "title",
+                  "body": [
+                    {
+                      "prop": "title"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "part": "text",
+                  "body": [
+                    {
+                      "prop": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "each": "items",
+              "body": [
+                {
+                  "tag": "details",
+                  "part": "item",
+                  "attrs": {
+                    "open": {
+                      "prop": "open"
+                    }
+                  },
+                  "body": [
+                    {
+                      "tag": "summary",
+                      "part": "title",
+                      "body": [
+                        {
+                          "prop": "title"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "div",
+                      "part": "text",
+                      "body": [
+                        {
+                          "prop": "text"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "base": {
+    "item": {
+      "border-bottom": "1px solid #8886"
+    },
+    "title": {
+      "display": "flex",
+      "justify-content": "space-between",
+      "gap": "1em",
+      "padding": "1em 0",
+      "cursor": "pointer",
+      "font-weight": "600",
+      "list-style": "none"
+    },
+    "text": {
+      "padding": "0 0 1em"
+    }
+  },
+  "css": ".gwb-accordion.gwb-accordion .gp-title::-webkit-details-marker{display:none}.gwb-accordion.gwb-accordion .gp-title::after{content:\"\";flex:none;align-self:center;width:.5em;height:.5em;margin:0 .25em;border:solid;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}.gwb-accordion.gwb-accordion [open]>.gp-title::after{rotate:-135deg}.gwb-accordion.gwb-accordion .gp-text>:first-child{margin-top:0}.gwb-accordion.gwb-accordion .gp-text>:last-child{margin-bottom:0}",
+  "styles": {
+    "": [
+      "@place",
+      "@box",
+      "@text"
+    ],
+    "item": [
+      "@box"
+    ],
+    "title": [
+      "@box",
+      "@text"
+    ],
+    "text": [
+      "@box",
+      "@text"
+    ]
+  }
+}

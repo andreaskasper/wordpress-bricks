@@ -7,6 +7,8 @@ export const objects: Record<string, Record<string, Rule>> = {
 };
 const icon = /^[MmZzLlHhVvCcSsQqTtAa0-9 ,.-]{1,8000}$/;
 const srcset = /^(?:https?:\/\/|\/)[^\x00-\x20"<>\\\x7f,]+ [0-9]{1,5}w(?:, (?:https?:\/\/|\/)[^\x00-\x20"<>\\\x7f,]+ [0-9]{1,5}w){0,19}$/;
+/** One or more email addresses. */
+export const validMail = (value: string) => value === '' || /^(?:[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+(?:, ?(?=\S)|$)){1,10}$/.test(value);
 export const validUrl = (value: string) => url.test(value);
 
 /** Removes everything from HTML that could run. */
@@ -33,6 +35,8 @@ function props(rules: Record<string, Rule>, given: unknown): Values {
         : rule.kind === 'url' ? (url.test(value) ? value : null)
           : rule.kind === 'icon' ? (icon.test(value) ? value : null)
           : rule.kind === 'ref' ? (/^[a-zA-Z0-9_]{1,64}(?:-[a-zA-Z0-9_]+)*$/.test(value) ? value : null)
+          : rule.kind === 'key' ? (/^[a-z][a-z0-9]{0,15}$/.test(value) ? value : null)
+          : rule.kind === 'mail' ? (validMail(value) ? value : null)
           : rule.kind === 'srcset' ? (srcset.test(value) ? value : null)
           : rule.kind === 'number' ? (/^-?[0-9]{1,9}(\.[0-9]{1,4})?$/.test(value) ? value : null)
             : ['inline', 'rich', 'html'].includes(rule.kind) ? harmless(value) : value;
