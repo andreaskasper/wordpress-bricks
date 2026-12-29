@@ -1,0 +1,15 @@
+{
+  "type": "button",
+  "label": "Button",
+  "props": {
+    "text": { "kind": "inline", "default": "Button" },
+    "link": { "kind": "link", "default": { "url": "#" } }
+  },
+  "view": [{
+    "tag": "a",
+    "attrs": { "href": { "prop": "link.url" }, "target": { "prop": "link.target" }, "rel": { "prop": "link.rel" } },
+    "body": [{ "prop": "text" }]
+  }],
+  "base": { "": { "display": "inline-block", "align-self": "flex-start", "padding": "0.75em 1.5em", "text-decoration": "none" } },
+  "styles": { "": ["@place", "@box", "@text"] }
+}

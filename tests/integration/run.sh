@@ -62,6 +62,10 @@ is 'no second folder' "$(ls "$SITE/wp-content/plugins" | tr '\n' ' ')" 'goo1-bui
 
 release 0.1.0-beta.1 download/channel-beta
 is 'stable channel ignores previews' "$(offer)" 'none none'
+out=$(w plugin install "${BASE}download/v0.1.0-beta.1/goo1-builder.zip" --force 2>&1 || true)
+is 'a preview can be installed by hand on the stable channel' "$(pv)" '0.1.0-beta.1'
+w plugin install "${BASE}download/v0.0.2/goo1-builder.zip" --force >/dev/null
+is 'an older version can be installed by hand' "$(pv)" '0.0.2'
 w option update gwb_update_channel beta >/dev/null
 is 'beta channel offers previews' "$(offer)" '0.1.0-beta.1 0.1.0-beta.1'
 is 'details window shows escaped changelog' "$(w eval 'require_once ABSPATH."wp-admin/includes/plugin-install.php"; $d = plugins_api("plugin_information", ["slug"=>"goo1-builder"]); echo $d->version, str_contains($d->sections["changelog"], "&lt;b&gt;") ? " escaped" : " raw";')" '0.1.0-beta.1 escaped'
@@ -76,7 +80,8 @@ cp "$WORK/good.zip" "$REL/download/v0.1.0-beta.1/goo1-builder.zip"
 # the offer was cached, then a newer release replaced the manifest
 check; release 0.1.0-beta.2 download/channel-beta
 out=$(w eval 'require_once ABSPATH."wp-admin/includes/class-wp-upgrader.php"; $u = new Plugin_Upgrader(new Automatic_Upgrader_Skin()); $r = $u->upgrade("goo1-builder/goo1-builder.php"); echo is_wp_error($r) ? $r->get_error_message() : var_export($r, true);' 2>&1 || true)
-is 'outdated offer keeps the site intact' "$(pv)" '0.0.2'
+is 'an offer from before a newer release still installs' "$(pv)" '0.1.0-beta.1'
+w plugin activate goo1-builder >/dev/null # only the update screen reactivates it
 is 'next check offers the newer release' "$(offer)" '0.1.0-beta.2 0.1.0-beta.2'
 
 # a manifest signed with a foreign key
@@ -102,6 +107,34 @@ done
 curl -s "http://localhost:$SPORT/?page_id=$id" >"$WORK/page.html"
 is 'built page has no script files' "$(grep -c '<script[^>]*src=' "$WORK/page.html" || true)" 0
 is 'built page shows only its own heading' "$(grep -o '<h1[^<]*' "$WORK/page.html")" '<h1>Built'
+
+# pages: storage, rights and what visitors get
+cat >"$SITE/wp-content/mu-plugins/acme.php" <<'PHP'
+<?php
+add_action( 'gwb_elements', function ( $elements ) {
+	$elements->register( [ 'type' => 'acme/card', 'props' => [ 'title' => [ 'kind' => 'text' ] ], 'script' => 'acme-card', 'view' => [ [ 'tag' => 'article', 'body' => [ [ 'prop' => 'title' ] ] ] ] ] );
+	add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
+	$elements->register( [ 'type' => 'acme/broken' ] );
+	remove_filter( 'doing_it_wrong_trigger_error', '__return_false' );
+} );
+add_action( 'init', fn() => wp_register_script( 'acme-card', '/card.js', [], null ) );
+add_action( 'shutdown', function () {
+	if ( isset( $_GET['queries'] ) ) {
+		echo '<!--queries:' . get_num_queries() . '-->';
+	}
+} );
+PHP
+IDS=$WORK/ids w eval-file "$ROOT/tests/integration/pages.php" || die 'pages'
+source "$WORK/ids"
+get() { curl -s "http://localhost:$SPORT/?page_id=$1&queries"; }
+get "$LARGE" >/dev/null; get "$PLAIN" >/dev/null
+built=$(get "$LARGE"); plain=$(get "$PLAIN"); count() { grep -o 'queries:[0-9]*' <<<"$1"; }
+is 'no extra database queries' "$(count "$built")" "$(count "$plain")"
+is 'only the script of the element that needs one' "$(grep -o '<script[^>]*src=[^ >]*' <<<"$built" | grep -o '/[^/]*js')" '/card.js'
+is 'text stays as written' "$(grep -c "It's \"one\" :) Wordpress" <<<"$built")" 1
+is 'the stylesheet is linked' "$(grep -c "uploads/gwb/$LARGE-" <<<"$built")" 1
+rm "$SITE"/wp-content/uploads/gwb/"$LARGE"-*; get "$LARGE" >/dev/null
+is 'a lost stylesheet comes back' "$(ls "$SITE"/wp-content/uploads/gwb/"$LARGE"-* | wc -l)" 1
 
 w plugin uninstall goo1-builder --deactivate >/dev/null
 is 'uninstall removes the setting' "$(w option get gwb_update_channel 2>/dev/null || echo gone)" gone

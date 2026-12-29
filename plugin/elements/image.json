@@ -1,0 +1,26 @@
+{
+  "type": "image",
+  "label": "Image",
+  "props": {
+    "image": { "kind": "image" },
+    "link": { "kind": "link" }
+  },
+  "view": [{
+    "if": "link.url",
+    "tag": "a",
+    "attrs": { "href": { "prop": "link.url" }, "target": { "prop": "link.target" }, "rel": { "prop": "link.rel" } },
+    "body": [{
+      "if": "image.url",
+      "tag": "img",
+      "part": "img",
+      "attrs": { "src": { "prop": "image.url" }, "alt": { "prop": "image.alt", "keep": true }, "width": { "prop": "image.width" }, "height": { "prop": "image.height" } }
+    }],
+    "else": [{
+      "if": "image.url",
+      "tag": "img",
+      "attrs": { "src": { "prop": "image.url" }, "alt": { "prop": "image.alt", "keep": true }, "width": { "prop": "image.width" }, "height": { "prop": "image.height" } }
+    }]
+  }],
+  "base": { "": { "max-width": "100%", "height": "auto" }, "img": { "display": "block", "width": "100%", "height": "100%", "object-fit": "inherit" } },
+  "styles": { "": ["@place", "@box", "height", "aspect-ratio", "object-fit"] }
+}

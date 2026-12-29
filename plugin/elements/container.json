@@ -1,0 +1,11 @@
+{
+  "type": "container",
+  "label": "Container",
+  "props": {
+    "tag": { "kind": "enum", "values": ["div", "section", "header", "footer", "main", "article", "aside", "nav"], "default": "div" },
+    "label": { "kind": "text" }
+  },
+  "view": [{ "tag": { "prop": "tag" }, "attrs": { "aria-label": { "prop": "label" } }, "body": [{ "children": true }] }],
+  "base": { "": { "display": "flex", "flex-direction": "column" } },
+  "styles": { "": ["@place", "@layout", "@box", "@text"] }
+}

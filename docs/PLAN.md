@@ -105,10 +105,12 @@ ohne dass sich beide in die Quere kommen.
 
 ### Eigene Elemente für Entwickler
 
-Ein Element ist eine PHP-Klasse in einem Plugin oder Child-Theme. Die
-Bedienfelder entstehen aus ihrer Beschreibung, CSS und JavaScript laden nur auf
-Seiten, die das Element verwenden. Die mitgelieferten Elemente nutzen dieselbe
-Schnittstelle.
+Ein Element ist eine JSON-Beschreibung in einem Plugin oder Child-Theme, dazu eine
+Zeile PHP zum Anmelden ([Format](FORMAT.md)). Eine PHP-Klasse wie ursprünglich
+geplant könnte der Editor nicht im Browser rendern. Die Bedienfelder entstehen aus
+der Beschreibung, CSS und JavaScript laden nur auf Seiten, die das Element verwenden.
+Die mitgelieferten Elemente nutzen dieselbe Schnittstelle. Elemente, die PHP beim
+Aufruf brauchen, etwa Formulare, kommen in M4 als dynamische Blöcke dazu.
 
 ### Gestaltung
 
@@ -149,7 +151,9 @@ der Zugriff war nur durch ein öffentlich sichtbares Nonce geschützt. Daraus fo
 ### Leistungsgrenzen
 
 Was der Builder selbst zur Seite beitragen darf. Der Build soll abbrechen, wenn
-eine Testseite darüber liegt. Die Werte sind Ziele, noch nichts davon ist gemessen.
+eine Testseite darüber liegt. Gemessen in M2 mit 363 Elementen: 0 KB JavaScript, 5 KB
+CSS, keine zusätzliche Abfrage, keine Hüll-Elemente. Die Prüfung läuft in jedem Test mit.
+Menü, Popup und Formular gibt es noch nicht.
 Shop-Seiten bekommen in M9 eigene Grenzen.
 
 | | Grenze |
@@ -196,8 +200,8 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M0 Machbarkeit.** ([Ergebnis](M0.md)) Wegwerf-Prototyp: eine Überschrift und ein Container,
       im iframe bearbeitet, gespeichert, als HTML ausgeliefert. Klärt Speicherort,
       Cascade Layer und Rendern in zwei Sprachen.
-- [ ] **M1 Gerüst.** Plugin und Theme, Auto-Updater, Release-Workflow, Tests, Testumgebung.
-- [ ] **M2 Übersetzer.** Datenformat mit Versionsnummer, Element-Schnittstelle, HTML-
+- [x] **M1 Gerüst.** Plugin und Theme, Auto-Updater, Release-Workflow, Tests, Testumgebung.
+- [x] **M2 Übersetzer.** ([Format](FORMAT.md)) Datenformat mit Versionsnummer, Element-Schnittstelle, HTML-
       und CSS-Ausgabe, Leistungsgrenzen im Build. Das Format wird gegen echte
       Elementor-Seiten geprüft.
 - [ ] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.

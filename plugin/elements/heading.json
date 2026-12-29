@@ -1,0 +1,20 @@
+{
+  "type": "heading",
+  "label": "Heading",
+  "props": {
+    "text": { "kind": "inline", "default": "Heading" },
+    "level": { "kind": "enum", "values": ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div"], "default": "h2" },
+    "link": { "kind": "link" }
+  },
+  "view": [{
+    "tag": { "prop": "level" },
+    "body": [{
+      "if": "link.url",
+      "tag": "a",
+      "attrs": { "href": { "prop": "link.url" }, "target": { "prop": "link.target" }, "rel": { "prop": "link.rel" } },
+      "body": [{ "prop": "text" }],
+      "else": [{ "prop": "text" }]
+    }]
+  }],
+  "styles": { "": ["@place", "@box", "@text"] }
+}

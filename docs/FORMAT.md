@@ -1,0 +1,118 @@
+# Page format and elements
+
+Version 1, not yet final. Until 1.0 it can change between previews.
+
+## Page
+
+A page is stored as JSON in a hidden child post. Visitors never load it.
+
+```json
+{
+  "v": 1,
+  "root": [
+    {
+      "id": "k3x9a1",
+      "type": "heading",
+      "props": { "text": "Hello <em>world</em>", "level": "h1" },
+      "styles": {
+        "base": { "color": "var(--gwb-accent)", "font-size": "clamp(2rem, 4vw + 1rem, 4rem)" },
+        "sm": { "text-align": "center" },
+        "base:hover": { "color": "#a32c00" }
+      },
+      "classes": ["intro"],
+      "anchor": "start",
+      "name": "Page title"
+    }
+  ]
+}
+```
+
+- `props` holds only strings, except for `link`, `image` and `list`. Missing values use the default of the element.
+- `styles` keys are `[part/]breakpoint[:hover]`. Breakpoints are `base`, `md` (up to 1024 px) and `sm` (up to 767 px).
+- Allowed style properties and values are in [`styles.json`](../plugin/elements/styles.json). Anything else is dropped when saving.
+- `classes`, `anchor` (the HTML id), `name` (label in the editor) and `children` are optional.
+- An element whose plugin is switched off keeps its data. Only its children are printed.
+- A page saved by a newer plugin version is not opened, so nothing gets lost.
+
+## Your own element
+
+An element is a description. PHP uses it when saving, the browser uses it while editing.
+
+```php
+add_action( 'gwb_elements', fn( $elements ) => $elements->register( __DIR__ . '/card.json' ) );
+```
+
+```json
+{
+  "type": "acme/card",
+  "label": "Card",
+  "props": {
+    "title": { "kind": "text", "default": "Title" },
+    "link": { "kind": "link" },
+    "points": { "kind": "list", "props": { "text": { "kind": "inline" } } }
+  },
+  "view": [{
+    "tag": "article",
+    "body": [
+      { "tag": "h3", "part": "title", "body": [{ "prop": "title" }] },
+      { "if": "points", "tag": "ul", "body": [{ "each": "points", "body": [{ "tag": "li", "body": [{ "prop": "text" }] }] }] },
+      { "if": "link.url", "tag": "a", "attrs": { "href": { "prop": "link.url" } }, "body": [{ "raw": "More" }] }
+    ]
+  }],
+  "base": { "": { "display": "block" }, "title": { "margin": "0" } },
+  "styles": { "": ["@place", "@box"], "title": ["@text"] },
+  "script": "acme-card"
+}
+```
+
+| Kind | Value | Printed |
+|---|---|---|
+| `text`, `number` | text | escaped |
+| `inline` | text with links, bold and similar | as HTML, filtered |
+| `rich` | HTML as in a post | as HTML, filtered |
+| `html` | any HTML | filtered unless the user has `unfiltered_html` |
+| `enum` | one of `values`, needs a `default` | may be used as a tag |
+| `bool` | `"1"` or `""` | for `if` and `map` |
+| `url` | http, https, mailto, tel, sms or relative | the only kind allowed in `href` and `src` |
+| `link` | `url`, `target`, `rel` | `link.url` and so on |
+| `image` | `id`, `url`, `alt`, `width`, `height` | `image.url` and so on |
+| `list` | items with their own `props` | with `each` |
+
+Entries of a view:
+
+- `tag` with `attrs`, `body` and `part`. The view has exactly one outer tag. A `part` can be styled on its own.
+- `prop` prints a value, `raw` prints fixed HTML, `children` prints nested elements.
+- `each` repeats its `body` for every item of a list. Inside, names refer to the item.
+- `if` prints the entry only when the value is not empty, otherwise its `else`.
+- An attribute with an empty value is left out unless it has `"keep": true`. `map` translates values.
+
+`base` is CSS every instance gets, printed once per page. `styles` lists what users may change;
+`@place`, `@layout`, `@box` and `@text` are groups. `script` is the handle of a registered
+script, loaded only on pages with this element. Mistakes in a description are
+reported with `_doing_it_wrong()` and the element is left out.
+
+Elements that need PHP on every request, such as forms, are not possible yet.
+
+## Checked against real Elementor pages
+
+How often settings occur in the published Elementor data of four sites with about
+7,300 elements. Not every setting was counted on every site, so the numbers are minimums.
+
+| Elementor setting | Found | In this format |
+|---|---|---|
+| Column width | 1,467 | `width` per breakpoint |
+| Padding and margin, all sides, per device | 2,235 | yes |
+| Global colors and fonts | 811 | `var(--gwb-…)`, defined in M5 |
+| Background color, gradient, image, overlay | 1,148 | yes, an overlay is a gradient layer above the image |
+| Fixed background | 54 | yes |
+| Font size, family, spacing, case | 1,361 | yes |
+| CSS classes and ids | 400 | `classes`, `anchor` |
+| Border, radius, shadow, text shadow | 299 | yes |
+| Hide on a device | 50 | `display` per breakpoint |
+| Dynamic values | 273 | M6 |
+| Custom CSS | 143 | M5 |
+| Background video | 56 | M4, as an element |
+| Entrance animation | 53 | not planned for the format yet |
+| Background slideshow | 4 | not planned |
+
+The last five rows need a new format version or a decision before the Elementor import.

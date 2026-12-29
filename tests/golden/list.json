@@ -1,0 +1,27 @@
+{
+  "type": "test/list",
+  "label": "Every feature of the element format in one element",
+  "script": "test-list",
+  "props": {
+    "items": { "kind": "list", "props": { "text": { "kind": "text", "default": "Item" }, "note": { "kind": "inline" }, "link": { "kind": "link" }, "icon": { "kind": "image" } }, "default": [{ "text": "One" }, {}] },
+    "open": { "kind": "bool" },
+    "count": { "kind": "number", "default": "3" },
+    "code": { "kind": "html" },
+    "tone": { "kind": "enum", "values": ["calm", "loud"], "default": "calm" }
+  },
+  "view": [{
+    "tag": "ul",
+    "attrs": { "data-count": { "prop": "count" }, "role": "list", "data-tone": { "prop": "tone", "map": { "loud": "!" } }, "data-open": { "prop": "open", "keep": true } },
+    "body": [
+      { "each": "items", "body": [{ "tag": "li", "part": "item", "body": [
+        { "if": "icon", "tag": "img", "part": "icon", "attrs": { "src": { "prop": "icon.url" }, "alt": { "prop": "icon.alt", "keep": true } }, "else": [{ "raw": "<i></i>" }] },
+        { "if": "link.url", "tag": "a", "attrs": { "href": { "prop": "link.url" } }, "body": [{ "prop": "text" }], "else": [{ "prop": "text" }] },
+        { "prop": "note" }
+      ] }] },
+      { "prop": "code" },
+      { "children": true }
+    ]
+  }],
+  "base": { "item": { "display": "flex" } },
+  "styles": { "": ["@place", "@layout", "@box", "@text"], "item": ["@box", "@text"], "icon": ["width", "object-fit"] }
+}

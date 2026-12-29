@@ -67,9 +67,18 @@ msgid "The update information could not be loaded."
 msgstr "Die Update-Informationen konnten nicht geladen werden."
 
 #: src/Updater/Updater.php:107
-msgid "This version is no longer offered. Please check for updates again."
-msgstr "Diese Version wird nicht mehr angeboten. Bitte suche erneut nach Updates."
+msgid "The signature of this version could not be loaded, so it was not installed."
+msgstr "Die Signatur dieser Version konnte nicht geladen werden. Sie wurde deshalb nicht installiert."
 
 #: src/Updater/Updater.php:116
 msgid "The downloaded file does not match its signature and was not installed."
 msgstr "Die heruntergeladene Datei passt nicht zu ihrer Signatur und wurde nicht installiert."
+
+msgid "Someone else has changed this page in the meantime."
+msgstr "Jemand anderes hat diese Seite inzwischen geändert."
+
+msgid "The page has too many or too deeply nested elements."
+msgstr "Die Seite hat zu viele oder zu tief verschachtelte Elemente."
+
+msgid "The stylesheet could not be written to the uploads folder."
+msgstr "Die CSS-Datei konnte nicht in den Uploads-Ordner geschrieben werden."

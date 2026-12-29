@@ -6,8 +6,8 @@ A visual page builder for WordPress whose finished pages carry almost no
 builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
-> **Status: early development.** The plugin and theme install and update, but there
-> is no editor yet. The plan is in
+> **Status: early development.** The plugin and theme install and update, and
+> pages can be compiled, but there is no editor yet. The plan is in
 > [docs/PLAN.md](docs/PLAN.md), the decisions behind it are in
 > [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (both German).
 >
@@ -64,12 +64,14 @@ WordPress 7.1 or newer, PHP 8.1 or newer.
     composer install
     composer unit
     composer stan
+    npm ci && npm run golden   # PHP and TypeScript compilers return the same bytes
     tests/integration/run.sh   # needs WP-CLI and an empty database, see the file
 
 `plugin/` and `theme/` are the two packages, `tools/build.php` builds and signs them.
 
 ## Documentation
 
+- [Page format and custom elements](docs/FORMAT.md)
 - [Plan and architecture](docs/PLAN.md) (German)
 - [Decisions](docs/ENTSCHEIDUNGEN.md) (German)
 

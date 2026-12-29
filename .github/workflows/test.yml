@@ -20,6 +20,9 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: composer stan -- --no-progress
       - run: python3 tools/po.py
+      - run: npm ci
+      - run: npm run check
+      - run: npm run golden
 
   wordpress:
     name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}

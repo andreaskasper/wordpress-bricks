@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "golden": "node --test tests/golden/*.test.mjs"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.0.0" }
+}

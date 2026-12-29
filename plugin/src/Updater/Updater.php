@@ -99,12 +99,11 @@ final class Updater {
 		if ( false !== $reply || ! is_string( $package ) || ! str_starts_with( $package, $this->base() . 'download/' ) ) {
 			return $reply;
 		}
-		$slug     = basename( (string) wp_parse_url( $package, PHP_URL_PATH ), '.zip' );
-		$manifest = in_array( $slug, [ self::PLUGIN, self::THEME ], true ) ? $this->fetch( $slug ) : null;
-		if ( ! $manifest || $manifest->package !== $package ) {
-			// The offer is older than the current release.
-			self::forget();
-			return new \WP_Error( 'gwb_update', __( 'This version is no longer offered. Please check for updates again.', 'goo1-builder' ) );
+		$slug = basename( $package, '.zip' );
+		// Every release carries its own manifest, so this also works for a version the channel does not offer.
+		$manifest = in_array( $slug, [ self::PLUGIN, self::THEME ], true ) ? $this->load( $slug, substr( $package, 0, -4 ) . '.json' ) : null;
+		if ( ! $manifest || $this->base() . "download/v$manifest->version/$slug.zip" !== $package ) {
+			return new \WP_Error( 'gwb_update', __( 'The signature of this version could not be loaded, so it was not installed.', 'goo1-builder' ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		$file = download_url( $package, 300 );
@@ -139,8 +138,12 @@ final class Updater {
 	}
 
 	private function fetch( string $slug ): ?Manifest {
-		$beta     = 'beta' === get_option( Settings::CHANNEL, 'stable' );
-		$response = wp_remote_get( $this->base() . ( $beta ? 'download/channel-beta/' : 'latest/download/' ) . "$slug.json", [ 'timeout' => 10 ] );
+		$beta = 'beta' === get_option( Settings::CHANNEL, 'stable' );
+		return $this->load( $slug, $this->base() . ( $beta ? 'download/channel-beta/' : 'latest/download/' ) . "$slug.json" );
+	}
+
+	private function load( string $slug, string $url ): ?Manifest {
+		$response = wp_remote_get( $url, [ 'timeout' => 10 ] );
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 			return null;
 		}

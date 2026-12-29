@@ -1,0 +1,229 @@
+<?php
+
+namespace Goo1\Builder;
+
+/**
+ * The known elements and style properties. Loaded for saving and editing, never for visitors.
+ *
+ * @phpstan-type Definition array{type: string, label: string, props: array<string, array<string, mixed>>, view: list<array<string, mixed>>, base: array<string, array<string, string>>, styles: array<string, list<string>>, script: string}
+ */
+final class Elements {
+
+	public const BREAKPOINTS = [ 'base' => '', 'md' => '(max-width:1024px)', 'sm' => '(max-width:767px)' ];
+	public const STATES      = [ '', 'hover' ];
+	public const VOID        = [ 'img', 'input', 'br', 'hr', 'source' ];
+
+	/** Fields of the kinds that hold more than one value. */
+	public const OBJECTS = [
+		'link'  => [ 'url' => [ 'kind' => 'url' ], 'target' => [ 'kind' => 'enum', 'values' => [ '_blank' ] ], 'rel' => [ 'kind' => 'text' ] ],
+		'image' => [ 'id' => [ 'kind' => 'number' ], 'url' => [ 'kind' => 'url' ], 'alt' => [ 'kind' => 'text' ], 'width' => [ 'kind' => 'number' ], 'height' => [ 'kind' => 'number' ] ],
+	];
+	private const KINDS = [ 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'list' ];
+
+	/** @var array<string, Definition> */
+	private array $all = [];
+
+	/** @var array<string, string|list<string>> pattern or allowed values */
+	private array $rules = [];
+
+	/** @var array<string, list<string>> */
+	private array $groups;
+
+	public function __construct( string $dir ) {
+		$styles   = self::read( "$dir/styles.json" );
+		$patterns = [];
+		foreach ( $styles['patterns'] as $name => $pattern ) {
+			$patterns[ "<$name>" ] = '(?:' . strtr( $pattern, $patterns ) . ')';
+		}
+		foreach ( $styles['props'] as $name => $rule ) {
+			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
+		}
+		$this->groups = $styles['groups'];
+		foreach ( [ 'container', 'heading', 'text', 'image', 'button' ] as $type ) {
+			$this->add( "$dir/$type.json" );
+		}
+	}
+
+	/** Elements of the plugin plus those other plugins and themes add on the gwb_elements action. */
+	public static function get(): self {
+		static $elements = null;
+		if ( ! $elements ) {
+			$elements = new self( dirname( __DIR__ ) . '/elements' );
+			do_action( 'gwb_elements', $elements );
+		}
+		return $elements;
+	}
+
+	/**
+	 * Adds an element. A mistake in its description is reported and the element left out.
+	 *
+	 * @param string|array<string, mixed> $element Path of a JSON file, or its content.
+	 */
+	public function register( string|array $element ): void {
+		try {
+			$type = is_array( $element ) ? ( $element['type'] ?? '' ) : self::read( $element )['type'] ?? '';
+			if ( ! is_string( $type ) || ! str_contains( $type, '/' ) ) {
+				throw new \InvalidArgumentException( 'the type needs a prefix, for example "acme/card"' );
+			}
+			$this->add( $element );
+		} catch ( \Throwable $e ) {
+			$name = is_string( $element ) ? $element : ( is_string( $element['type'] ?? null ) ? $element['type'] : '?' );
+			_doing_it_wrong( __METHOD__, esc_html( "$name: " . $e->getMessage() ), '0.1.0' );
+		}
+	}
+
+	/** @param string|array<string, mixed> $element */
+	public function add( string|array $element ): void {
+		$def = is_string( $element ) ? self::read( $element ) : $element;
+		if ( ! is_string( $def['type'] ?? null ) || ! preg_match( '~^[a-z0-9]+(/[a-z0-9-]+)?$~D', $def['type'] ) ) {
+			throw new \InvalidArgumentException( 'invalid type' );
+		}
+		if ( isset( $this->all[ $def['type'] ] ) ) {
+			throw new \InvalidArgumentException( 'the type exists already' );
+		}
+		$def += [ 'label' => $def['type'], 'props' => [], 'base' => [], 'styles' => [], 'script' => '' ];
+		if ( ! is_string( $def['script'] ) || ! preg_match( '/^[a-zA-Z0-9_.-]*$/D', $def['script'] ) ) {
+			throw new \InvalidArgumentException( 'script must be the handle of a registered script' );
+		}
+		self::check_props( $def['props'] );
+		if ( ! is_array( $def['view'] ?? null ) || 1 !== count( $def['view'] ) ) {
+			throw new \InvalidArgumentException( 'the view needs exactly one outer tag' );
+		}
+		$parts = [ '' ];
+		self::check_view( $def['view'], $def['props'], $parts, true );
+		foreach ( [ 'base', 'styles' ] as $key ) {
+			$unknown = array_diff( array_keys( $def[ $key ] ), $parts );
+			if ( $unknown ) {
+				throw new \InvalidArgumentException( "$key names a part the view does not have: " . implode( ', ', $unknown ) );
+			}
+		}
+		foreach ( $def['styles'] as $part => $names ) {
+			$def['styles'][ $part ] = $this->expand( $names );
+		}
+		/** @var Definition $def */
+		$this->all[ $def['type'] ] = $def;
+	}
+
+	/** @return Definition|null */
+	public function find( string $type ): ?array {
+		return $this->all[ $type ] ?? null;
+	}
+
+	/**
+	 * Everything the editor needs.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function export(): array {
+		return [ 'elements' => array_values( $this->all ), 'rules' => $this->rules ];
+	}
+
+	public function valid_style( string $property, string $value ): bool {
+		$rule = $this->rules[ $property ] ?? [];
+		return is_array( $rule ) ? in_array( $value, $rule, true ) : strlen( $value ) <= 4000 && 1 === preg_match( "~^$rule\$~D", $value );
+	}
+
+	/**
+	 * Resolves groups and brings the properties into one fixed order.
+	 *
+	 * @param list<string> $names
+	 * @return list<string>
+	 */
+	private function expand( array $names ): array {
+		$set = [];
+		foreach ( $names as $name ) {
+			foreach ( str_starts_with( $name, '@' ) ? ( $this->groups[ substr( $name, 1 ) ] ?? [ $name ] ) : [ $name ] as $property ) {
+				if ( ! isset( $this->rules[ $property ] ) ) {
+					throw new \InvalidArgumentException( "unknown style $property" );
+				}
+				$set[ $property ] = true;
+			}
+		}
+		return array_values( array_filter( array_keys( $this->rules ), fn( $property ) => isset( $set[ $property ] ) ) );
+	}
+
+	/** @param array<string, mixed> $props */
+	private static function check_props( array $props, bool $nested = false ): void {
+		foreach ( $props as $name => $rule ) {
+			$kind = is_array( $rule ) ? ( $rule['kind'] ?? '' ) : '';
+			if ( ! preg_match( '/^[a-z][a-zA-Z0-9]*$/D', (string) $name ) || ! in_array( $kind, self::KINDS, true ) || ( $nested && 'list' === $kind ) ) {
+				throw new \InvalidArgumentException( "property $name has an invalid name or kind" );
+			}
+			if ( 'enum' === $kind && ( empty( $rule['values'] ) || ! in_array( $rule['default'] ?? null, $rule['values'], true ) ) ) {
+				throw new \InvalidArgumentException( "property $name needs values and a default among them" );
+			}
+			if ( 'list' === $kind ) {
+				self::check_props( $rule['props'] ?? [], true );
+			}
+		}
+	}
+
+	/**
+	 * @param array<int, mixed>    $views
+	 * @param array<string, mixed> $props
+	 * @param array<int, string>   $parts
+	 */
+	private static function check_view( array $views, array $props, array &$parts, bool $outer = false ): void {
+		foreach ( $views as $view ) {
+			if ( isset( $view['if'] ) ) {
+				self::rule( $props, $view['if'] );
+			}
+			if ( isset( $view['tag'] ) ) {
+				if ( is_array( $view['tag'] ) ? 'enum' !== self::rule( $props, $view['tag']['prop'] ?? '' )['kind'] : ! preg_match( '/^[a-z][a-z0-9-]*$/D', $view['tag'] ) ) {
+					throw new \InvalidArgumentException( 'a tag must be a name or an enum property' );
+				}
+				foreach ( $view['attrs'] ?? [] as $name => $source ) {
+					if ( ! preg_match( '/^(?!on|style$|srcdoc$|class$)[a-z][a-z0-9-]*$/D', $name ) ) {
+						throw new \InvalidArgumentException( "attribute $name is not allowed" );
+					}
+					if ( is_array( $source ) ) {
+						$rule = self::rule( $props, $source['prop'] ?? '' );
+						if ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'poster', 'data' ], true ) && 'url' !== $rule['kind'] ) {
+							throw new \InvalidArgumentException( "attribute $name needs a property of kind url" );
+						}
+					}
+				}
+				if ( isset( $view['part'] ) ) {
+					if ( $outer || ! is_string( $view['part'] ) || ! preg_match( '/^[a-z][a-z0-9]*$/D', $view['part'] ) ) {
+						throw new \InvalidArgumentException( 'a part needs a lowercase name and cannot be the outer tag' );
+					}
+					$parts[] = $view['part'];
+				}
+				self::check_view( $view['body'] ?? [], $props, $parts );
+			} elseif ( $outer ) {
+				throw new \InvalidArgumentException( 'the view needs exactly one outer tag' );
+			} elseif ( isset( $view['each'] ) ) {
+				$rule = self::rule( $props, $view['each'] );
+				if ( 'list' !== $rule['kind'] ) {
+					throw new \InvalidArgumentException( 'each needs a property of kind list' );
+				}
+				self::check_view( $view['body'] ?? [], $rule['props'], $parts );
+			} elseif ( isset( $view['prop'] ) ) {
+				self::rule( $props, $view['prop'] );
+			} elseif ( ! isset( $view['children'] ) && ! isset( $view['raw'] ) ) {
+				throw new \InvalidArgumentException( 'unknown entry in the view' );
+			}
+			if ( isset( $view['else'] ) ) {
+				self::check_view( $view['else'], $props, $parts, $outer );
+			}
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $props
+	 * @return array<string, mixed>
+	 */
+	private static function rule( array $props, string $path ): array {
+		[ $name, $field ] = explode( '.', $path ) + [ 1 => null ];
+		$rule             = $props[ $name ] ?? null;
+		if ( $rule && null !== $field ) {
+			$rule = self::OBJECTS[ $rule['kind'] ][ $field ] ?? null;
+		}
+		return $rule ?? throw new \InvalidArgumentException( "the view uses an unknown property $path" );
+	}
+
+	/** @return array<string, mixed> */
+	private static function read( string $file ): array {
+		return json_decode( (string) file_get_contents( $file ), true, 32, JSON_THROW_ON_ERROR );
+	}
+}

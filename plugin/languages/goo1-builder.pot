@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T04:02:08+00:00\n"
+"POT-Creation-Date: 2026-12-29T04:18:53+00:00\n"
 "Project-Id-Version: Bricks 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "X-Domain: goo1-builder\n"
@@ -39,6 +39,18 @@ msgstr ""
 msgid "https://goo1.de"
 msgstr ""
 
+#: src/Pages.php:93
+msgid "Someone else has changed this page in the meantime."
+msgstr ""
+
+#: src/Pages.php:100
+msgid "The page has too many or too deeply nested elements."
+msgstr ""
+
+#: src/Pages.php:107
+msgid "The stylesheet could not be written to the uploads folder."
+msgstr ""
+
 #: src/Settings.php:38
 msgid "Settings"
 msgstr ""
@@ -64,10 +76,10 @@ msgstr ""
 msgid "The update information could not be loaded."
 msgstr ""
 
-#: src/Updater/Updater.php:107
-msgid "This version is no longer offered. Please check for updates again."
+#: src/Updater/Updater.php:106
+msgid "The signature of this version could not be loaded, so it was not installed."
 msgstr ""
 
-#: src/Updater/Updater.php:116
+#: src/Updater/Updater.php:115
 msgid "The downloaded file does not match its signature and was not installed."
 msgstr ""
