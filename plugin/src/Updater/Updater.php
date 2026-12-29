@@ -20,7 +20,7 @@ final class Updater {
 	 * Base64 Ed25519 public keys. To rotate: add the new key, release, switch the
 	 * signing secret, drop the old key in a later release.
 	 */
-	public const KEYS = [];
+	public const KEYS = [ 'Y+Lv5k4fAn3DU/e3hSdTpR9FBP6aykoUARCw26mJ9RM=' ];
 
 	public function register(): void {
 		add_filter( 'update_plugins_github.com', [ $this, 'plugin' ], 10, 3 );

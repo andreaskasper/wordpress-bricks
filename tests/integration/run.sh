@@ -5,7 +5,7 @@
 set -euo pipefail
 export WP_CLI_ALLOW_ROOT=1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-WORK=$(mktemp -d); SITE=$WORK/site; REL=$WORK/web/releases; PORT=${PORT:-8099}; SPORT=${SPORT:-8098}
+WORK=$(mktemp -d); export WP_CLI_CACHE_DIR=$WORK/cache; SITE=$WORK/site; REL=$WORK/web/releases; PORT=${PORT:-8099}; SPORT=${SPORT:-8098}
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$WORK"' EXIT
 BASE=http://localhost:$PORT/releases/
 pass=0
