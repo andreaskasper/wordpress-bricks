@@ -55,7 +55,7 @@ final class Editor {
 		if ( $id && Pages::editable( $id ) ) {
 			$bar->add_node( [ 'id' => 'gwb-edit', 'title' => esc_html__( 'Edit with Bricks', 'goo1-builder' ), 'href' => self::url( $id ) ] );
 		}
-		if ( current_user_can( 'edit_pages' ) ) {
+		if ( current_user_can( 'edit_pages' ) && Access::full() ) {
 			$bar->add_node( [ 'id' => 'gwb-new', 'parent' => 'new-content', 'title' => esc_html__( 'Page with Bricks', 'goo1-builder' ), 'href' => self::new_url() ] );
 		}
 	}
@@ -89,9 +89,14 @@ final class Editor {
 
 	/* ---------- the page being edited ---------- */
 
+	public static function is_canvas(): bool {
+		$id = (int) ( $_GET[ self::CANVAS ] ?? 0 );
+		return $id && get_queried_object_id() === $id && Pages::editable( $id );
+	}
+
 	public function canvas(): void {
 		$id = (int) ( $_GET[ self::CANVAS ] ?? 0 );
-		if ( ! $id || get_queried_object_id() !== $id || ! Pages::editable( $id ) ) {
+		if ( ! self::is_canvas() ) {
 			return;
 		}
 		nocache_headers();
@@ -114,6 +119,9 @@ final class Editor {
 			wp_die( $page );
 		}
 		$view = 'publish' === $post->post_status ? (string) get_permalink( $post ) : (string) get_preview_post_link( $post );
+		if ( Parts::TYPE === $post->post_type ) {
+			$view = home_url( '/?post_type=' . Parts::TYPE . "&p=$id" );
+		}
 		$data = [
 			'page'       => $page,
 			'title'      => $post->post_title,
@@ -130,6 +138,16 @@ final class Editor {
 			'media'      => rest_url( 'wp/v2/media' ),
 			'nonce'      => wp_create_nonce( 'wp_rest' ),
 			'locale'     => str_replace( '_', '-', get_user_locale() ),
+			'id'         => $id,
+			'full'       => Access::full(),
+			'design'     => Design::load(),
+			'designDraft' => Design::draft(),
+			'css'        => current_user_can( 'unfiltered_html' ),
+			'fonts'      => Design::families(),
+			'fontPage'   => current_user_can( 'edit_theme_options' ) ? admin_url( 'font-library.php' ) : '',
+			'site'       => rest_url( 'gwb/v1' ),
+			'edit'       => self::url( 0 ),
+			'parts'      => Parts::all(),
 			'definition' => Elements::get()->export(),
 			'strings'    => self::strings(),
 		];

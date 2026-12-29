@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 export function used() {
-  const texts = new Set(['Top', 'Right', 'Bottom', 'Left', 'Margin', 'Padding', 'Border width', 'Desktop', 'Tablet', 'Phone', 'Position and size', 'Arrangement', 'Background and border', 'Typography']);
+  const texts = new Set(['Top', 'Right', 'Bottom', 'Left', 'Margin', 'Padding', 'Border width', 'Desktop', 'Tablet', 'Phone', 'Position and size', 'Arrangement', 'Background and border', 'Typography',
+    'Colors', 'Fonts', 'Sizes', 'Add color', 'Add font', 'Add size', 'Accent', 'Headings', 'Small', 'Medium', 'Large', 'Extra large', 'Text', 'Background']);
   for (const file of readdirSync(new URL('../../editor/src', import.meta.url)).filter((f) => f.endsWith('.tsx')))
     for (const [, inner] of read(`editor/src/${file}`).matchAll(/\bt\(((?:[^()']|\([^()]*\)|'(?:[^'\\]|\\.)*')*)\)/g))
       for (const [, text] of inner.matchAll(/'((?:[^'\\]|\\.)+)'/g)) if (/^[A-Z%]/.test(text)) texts.add(text);

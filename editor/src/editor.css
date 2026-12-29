@@ -40,3 +40,9 @@ dialog{border:0;border-radius:10px;padding:16px;box-shadow:0 12px 50px #0005;wid
 .media{width:min(860px,92vw);height:min(640px,86vh)}.media[open]{display:flex;flex-direction:column}.media header{padding:0 0 12px;border:0}.media h2{margin:0;flex:1;white-space:nowrap}.media input[type=search]{width:240px;flex:0 1 auto}.row button svg{vertical-align:-3px;margin-right:6px}.media label input{position:absolute;opacity:0;width:1px}.media label:focus-within{outline:2px solid var(--mark)}
 svg.solid{fill:currentColor;stroke:none}.icons .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.icons .grid svg{width:24px;height:24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;overflow:auto;align-content:start}.grid button{padding:0;aspect-ratio:1;overflow:hidden}.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.token{display:flex;gap:6px;align-items:center;width:100%;text-align:left}.token span{flex:1;overflow:hidden;text-overflow:ellipsis}.token i{width:14px;height:14px;border-radius:3px;box-shadow:0 0 0 1px #0003}
+.swatches{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 9px 112px}.swatches button{width:18px;height:18px;padding:0;border-radius:50%;border-color:#0003}
+.token-row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px;margin:0 0 6px;align-items:center}.token-row code{grid-column:1/3}.token-row>button{border-color:transparent}
+.chip{display:inline-flex}.chip button:first-child{border-radius:5px 0 0 5px}.chip button+button{border-radius:0 5px 5px 0;border-left:0;padding-inline:6px}
+.add-class{display:flex;gap:4px;margin:0 0 12px}.add-class input{flex:1}.code{font:12px/1.5 ui-monospace,monospace}
+.sections{display:grid;gap:4px}.sections button{display:flex;gap:6px;align-items:center;touch-action:none;text-align:left}.sections span{overflow:hidden;text-overflow:ellipsis}nav details{margin-top:12px}

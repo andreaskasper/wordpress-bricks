@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T05:29:46+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.4\n"
+"POT-Creation-Date: 2026-12-29T05:41:19+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.5\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -34,6 +34,12 @@ msgstr ""
 msgid "https://goo1.de"
 msgstr ""
 
+msgid "Someone else has changed the design in the meantime."
+msgstr ""
+
+msgid "The stylesheet could not be written to the uploads folder."
+msgstr ""
+
 msgid "Edit with Bricks"
 msgstr ""
 
@@ -55,10 +61,22 @@ msgstr ""
 msgid "You are not allowed to publish this page."
 msgstr ""
 
-msgid "The stylesheet could not be written to the uploads folder."
+msgid "The page has too many or too deeply nested elements."
 msgstr ""
 
-msgid "The page has too many or too deeply nested elements."
+msgid "Bricks sections"
+msgstr ""
+
+msgid "Bricks section"
+msgstr ""
+
+msgid "Edit section"
+msgstr ""
+
+msgid "Search sections"
+msgstr ""
+
+msgid "No sections yet. In the editor, select an element and save it as a section."
 msgstr ""
 
 msgid "Settings"
@@ -76,6 +94,12 @@ msgstr ""
 msgid "Preview versions can contain bugs. Use them on test sites only."
 msgstr ""
 
+msgid "Whole editor for"
+msgstr ""
+
+msgid "Administrators always have it. All others change only texts, links and images on pages they may edit, so they cannot break the layout."
+msgstr ""
+
 #, php-format
 msgid "%s is working on this page right now."
 msgstr ""
@@ -84,13 +108,31 @@ msgstr ""
 msgid "%s more. Search to narrow them down."
 msgstr ""
 
+msgid "A section can be used on many pages. Changes to it show everywhere."
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
 msgid "Add"
+msgstr ""
+
+msgid "Add class"
+msgstr ""
+
+msgid "Add color"
+msgstr ""
+
+msgid "Add font"
 msgstr ""
 
 msgid "Add item"
 msgstr ""
 
 msgid "Add link"
+msgstr ""
+
+msgid "Add size"
 msgstr ""
 
 msgid "Address"
@@ -100,6 +142,9 @@ msgid "Align items"
 msgstr ""
 
 msgid "Align self"
+msgstr ""
+
+msgid "All elements with this class"
 msgstr ""
 
 msgid "Alternative text"
@@ -115,6 +160,9 @@ msgid "Aspect ratio"
 msgstr ""
 
 msgid "Back"
+msgstr ""
+
+msgid "Background"
 msgstr ""
 
 msgid "Background and border"
@@ -162,10 +210,13 @@ msgstr ""
 msgid "Button"
 msgstr ""
 
-msgid "CSS classes"
+msgid "Cancel"
 msgstr ""
 
-msgid "Cancel"
+msgid "Change the design of"
+msgstr ""
+
+msgid "Changes here show on all pages as soon as you save."
 msgstr ""
 
 msgid "Changes kept, not public yet"
@@ -177,10 +228,22 @@ msgstr ""
 msgid "Choose image"
 msgstr ""
 
+msgid "Class"
+msgstr ""
+
+msgid "Classes"
+msgstr ""
+
 msgid "Close"
 msgstr ""
 
 msgid "Color"
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Colors of the website"
 msgstr ""
 
 msgid "Column gap"
@@ -199,6 +262,9 @@ msgid "Delete"
 msgstr ""
 
 msgid "Design"
+msgstr ""
+
+msgid "Design of the website"
 msgstr ""
 
 msgid "Desktop"
@@ -223,6 +289,9 @@ msgid "Duplicate"
 msgstr ""
 
 msgid "Elements"
+msgstr ""
+
+msgid "Extra large"
 msgstr ""
 
 msgid "Facebook"
@@ -255,6 +324,12 @@ msgstr ""
 msgid "Font weight"
 msgstr ""
 
+msgid "Fonts"
+msgstr ""
+
+msgid "Give an element a class in its design settings. All elements with this class then look the same."
+msgstr ""
+
 msgid "Grid"
 msgstr ""
 
@@ -268,6 +343,9 @@ msgid "HTML tag"
 msgstr ""
 
 msgid "Heading"
+msgstr ""
+
+msgid "Headings"
 msgstr ""
 
 msgid "Height"
@@ -291,6 +369,12 @@ msgstr ""
 msgid "Instagram"
 msgstr ""
 
+msgid "Install fonts"
+msgstr ""
+
+msgid "Installed fonts are loaded from your own server. Reload the editor after installing one."
+msgstr ""
+
 msgid "Italic"
 msgstr ""
 
@@ -305,6 +389,9 @@ msgid "Items"
 msgstr ""
 
 msgid "Justify content"
+msgstr ""
+
+msgid "Large"
 msgstr ""
 
 msgid "Left"
@@ -331,6 +418,9 @@ msgstr ""
 msgid "Max width"
 msgstr ""
 
+msgid "Medium"
+msgstr ""
+
 msgid "Min height"
 msgstr ""
 
@@ -340,13 +430,16 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+msgid "Name and anchor"
+msgstr ""
+
 msgid "Name for screen readers"
 msgstr ""
 
 msgid "Name in the structure"
 msgstr ""
 
-msgid "Name, anchor and classes"
+msgid "New"
 msgstr ""
 
 msgid "No icons found."
@@ -386,6 +479,9 @@ msgid "Overflow"
 msgstr ""
 
 msgid "Overwrite with my version"
+msgstr ""
+
+msgid "Own CSS"
 msgstr ""
 
 msgid "Padding"
@@ -454,7 +550,13 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+msgid "Save as section"
+msgstr ""
+
 msgid "Saved"
+msgstr ""
+
+msgid "Saved as section"
 msgstr ""
 
 msgid "Saved. Content that is not allowed was removed."
@@ -475,10 +577,22 @@ msgstr ""
 msgid "Search, in English"
 msgstr ""
 
+msgid "Section"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
 msgid "Select an element on the page. Double-click a text to change it."
 msgstr ""
 
 msgid "Shortcode"
+msgstr ""
+
+msgid "Sizes"
+msgstr ""
+
+msgid "Small"
 msgstr ""
 
 msgid "Social icons"
@@ -524,7 +638,20 @@ msgstr ""
 msgid "There are unsaved changes from %s."
 msgstr ""
 
+msgid "There are unsaved changes to the design of the website."
+msgstr ""
+
+#, php-format
+msgid "This changes all elements with the class .%s on the whole website."
+msgstr ""
+
+msgid "This element"
+msgstr ""
+
 msgid "This page has content from the WordPress editor. Saving here replaces it. You can get it back from the revisions."
+msgstr ""
+
+msgid "This section can be used on several pages. Changes to it show everywhere."
 msgstr ""
 
 msgid "This theme does not show the page content."
@@ -537,6 +664,9 @@ msgid "Title for screen readers"
 msgstr ""
 
 msgid "Top"
+msgstr ""
+
+msgid "Turn into a copy"
 msgstr ""
 
 msgid "Typography"
@@ -555,6 +685,9 @@ msgid "Upload"
 msgstr ""
 
 msgid "Uploading…"
+msgstr ""
+
+msgid "Value"
 msgstr ""
 
 msgid "Video"

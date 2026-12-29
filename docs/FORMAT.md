@@ -34,6 +34,36 @@ A page is stored as JSON in a hidden child post. Visitors never load it.
 - An element whose plugin is switched off keeps its data. Only its children are printed.
 - A page saved by a newer plugin version is not opened, so nothing gets lost.
 
+## Design of the website
+
+The option `gwb_design` holds what applies to all pages. On save it becomes one stylesheet,
+`uploads/gwb/site-HASH.css`, which loads before the one of the page.
+
+| Key | Content |
+|---|---|
+| `colors`, `fonts`, `sizes` | Lists of `{id, name, value}`. Pages use them as `var(--gwb-color-ID)`, `var(--gwb-font-ID)` and `var(--gwb-size-ID)`. |
+| `classes` | Lists of `{name, styles}` with the same style keys as an element, without parts. |
+| `css` | Own CSS, only for users who may write HTML. |
+
+The styles of an element win against its classes, and classes win against the basics of the element type.
+`text`, `background` and `link` (colors), `body` and `heading` (fonts) are used by the Bricks Base theme.
+
+## Reusable sections
+
+A section is a post of the type `gwb_part` with a tree like a page. Pages contain an element
+`{"type": "part", "props": {"ref": "123"}}`, which is saved as the block `<!-- wp:gwb/part {"id":123} /-->`
+and filled in on every request.
+
+## Who may change what
+
+Administrators have the whole editor. Under Settings → Bricks other roles can get it too, or a filter decides:
+
+```php
+add_filter( 'gwb_full_editor', fn( $full ) => $full || current_user_can( 'my_design_right' ) );
+```
+
+Everyone else changes texts, links, images and icons of pages they may edit. The server takes over only those.
+
 ## Your own element
 
 An element is a description. PHP uses it when saving, the browser uses it while editing.

@@ -13,14 +13,15 @@ final class Pages {
 	private const TREE  = 'gwb_doc';
 	private const BLOCK = 'gwb/page';
 
-	/** Cached pages may still link an old stylesheet, so it stays this long. */
-	private const KEEP_CSS = 30 * DAY_IN_SECONDS;
+	/** @var list<int> sections whose files are loaded */
+	private array $loaded = [];
 
 	public function register(): void {
 		add_action( 'init', [ $this, 'types' ] );
 		add_action( 'rest_api_init', [ $this, 'routes' ] );
 		add_action( 'wp', [ $this, 'protect_html' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue' ], 100 );
+		add_filter( 'wp_insert_post_data', [ $this, 'keep_content' ], 10, 3 );
 		add_action( 'wp_restore_post_revision', [ $this, 'restore' ], 10, 2 );
 		add_action( 'before_delete_post', [ $this, 'delete' ] );
 	}
@@ -39,6 +40,7 @@ final class Pages {
 				'css' => [ 'type' => 'string' ],
 				'doc' => [ 'type' => 'string' ],
 				'js'  => [ 'type' => 'array' ],
+				'parts' => [ 'type' => 'array' ],
 			],
 			'supports'        => [ 'inserter' => false, 'className' => false ],
 			'render_callback' => fn( array $attributes, string $content ): string => trim( $content, "\n" ),
@@ -68,8 +70,12 @@ final class Pages {
 		register_rest_route( 'gwb/v1', '/pages/(?P<id>\d+)/draft', [
 			array_replace( $args, [
 				'methods'  => 'POST',
-				'callback' => fn( \WP_REST_Request $request ) => $this->save_draft( (int) $request['id'], $request['root'] ),
-				'args'     => $args['args'] + [ 'root' => [ 'type' => 'array', 'required' => true ] ],
+				'callback' => fn( \WP_REST_Request $request ) => $this->save_draft( (int) $request['id'], $request['root'], $request['design'], $request['design_version'] ),
+				'args'     => $args['args'] + [
+					'root'           => [ 'type' => 'array', 'required' => true ],
+					'design'         => [ 'type' => [ 'object', 'null' ] ],
+					'design_version' => [ 'type' => 'string', 'default' => '' ],
+				],
 			] ),
 			$args + [ 'methods' => 'DELETE', 'callback' => fn( \WP_REST_Request $request ) => $this->delete_draft( (int) $request['id'] ) ],
 		] );
@@ -79,11 +85,13 @@ final class Pages {
 	public static function editable( int $id ): bool {
 		/** Post types the builder can edit. */
 		$types = (array) apply_filters( 'gwb_post_types', [ 'page', 'post' ] );
+		$types[] = Parts::TYPE;
 		if ( ! in_array( get_post_type( $id ), $types, true ) || ! current_user_can( 'edit_post', $id ) ) {
 			return false;
 		}
 		// Elementor prints its own version of a page, and our first save would replace the content.
-		return self::built( get_post( $id ) ) || 'builder' !== get_post_meta( $id, '_elementor_edit_mode', true );
+		// Without the whole editor there is nothing to do on a page that has no elements yet.
+		return self::built( get_post( $id ) ) || ( Access::full() && 'builder' !== get_post_meta( $id, '_elementor_edit_mode', true ) );
 	}
 
 	/** @return array<string, mixed>|\WP_Error */
@@ -97,7 +105,7 @@ final class Pages {
 		$draft = $tree ? self::draft( $tree ) : null;
 		return [
 			'root'    => Document::for_json( $root ),
-			'version' => $tree ? self::hash( $tree->post_content ) : '',
+			'version' => $tree ? Files::hash( $tree->post_content ) : '',
 			'draft'   => $draft && $draft->post_content !== $tree->post_content ? [
 				'root' => Document::for_json( Document::decode( $draft->post_content ) ),
 				'time' => get_post_modified_time( 'c', true, $draft ),
@@ -114,10 +122,14 @@ final class Pages {
 	/**
 	 * Keeps unsaved changes without touching the page visitors see.
 	 *
-	 * @param array<mixed> $root
+	 * @param array<mixed>      $root
+	 * @param array<mixed>|null $design
 	 * @return array{saved: bool}|\WP_Error
 	 */
-	private function save_draft( int $id, array $root ): array|\WP_Error {
+	private function save_draft( int $id, array $root, ?array $design = null, string $design_version = '' ): array|\WP_Error {
+		if ( Access::full() ) {
+			Design::keep_draft( $design, $design_version );
+		}
 		try {
 			$json = Document::encode( self::clean( $root ) );
 		} catch ( \LengthException ) {
@@ -142,6 +154,7 @@ final class Pages {
 
 	/** @return array{deleted: bool} */
 	private function delete_draft( int $id ): array {
+		Design::keep_draft( null, '' );
 		$tree  = $this->tree( $id );
 		$draft = $tree ? wp_get_post_autosave( $tree->ID, get_current_user_id() ) : false;
 		return [ 'deleted' => $draft && wp_delete_post_revision( $draft->ID ) ];
@@ -171,7 +184,7 @@ final class Pages {
 	 */
 	public function save( int $id, array $root, ?string $version = null, array $fields = [] ): array|\WP_Error {
 		$tree = $this->tree( $id );
-		if ( null !== $version && $version !== ( $tree ? self::hash( $tree->post_content ) : '' ) ) {
+		if ( null !== $version && $version !== ( $tree ? Files::hash( $tree->post_content ) : '' ) ) {
 			return new \WP_Error( 'gwb_conflict', __( 'Someone else has changed this page in the meantime.', 'goo1-builder' ), [ 'status' => 409 ] );
 		}
 		if ( isset( $fields['post_status'] ) && ! current_user_can( 'publish_post', $id ) ) {
@@ -180,18 +193,21 @@ final class Pages {
 		$compiler = new Compiler( Elements::get() );
 		try {
 			$root = self::clean( $root );
+			if ( $tree && ! Access::full() ) {
+				$root = Access::merge( Document::decode( $tree->post_content ), $root, Elements::get() );
+			}
 		} catch ( \LengthException ) {
 			return self::too_large();
 		}
 		$css  = $compiler->css( $root );
 		$html = $compiler->html( $root );
 		$json = Document::encode( $root );
-		$file = '' === $css ? '' : $id . '-' . self::hash( $css );
-		if ( '' !== $file && ! self::write( $file, $css ) ) {
+		$file = '' === $css ? '' : $id . '-' . Files::hash( $css );
+		if ( '' !== $file && ! Files::write( $file, $css ) ) {
 			return new \WP_Error( 'gwb_css', __( 'The stylesheet could not be written to the uploads folder.', 'goo1-builder' ), [ 'status' => 500 ] );
 		}
 		$previous   = self::attributes( get_post( $id ) )['css'] ?? '';
-		$attributes = array_filter( [ 'css' => $file, 'doc' => self::hash( $json ), 'js' => $compiler->scripts( $root ) ] );
+		$attributes = array_filter( [ 'css' => $file, 'doc' => Files::hash( $json ), 'js' => $compiler->scripts( $root ), 'parts' => Compiler::parts( $root ) ] );
 		$content    = get_comment_delimited_block_content( self::BLOCK, $attributes, "\n$html\n" );
 
 		$saved = self::unfiltered( function () use ( $id, $tree, $json, $content, $fields ) {
@@ -209,8 +225,8 @@ final class Pages {
 			return $saved;
 		}
 		$this->delete_draft( $id );
-		self::clean_up( $id, $file, $previous );
-		return [ 'root' => Document::for_json( $root ), 'version' => self::hash( $json ), 'html' => $html, 'css' => $css, 'status' => get_post_status( $id ) ];
+		Files::clean_up( (string) $id, $file, $previous );
+		return [ 'root' => Document::for_json( $root ), 'version' => Files::hash( $json ), 'html' => $html, 'css' => $css, 'status' => get_post_status( $id ) ];
 	}
 
 	/** @return array<string, mixed> */
@@ -268,15 +284,32 @@ final class Pages {
 		return $posts[0] ?? null;
 	}
 
+	/**
+	 * Quick edit and other plugins save the whole page again. For users without the right to
+	 * HTML, WordPress would then remove icons from content that did not change.
+	 *
+	 * @param array<string, mixed> $data
+	 * @param array<string, mixed> $post
+	 * @param array<string, mixed> $raw
+	 * @return array<string, mixed>
+	 */
+	public function keep_content( array $data, array $post, array $raw ): array {
+		$old = ! empty( $post['ID'] ) && 'revision' !== $data['post_type'] ? get_post( (int) $post['ID'] ) : null;
+		if ( $old && self::built( $old ) && is_string( $raw['post_content'] ?? null ) && wp_unslash( $raw['post_content'] ) === $old->post_content ) {
+			$data['post_content'] = wp_slash( $old->post_content );
+		}
+		return $data;
+	}
+
 	/** Brings back the tree that belongs to a restored revision of the page. */
 	public function restore( int $id, int $revision ): void {
 		$hash = self::attributes( get_post( $revision ) )['doc'] ?? '';
 		$tree = $hash ? $this->tree( $id ) : null;
-		if ( ! $tree || self::hash( $tree->post_content ) === $hash ) {
+		if ( ! $tree || Files::hash( $tree->post_content ) === $hash ) {
 			return;
 		}
 		foreach ( wp_get_post_revisions( $tree->ID ) as $old ) {
-			if ( $old instanceof \WP_Post && self::hash( $old->post_content ) === $hash ) {
+			if ( $old instanceof \WP_Post && Files::hash( $old->post_content ) === $hash ) {
 				$this->save( $id, Document::decode( $old->post_content ) );
 				return;
 			}
@@ -287,31 +320,45 @@ final class Pages {
 		$tree = in_array( get_post_type( $id ), [ self::TREE, 'revision' ], true ) ? null : $this->tree( $id );
 		if ( $tree ) {
 			wp_delete_post( $tree->ID, true );
-			array_map( 'wp_delete_file', self::files( $id ) );
+			array_map( 'wp_delete_file', Files::all( (string) $id ) );
 		}
 	}
 
 	/* ---------- front end ---------- */
 
 	public function enqueue(): void {
-		$page       = is_singular() ? get_queried_object() : null;
-		$attributes = $page instanceof \WP_Post ? self::attributes( $page ) : [];
-		if ( ! $page instanceof \WP_Post || ! $attributes ) {
+		$page = is_singular() ? get_queried_object() : null;
+		if ( $page instanceof \WP_Post && ! Editor::is_canvas() ) {
+			$this->load_files( $page );
+		}
+	}
+
+	/** Loads what a page and the sections in it need. */
+	public function load_files( \WP_Post $post ): void {
+		$attributes = self::attributes( $post );
+		if ( ! $attributes || wp_style_is( "gwb-$post->ID", 'enqueued' ) ) {
 			return;
 		}
 		$file = $attributes['css'] ?? '';
-		if ( $file && ! is_file( self::path( $file ) ) ) {
+		if ( $file && ! is_file( Files::path( $file ) ) ) {
 			// The uploads folder was not moved along, or somebody emptied it.
-			$css  = $this->recompile( $page->ID );
-			$file = '' !== $css && self::write( $file, $css ) ? $file : '';
+			$css  = $this->recompile( $post->ID );
+			$file = '' !== $css && Files::write( $file, $css ) ? $file : '';
 		}
 		if ( $file ) {
-			// The name changes with the content, so the address needs no version.
-			wp_enqueue_style( 'gwb-page', wp_upload_dir()['baseurl'] . "/gwb/$file.css", [], null );
+			Files::enqueue( "gwb-$post->ID", $file );
 		}
 		wp_register_script( 'gwb-video', plugins_url( 'assets/video.js', PLUGIN_FILE ) ?: false, [], (string) filemtime( dirname( PLUGIN_FILE ) . '/assets/video.js' ), [ 'strategy' => 'defer' ] );
 		foreach ( $attributes['js'] ?? [] as $handle ) {
 			wp_enqueue_script( $handle );
+		}
+		$parts = array_diff( $attributes['parts'] ?? [], $this->loaded );
+		if ( $parts ) {
+			array_push( $this->loaded, ...$parts );
+			_prime_post_caches( $parts, false, false );
+			foreach ( array_filter( array_map( 'get_post', $parts ) ) as $part ) {
+				$this->load_files( $part );
+			}
 		}
 	}
 
@@ -339,7 +386,7 @@ final class Pages {
 		}
 	}
 
-	/** @return array{css?: string, doc?: string, js?: list<non-empty-string>} Empty for pages without the builder. */
+	/** @return array{css?: string, doc?: string, js?: list<non-empty-string>, parts?: list<int>} Empty for pages without the builder. */
 	private static function attributes( ?\WP_Post $post ): array {
 		if ( ! $post || ! preg_match( '/^<!-- wp:gwb\/page (\{.*?\}) -->/', $post->post_content, $match ) ) {
 			return [];
@@ -354,44 +401,9 @@ final class Pages {
 		if ( is_array( $data['js'] ?? null ) ) {
 			$out['js'] = array_values( array_filter( $data['js'], fn( $handle ) => is_string( $handle ) && '' !== $handle ) );
 		}
+		if ( is_array( $data['parts'] ?? null ) ) {
+			$out['parts'] = array_values( array_filter( $data['parts'], 'is_int' ) );
+		}
 		return $out;
-	}
-
-	/* ---------- files ---------- */
-
-	private static function hash( string $content ): string {
-		return substr( hash( 'sha256', $content ), 0, 12 );
-	}
-
-	private static function path( string $file ): string {
-		return wp_upload_dir( null, false )['basedir'] . "/gwb/$file.css";
-	}
-
-	private static function write( string $file, string $css ): bool {
-		$path = self::path( $file );
-		if ( is_file( $path ) ) {
-			return touch( $path );
-		}
-		// Nobody may see a half written file.
-		$part = $path . '.' . bin2hex( random_bytes( 4 ) );
-		return wp_mkdir_p( dirname( $path ) ) && false !== file_put_contents( $part, $css ) && rename( $part, $path );
-	}
-
-	/** @return list<string> */
-	private static function files( int $id ): array {
-		return glob( self::path( "$id-*" ) ) ?: [];
-	}
-
-	private static function clean_up( int $id, string $current, string $previous ): void {
-		// Its time starts when it is replaced, not when it was written.
-		if ( '' !== $previous && $previous !== $current && is_file( self::path( $previous ) ) ) {
-			touch( self::path( $previous ) );
-			clearstatcache(); // PHP remembers the old time otherwise.
-		}
-		foreach ( self::files( $id ) as $path ) {
-			if ( basename( $path, '.css' ) !== $current && filemtime( $path ) < time() - self::KEEP_CSS ) {
-				wp_delete_file( $path );
-			}
-		}
 	}
 }

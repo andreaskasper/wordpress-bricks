@@ -598,3 +598,141 @@ msgstr "Instagram"
 
 msgid "YouTube"
 msgstr "YouTube"
+
+msgid "A section can be used on many pages. Changes to it show everywhere."
+msgstr "Ein Abschnitt lässt sich auf vielen Seiten verwenden. Änderungen daran erscheinen überall."
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Add class"
+msgstr "Klasse hinzufügen"
+
+msgid "Add color"
+msgstr "Farbe hinzufügen"
+
+msgid "Add font"
+msgstr "Schrift hinzufügen"
+
+msgid "Add size"
+msgstr "Größe hinzufügen"
+
+msgid "Administrators always have it. All others change only texts, links and images on pages they may edit, so they cannot break the layout."
+msgstr "Administratoren haben ihn immer. Alle anderen ändern auf Seiten, die sie bearbeiten dürfen, nur Texte, Links und Bilder und können das Layout nicht beschädigen."
+
+msgid "All elements with this class"
+msgstr "Alle Elemente mit dieser Klasse"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Bricks section"
+msgstr "Bricks-Abschnitt"
+
+msgid "Bricks sections"
+msgstr "Bricks-Abschnitte"
+
+msgid "Change the design of"
+msgstr "Gestaltung ändern von"
+
+msgid "Changes here show on all pages as soon as you save."
+msgstr "Änderungen erscheinen nach dem Speichern auf allen Seiten."
+
+msgid "Class"
+msgstr "Klasse"
+
+msgid "Classes"
+msgstr "Klassen"
+
+msgid "Colors of the website"
+msgstr "Farben der Website"
+
+msgid "Colors"
+msgstr "Farben"
+
+msgid "Design of the website"
+msgstr "Design der Website"
+
+msgid "Edit section"
+msgstr "Abschnitt bearbeiten"
+
+msgid "Extra large"
+msgstr "Sehr groß"
+
+msgid "Fonts"
+msgstr "Schriften"
+
+msgid "Give an element a class in its design settings. All elements with this class then look the same."
+msgstr "Gib einem Element unter „Gestaltung“ eine Klasse. Alle Elemente mit dieser Klasse sehen dann gleich aus."
+
+msgid "Headings"
+msgstr "Überschriften"
+
+msgid "Install fonts"
+msgstr "Schriften installieren"
+
+msgid "Installed fonts are loaded from your own server. Reload the editor after installing one."
+msgstr "Installierte Schriften werden von deinem eigenen Server geladen. Lade den Editor nach der Installation neu."
+
+msgid "Large"
+msgstr "Groß"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Name and anchor"
+msgstr "Name und Sprungmarke"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "No sections yet. In the editor, select an element and save it as a section."
+msgstr "Noch keine Abschnitte. Wähle im Editor ein Element aus und speichere es als Abschnitt."
+
+msgid "Own CSS"
+msgstr "Eigenes CSS"
+
+msgid "Save as section"
+msgstr "Als Abschnitt speichern"
+
+msgid "Saved as section"
+msgstr "Als Abschnitt gespeichert"
+
+msgid "Search sections"
+msgstr "Abschnitte suchen"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+msgid "Sections"
+msgstr "Abschnitte"
+
+msgid "Sizes"
+msgstr "Größen"
+
+msgid "Small"
+msgstr "Klein"
+
+msgid "Someone else has changed the design in the meantime."
+msgstr "Das Design wurde inzwischen von jemand anderem geändert."
+
+msgid "There are unsaved changes to the design of the website."
+msgstr "Es gibt ungespeicherte Änderungen am Design der Website."
+
+msgid "This changes all elements with the class .%s on the whole website."
+msgstr "Das ändert alle Elemente mit der Klasse .%s auf der ganzen Website."
+
+msgid "This element"
+msgstr "Dieses Element"
+
+msgid "This section can be used on several pages. Changes to it show everywhere."
+msgstr "Dieser Abschnitt kann auf mehreren Seiten stehen. Änderungen daran erscheinen überall."
+
+msgid "Turn into a copy"
+msgstr "In Kopie umwandeln"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Whole editor for"
+msgstr "Vollständiger Editor für"

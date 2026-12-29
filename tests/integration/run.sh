@@ -132,12 +132,16 @@ built=$(get "$LARGE"); plain=$(get "$PLAIN"); count() { grep -o 'queries:[0-9]*'
 is 'no extra database queries' "$(count "$built")" "$(count "$plain")"
 is 'only the script of the element that needs one' "$(grep -o '<script[^>]*src=[^ >]*' <<<"$built" | grep -o '/[^/]*js')" '/card.js'
 is 'text stays as written' "$(grep -c "It's \"one\" :) Wordpress" <<<"$built")" 1
-is 'the stylesheet is linked' "$(grep -c "uploads/gwb/$LARGE-" <<<"$built")" 1
+is 'the stylesheet is linked or printed' "$(grep -cE "gwb-$LARGE(-inline)?-css" <<<"$built")" 1
+is 'the design comes before the page' "$(grep -oE "id=['\"]gwb-[a-z0-9]+(-inline)?-css" <<<"$built" | grep -oE 'gwb-(design|[0-9]+)' | tr '\n' ' ')" "gwb-design gwb-$LARGE "
+uses=$(get "$USES")
+is 'a section brings its stylesheet' "$(grep -cE "gwb-$PART(-inline)?-css" <<<"$uses")$(grep -c Changed <<<"$uses")" 11
+is 'visitors do not see a section on its own' "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$SPORT/?post_type=gwb_part&p=$PART")" 404
 rm "$SITE"/wp-content/uploads/gwb/"$LARGE"-*; get "$LARGE" >/dev/null
 is 'a lost stylesheet comes back' "$(ls "$SITE"/wp-content/uploads/gwb/"$LARGE"-* | wc -l)" 1
 
 w plugin uninstall goo1-builder --deactivate >/dev/null
-is 'uninstall removes the setting' "$(w option get gwb_update_channel 2>/dev/null || echo gone)" gone
+is 'uninstall removes the settings' "$(w option get gwb_update_channel 2>/dev/null || w option get gwb_full_roles 2>/dev/null || echo gone)" gone
 if [ -s "$WORK/php.log" ]; then cat "$WORK/php.log"; die 'PHP log is not empty'; fi
 ok 'no PHP notices'
 echo "$pass checks passed"

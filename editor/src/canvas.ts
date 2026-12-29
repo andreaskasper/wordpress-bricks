@@ -46,12 +46,12 @@ export class Canvas {
     return null;
   }
 
-  styles(root: Node[]) {
-    this.style.textContent = this.compiler.css(root);
+  styles(css: string) {
+    this.style.textContent = css;
   }
 
-  render(root: Node[]) {
-    this.styles(root);
+  render(root: Node[], css: string) {
+    this.styles(css);
     // Scripts parsed through a template never run.
     const template = this.doc.createElement('template');
     template.innerHTML = this.compiler.html(root, true);

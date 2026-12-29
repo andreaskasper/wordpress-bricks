@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { validUrl } from './clean';
 import type { Breakpoint, Definition, Fields, Node, Rule, Value, Values } from './compiler';
 import { styleKey } from './compiler';
-import { compiler, data, request, t, words } from './env';
+import { compiler, data, request, t, tokenValue, words, type Site, type Token } from './env';
 
 type Set = (value: Value | undefined, key: string) => void;
 
@@ -12,11 +12,11 @@ function Row({ label, id, children }: { label: string; id: string; children: Com
 }
 
 /** An input that hands on only valid values and shows when what it holds is not one. */
-function Checked({ id, value, placeholder, label, check, set }: { id?: string; value: string; placeholder?: string; label?: string; check: (v: string) => string | null; set: (v: string) => void }) {
+export function Checked({ id, value, placeholder, label, list, check, set }: { id?: string; list?: string; value: string; placeholder?: string; label?: string; check: (v: string) => string | null; set: (v: string) => void }) {
   const [draft, setDraft] = useState(value), active = useRef(false);
   useEffect(() => { if (!active.current) setDraft(value); }, [value]);
   const bad = draft.trim() !== '' && check(draft.trim()) === null;
-  return <input id={id} aria-label={label} value={draft} placeholder={placeholder} aria-invalid={bad} spellcheck={false}
+  return <input id={id} list={list} aria-label={label} value={draft} placeholder={placeholder} aria-invalid={bad} spellcheck={false}
     onFocus={() => { active.current = true; }}
     onBlur={() => { active.current = false; setDraft(value); }}
     onInput={(e) => { const v = e.currentTarget.value; setDraft(v); const ok = v.trim() === '' ? '' : check(v.trim()); if (ok !== null) set(ok); }} />;
@@ -24,8 +24,11 @@ function Checked({ id, value, placeholder, label, check, set }: { id?: string; v
 
 /* ---------- content ---------- */
 
+/** What people without the whole editor may change. The server checks the same list. */
+const simple = ['text', 'inline', 'rich', 'link', 'url', 'image', 'icon', 'list'];
+
 export function Content({ node, def, set }: { node: Node; def: Definition; set: Set }) {
-  return <>{Object.entries(def.props).map(([name, rule]) => <Field key={name} name={name} rule={rule} value={node.props[name]} set={(v, k) => set(v === undefined ? undefined : v, `${name} ${k}`)} />)}</>;
+  return <>{Object.entries(def.props).filter(([, rule]) => data.full || simple.includes(rule.kind)).map(([name, rule]) => <Field key={name} name={name} rule={rule} value={node.props[name]} set={(v, k) => set(v === undefined ? undefined : v, `${name} ${k}`)} />)}</>;
 }
 
 function Field({ name, rule, value, set }: { name: string; rule: Rule; value: Value | undefined; set: Set }) {
@@ -163,7 +166,7 @@ export function styleValue(name: string, value: string): string | null {
   return /^-?[0-9]+([.,][0-9]+)?$/.test(value) && compiler.validStyle(name, px) ? px : null;
 }
 
-export function Design({ node, def, breakpoint, set }: { node: Node; def: Definition; breakpoint: Breakpoint; set: (key: string, changes: Record<string, string>) => void }) {
+export function Design({ node, def, breakpoint, site, set }: { node: Pick<Node, 'styles'>; def: Pick<Definition, 'styles' | 'base'>; breakpoint: Breakpoint; site: Site; set: (key: string, changes: Record<string, string>) => void }) {
   const parts = Object.keys(def.styles);
   const [chosen, setPart] = useState(''), [state, setState] = useState('');
   const part = parts.includes(chosen) ? chosen : parts[0] ?? '';
@@ -184,24 +187,46 @@ export function Design({ node, def, breakpoint, set }: { node: Node; def: Defini
   if (rest.length) groups[0]?.[1].push(...rest);
   const put = (changes: Record<string, string>) => set(key, changes);
   return <>
+    <datalist id="sizes">{site.sizes.map((s) => <option value={tokenValue('sizes', s.id)}>{t(s.name)}</option>)}</datalist>
+    <Fonts site={site} />
     {parts.length > 1 ? <div class="buttons" role="group" aria-label={t('Part')}>{parts.map((p) => <button aria-pressed={p === part} onClick={() => setPart(p)}>{p ? words(p) : t('Whole element')}</button>)}</div> : null}
     <div class="buttons" role="group" aria-label={t('State')}><button aria-pressed={!state} onClick={() => setState('')}>{t('Normal')}</button><button aria-pressed={state === 'hover'} onClick={() => setState('hover')}>{t('On hover')}</button></div>
     {groups.filter(([, list]) => list.length).map(([title, list]) => <details key={title} open={title !== titles.place || list.some((p) => own[p])}><summary>{t(title)}</summary>
       {list.map((name) => {
         const side = /^(margin|padding|border)-(top|right|bottom|left)(-width)?$/.exec(name);
         if (side) return side[2] === 'top' ? <Sides key={name + key} kind={side[1]} end={side[3] ?? ''} own={own} inherited={inherited} put={put} /> : null;
-        return <Style key={name + key} name={name} value={own[name] ?? ''} inherited={inherited(name)} set={(v) => put({ [name]: v })} />;
+        return <Style key={name + key} name={name} value={own[name] ?? ''} inherited={inherited(name)} site={site} set={(v) => put({ [name]: v })} />;
       })}</details>)}
   </>;
 }
 
-function Style({ name, value, inherited, set }: { name: string; value: string; inherited: string; set: (v: string) => void }) {
+/** Fonts to choose from: those of the website, installed ones and what every device has. */
+export function Fonts({ site, own = true }: { site: Site; own?: boolean }) {
+  return <datalist id={own ? 'fonts' : 'families'}>{own ? site.fonts.map((f) => <option value={tokenValue('fonts', f.id)}>{t(f.name)}</option>) : null}
+    {data.fonts.map((f) => <option value={`"${f}", sans-serif`}>{f}</option>)}
+    {['system-ui, sans-serif', 'Georgia, serif', 'ui-monospace, monospace'].map((f) => <option value={f} />)}</datalist>;
+}
+
+const groupOf: Record<string, 'colors' | 'fonts' | 'sizes'> = { color: 'colors', font: 'fonts', length: 'sizes', lengthauto: 'sizes', lengthnone: 'sizes', spacing: 'sizes' };
+
+export function Color({ value, label, set }: { value: string; label: string; set: (v: string) => void }) {
+  const hex = /^#[0-9a-f]{6}/i.test(value) ? value.slice(0, 7) : /^#[0-9a-f]{3,4}$/i.test(value) ? `#${[...value.slice(1, 4)].map((c) => c + c).join('')}` : '#000000';
+  return <input type="color" aria-label={label} class={value ? '' : 'unset'} value={hex} onInput={(e) => set(e.currentTarget.value)} />;
+}
+
+function Style({ name, value, inherited, site, set }: { name: string; value: string; inherited: string; site: Site; set: (v: string) => void }) {
   const id = useId(), rule = data.definition.rules[name], kind = data.definition.kinds[name];
   if (Array.isArray(rule)) return <Row label={words(name)} id={id}><select id={id} value={value} onChange={(e) => set(e.currentTarget.value)}><option value="">{inherited ? `(${inherited})` : '–'}</option>{rule.map((v) => <option value={v}>{v}</option>)}</select></Row>;
-  const field = <Checked id={id} value={value} placeholder={inherited} check={(v) => styleValue(name, v)} set={set} />;
+  const group = groupOf[kind], list = group ? site[group] : [];
+  const find = (v: string): Token | undefined => list.find((token) => tokenValue(group, token.id) === v);
+  const token = find(value);
+  // A value of the website is shown by its name. It follows when the website changes.
+  if (token) return <Row label={words(name)} id={id}><button id={id} class="token" title={t('Remove')} onClick={() => set('')}>{group === 'colors' ? <i style={{ background: token.value }} /> : null}<span>{t(token.name)}</span> ×</button></Row>;
+  const field = <Checked id={id} value={value} list={group === 'fonts' ? 'fonts' : group === 'sizes' ? 'sizes' : undefined} placeholder={find(inherited) ? t(find(inherited)!.name) : inherited} check={(v) => styleValue(name, v)} set={set} />;
   if (kind !== 'color') return <Row label={words(name)} id={id}>{field}</Row>;
-  const shown = value || inherited, hex = /^#[0-9a-f]{6}/i.test(shown) ? shown.slice(0, 7) : /^#[0-9a-f]{3,4}$/i.test(shown) ? `#${[...shown.slice(1, 4)].map((c) => c + c).join('')}` : '#000000';
-  return <Row label={words(name)} id={id}><span class="color"><input type="color" aria-label={t('Pick a color')} class={shown ? '' : 'unset'} value={hex} onInput={(e) => set(e.currentTarget.value)} />{field}</span></Row>;
+  const shown = value || find(inherited)?.value || inherited;
+  return <><Row label={words(name)} id={id}><span class="color"><Color value={shown} label={t('Pick a color')} set={set} />{field}</span></Row>
+    {list.length ? <div class="swatches" role="group" aria-label={t('Colors of the website')}>{list.map((c) => <button title={t(c.name)} aria-label={t(c.name)} style={{ background: c.value }} onClick={() => set(tokenValue('colors', c.id))} />)}</div> : null}</>;
 }
 
 function Sides({ kind, end, own, inherited, put }: { kind: string; end: string; own: Record<string, string>; inherited: (name: string) => string; put: (changes: Record<string, string>) => void }) {
@@ -210,7 +235,7 @@ function Sides({ kind, end, own, inherited, put }: { kind: string; end: string; 
   const label = words(`${kind}${end}`);
   return <div class="sides" role="group" aria-label={label}><span>{label}</span>
     <button class="link" aria-pressed={linked} title={t('Same on all sides')} aria-label={t('Same on all sides')} onClick={() => setLinked(!linked)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 9l2-2M6 5l1.5-1.5a2.5 2.5 0 013.5 3.5L9.500 8.500M10 11l-1.500 1.500A2.500 2.500 0 015 9l1.500-1.500" /></svg></button>
-    {names.map((name, i) => <Checked key={name} label={`${label}: ${words(sides[i])}`} value={values[i]} placeholder={inherited(name) || words(sides[i])} check={(v) => styleValue(name, v)} set={(v) => put(linked ? Object.fromEntries(names.map((n) => [n, v])) : { [name]: v })} />)}
+    {names.map((name, i) => <Checked key={name} label={`${label}: ${words(sides[i])}`} value={values[i]} list="sizes" placeholder={inherited(name) || words(sides[i])} check={(v) => styleValue(name, v)} set={(v) => put(linked ? Object.fromEntries(names.map((n) => [n, v])) : { [name]: v })} />)}
   </div>;
 }
 

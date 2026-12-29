@@ -10,8 +10,8 @@ import { join } from 'node:path';
 const dir = mkdtempSync(join(tmpdir(), 'gwb-'));
 buildSync({ entryPoints: ['editor/src/compiler.ts'], bundle: true, format: 'esm', outfile: join(dir, 'compiler.mjs') });
 const { Compiler } = await import(join(dir, 'compiler.mjs'));
-const php = (trees) => {
-  writeFileSync(join(dir, 'in.json'), JSON.stringify(trees));
+const php = (trees, classes = []) => {
+  writeFileSync(join(dir, 'in.json'), JSON.stringify({ trees, classes }));
   return JSON.parse(execFileSync('php', ['tests/golden/run.php', join(dir, 'in.json')], { maxBuffer: 1 << 28 }));
 };
 
@@ -37,7 +37,7 @@ const make = (rule) => {
   if (rule.kind === 'image') return rnd(4) ? { url: pick(urls), alt: pick(texts), width: pick(['10', 'x']), srcset: pick(['https://a.b/c-300x200.jpg 300w, https://a.b/c.jpg 900w', 'javascript:x 1w', 'x" y']), sizes: '100vw' } : {};
   if (rule.kind === 'icon') return pick(['M1 2l3-4z', 'M0 0" onload="x', '<']);
   if (rule.kind === 'enum') return pick([...rule.values, 'script']);
-  return pick(rule.kind === 'url' ? urls : rule.kind === 'number' ? ['5', 'x'] : rule.kind === 'bool' ? ['1', '', 'x'] : texts);
+  return pick(rule.kind === 'url' ? urls : rule.kind === 'number' ? ['5', 'x', '0', '-3', '12a'] : rule.kind === 'bool' ? ['1', '', 'x'] : texts);
 };
 const props = (rules) => Object.fromEntries(Object.entries(rules).filter(() => rnd(2)).map(([name, rule]) => [name, make(rule)]));
 
@@ -61,13 +61,21 @@ const node = (depth) => {
   };
 };
 const trees = [[], ...Array.from({ length: 400 }, () => Array.from({ length: 1 + rnd(3) }, () => node(0)))];
-const { trees: results } = php(trees);
+const classes = Array.from({ length: 60 }, (_, i) => ({ name: `class-${i}`, styles: Object.fromEntries(['base', 'base:hover', 'md', 'sm', 'sm:hover', 'item/base'].filter(() => rnd(3)).map((key) =>
+  [key, Object.fromEntries(Object.entries(definitions.rules).filter(() => !rnd(8)).map(([name, rule]) => [name, Array.isArray(rule) ? pick(rule) : pick(rnd(4) ? values.good : values.bad)]))])) }));
+const { trees: results, ...site } = php(trees, classes);
 
 test('PHP and TypeScript return the same HTML and CSS', () => {
   results.forEach((result, i) => {
     assert.equal(compiler.html(result.root), result.html, `HTML of tree ${i}`);
     assert.equal(compiler.css(result.root), result.css, `CSS of tree ${i}`);
   });
+});
+
+test('PHP and TypeScript return the same CSS for classes', () => {
+  assert.equal(compiler.classesCss(site.classes), site.site);
+  for (const text of [':root .class-1.class-1', '@media (max-width:767px)', ':hover{']) assert.ok(site.site.includes(text), text);
+  for (const bad of values.bad) assert.ok(!site.site.includes(`:${bad}`), bad);
 });
 
 test('both languages accept the same style values', () => {
@@ -85,7 +93,9 @@ test('the trees cover the whole format and nothing dangerous gets through', () =
   for (const text of ['@media (max-width:767px)', ':hover{', ' .gp-item{', '.gwb-test-list.gwb-test-list .gp-item{display:flex}', 'clamp(', 'url("/b.jpg")', 'repeat(auto-fit']) assert.ok(css.includes(text), text);
   assert.doesNotMatch(html, /(href|src)="[^"]*(script:|data:)/i);
   assert.match(html, / class="[^"]*\bcard/);
-  assert.doesNotMatch(html, /<!--|onload="x|javascript:x/);
+  assert.match(html, /<!-- wp:gwb\/part {"id":5} \/-->/);
+  assert.ok(site.parts.some((ids) => ids.includes(5)));
+  assert.doesNotMatch(html.replace(/<!-- wp:gwb\/part {"id":\d+} \/-->/g, ''), /<!--|onload="x|javascript:x/);
   for (const bad of values.bad) assert.ok(!css.includes(`:${bad}`), bad);
   assert.equal((css.match(/{/g) ?? []).length, (css.match(/}/g) ?? []).length);
 });

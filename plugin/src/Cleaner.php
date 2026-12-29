@@ -53,7 +53,7 @@ final class Cleaner {
 				'type'   => $node['type'],
 				// An element whose plugin is switched off keeps its values, but they are never printed.
 				'props'  => $def ? $this->props( $def['props'], $props ) : $this->unknown( $props ),
-				'styles' => $def ? $this->styles( $def['styles'], $style ) : $this->unknown( $style ),
+				'styles' => $def ? self::styles( $this->elements, $def['styles'], $style ) : $this->unknown( $style ),
 			];
 			if ( is_string( $node['name'] ?? null ) && '' !== $node['name'] ) {
 				$clean['name'] = mb_substr( self::text( $node['name'] ), 0, 100 );
@@ -125,7 +125,7 @@ final class Cleaner {
 	 * @param array<mixed>                $values
 	 * @return array<string, array<string, string>>
 	 */
-	private function styles( array $parts, array $values ): array {
+	public static function styles( Elements $elements, array $parts, array $values ): array {
 		$out = [];
 		foreach ( $parts as $part => $properties ) {
 			foreach ( Elements::BREAKPOINTS as $breakpoint => $_ ) {
@@ -133,7 +133,7 @@ final class Cleaner {
 					$key = Compiler::style_key( $part, $breakpoint, $state );
 					foreach ( $properties as $property ) {
 						$value = $values[ $key ][ $property ] ?? null;
-						if ( is_string( $value ) && $this->elements->valid_style( $property, $value ) ) {
+						if ( is_string( $value ) && $elements->valid_style( $property, $value ) ) {
 							$out[ $key ][ $property ] = $value;
 						}
 					}

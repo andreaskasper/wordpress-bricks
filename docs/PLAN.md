@@ -207,8 +207,9 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.
 - [x] **M4 Grundelemente.** Container, Raster und die Elemente aus der Tabelle, dazu Icon und Social Icons.
       Das Formular kommt ganz in M7: Ohne Versand wäre es auf einer Website nur eine Falle.
-- [ ] **M5 Gestaltung.** Globale Stile, Klassen, Bildschirmgrößen, wiederverwendbare
-      Abschnitte, einfache Ansicht für Kunden. Danach erste Vorabversion.
+- [x] **M5 Gestaltung.** Farben, Schriften, Größen und Klassen für die ganze Website,
+      wiederverwendbare Abschnitte, einfache Ansicht für Kunden. Schriften kommen aus der
+      Schriftbibliothek von WordPress und damit vom eigenen Server.
 - [ ] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
       Archive, dynamische Felder, Beitragslisten. Theme fertig.
 - [ ] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.

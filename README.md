@@ -7,8 +7,9 @@ builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
 > **Status: early development.** Pages can be built in the visual editor with 16
-> elements, from containers and grids to videos and icons. Colors and fonts for the whole
-> site, headers and footers, forms and the shop follow, see the
+> elements, from containers and grids to videos and icons. Colors, fonts, sizes and classes
+> apply to the whole site, sections can be reused on many pages, and clients get a simple
+> view for texts and images. Headers and footers, forms and the shop follow, see the
 > [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
 >

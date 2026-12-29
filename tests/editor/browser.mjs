@@ -240,6 +240,85 @@ await test('all elements work and look the same when published', async () => {
   assert.equal(await visitor.evaluate(() => document.documentElement.scrollWidth), 390);
   if (shots) await visitor.screenshot({ path: `${shots}/elements-phone.png`, fullPage: true });
 });
+await test('design of the website, classes and sections', async () => {
+  const before = (await api('/gwb/v1/design')), made = [];
+  const styled = await create({ title: 'Design', status: 'publish' });
+  try {
+    await edit(page, styled);
+    await add('Container'); await add('Heading'); await add('Text');
+    await page.getByRole('button', { name: 'Design of the website' }).click();
+    await page.locator('aside').getByRole('button', { name: 'Add color' }).click();
+    await page.keyboard.type('Brand');
+    await page.locator('aside').getByLabel(/^(New|Brand): Value/).fill('#0000ff');
+    await shot('site');
+    await page.getByRole('button', { name: 'Design of the website' }).click();
+    await canvas.locator('h2').click();
+    await page.locator('.tabs button').nth(1).click();
+    await page.locator('aside').getByLabel('Class', { exact: true }).fill('loud');
+    await page.locator('aside').getByRole('button', { name: 'Add class' }).click();
+    await page.locator('aside .row:has(label:text-is("Color")) + .swatches').getByRole('button', { name: 'Brand' }).click();
+    const color = (where, what) => where.locator(what).first().evaluate((e) => getComputedStyle(e).color);
+    assert.equal(await color(canvas, 'h2.loud'), 'rgb(0, 0, 255)');
+    await shot('class');
+    await page.locator('aside').getByRole('button', { name: 'This element' }).click();
+    await field('Color').fill('#00ff00');
+    await page.waitForTimeout(150);
+    assert.equal(await color(canvas, 'h2.loud'), 'rgb(0, 255, 0)', 'the element wins against its class');
+    await field('Color').fill('');
+    await page.locator('nav [data-row]').first().click();
+    await page.locator('aside').getByRole('button', { name: 'Save as section' }).click();
+    await page.locator('#part-name').fill('Hero');
+    await page.locator('dialog').getByRole('button', { name: 'Save as section' }).click();
+    await output('Saved as section');
+    assert.deepEqual(await rows(), ['Hero']);
+    await page.keyboard.press('Control+s');
+    await output('Saved');
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto(`${url}/?page_id=${styled}`);
+    assert.equal(await color(visitor, 'h2.loud'), 'rgb(0, 0, 255)');
+    const [opened] = await Promise.all([context.waitForEvent('page'), page.locator('aside').getByRole('link', { name: 'Edit section' }).click()]);
+    watch(opened);
+    await opened.frameLocator('iframe').locator('h2').dblclick();
+    await opened.keyboard.type('Everywhere'); await opened.keyboard.press('Escape'); await opened.keyboard.press('Control+s');
+    await output('Saved', opened);
+    await opened.close();
+    await visitor.reload();
+    assert.equal(await visitor.locator('h2.loud').innerText(), 'Everywhere');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await canvas.getByText('Everywhere').waitFor();
+    await page.locator('nav [data-row]').first().click();
+    await page.locator('aside').getByRole('button', { name: 'Turn into a copy' }).click();
+    assert.deepEqual(await rows(), ['Container', 'Everywhere', 'Text']);
+    await page.keyboard.press('Control+z');
+    assert.deepEqual(await rows(), ['Hero']);
+  } finally {
+    for (const part of await api('/gwb/v1/parts')) if (part.title === 'Hero') pages.push(part.id);
+    const now = await api('/gwb/v1/design');
+    await api('/gwb/v1/design', 'POST', { design: before.design, version: now.version });
+  }
+});
+await test('clients change texts only', async () => {
+  const name = `client${Date.now()}`, person = await api('/wp/v2/users', 'POST', { username: name, email: `${name}@example.org`, password: name, roles: ['editor'], locale: 'en_US' });
+  const theirs = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const own = watch(await theirs.newPage());
+    await own.goto(`${url}/wp-login.php`);
+    await own.fill('#user_login', name); await own.fill('#user_pass', name);
+    await Promise.all([own.waitForURL(/wp-admin/), own.click('#wp-submit')]);
+    await edit(own, id);
+    const view = own.frameLocator('iframe');
+    assert.equal(await own.locator('.add, .tabs').count(), 0);
+    await view.locator('h2').first().dblclick();
+    await own.keyboard.type('By the client'); await own.keyboard.press('Escape');
+    const count = await own.locator('nav [data-row]').count();
+    await own.keyboard.press('Delete'); await own.keyboard.press('Control+d');
+    assert.equal(await own.locator('nav [data-row]').count(), count);
+    if (shots) await own.screenshot({ path: `${shots}/client.png` });
+    await own.keyboard.press('Control+s');
+    await output('Saved', own);
+    assert.match(JSON.stringify(await api(`/gwb/v1/pages/${id}`)), /By the client/);
+  } finally { await theirs.close(); await api(`/wp/v2/users/${person.id}&force=true&reassign=1`, 'DELETE'); }
+});
 await test('warns before replacing content of the WordPress editor', async () => {
   const old = await create({ title: 'Old', status: 'publish', content: '<!-- wp:paragraph --><p>Old text</p><!-- /wp:paragraph -->' });
   await edit(page, old);

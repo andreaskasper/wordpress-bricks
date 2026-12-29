@@ -1,0 +1,6 @@
+{
+  "type": "part",
+  "label": "Section",
+  "props": { "ref": { "label": "Section", "kind": "number" } },
+  "view": [{ "tag": "div" }]
+}

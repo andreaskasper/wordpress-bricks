@@ -83,9 +83,39 @@ export class Compiler {
    */
   html(nodes: Node[], mark = false): string {
     return nodes.map((node) => {
+      if (node.type === 'part') {
+        const ref = Number.parseInt(String(node.props.ref ?? '')) || 0, id = ` data-gwb-id="${node.id}"`;
+        if (!mark) return ref > 0 ? `<!-- wp:gwb/part {"id":${ref}} /-->` : '';
+        // Its first tag stands for the section in the editor. What is inside is changed in the section itself.
+        const inner = this.partHtml(ref);
+        return inner.startsWith('<') ? inner.replace(/^<[a-z0-9-]+/, (tag) => tag + id) : `<div${id}>${inner}</div>`;
+      }
       const def = this.elements.get(node.type);
       const html = def ? this.view(def.view, def.props, node.props, node, def, true, mark) : this.html(node.children ?? [], mark);
       return mark && def && !html ? `<div data-gwb-id="${node.id}"></div>` : html;
+    }).join('');
+  }
+
+  /** Trees of the reusable sections, so the editor can show them. */
+  parts = new Map<number, Node[]>();
+  private open = new Set<number>();
+
+  private partHtml(ref: number): string {
+    if (this.open.has(ref)) return '';
+    this.open.add(ref);
+    const html = this.html(this.parts.get(ref) ?? []).replace(/<!-- wp:gwb\/part {"id":(\d+)} \/-->/g, (_, id) => this.partHtml(Number(id)));
+    this.open.delete(ref);
+    return html;
+  }
+
+  /** Styles of the website's own classes. */
+  classesCss(classes: { name: string; styles: Node['styles'] }[]): string {
+    return names.map((breakpoint) => {
+      const rules = classes.flatMap((c) => states.map((state) => {
+        const set = c.styles[styleKey('', breakpoint, state)];
+        return set && Object.keys(set).length ? `:root ${selector(c.name, '', state)}{${declarations(Object.keys(this.rules), set)}}` : '';
+      })).join('');
+      return rules && breakpoints[breakpoint] ? `@media ${breakpoints[breakpoint]}{${rules}}` : rules;
     }).join('');
   }
 
@@ -98,7 +128,7 @@ export class Compiler {
         types.add(def);
         for (const breakpoint of names) for (const [part, properties] of Object.entries(def.styles)) for (const state of states) {
           const set = node.styles[styleKey(part, breakpoint, state)];
-          if (set && Object.keys(set).length) rules[breakpoint] += `${selector(`g-${node.id}`, part, state)}{${declarations(properties, set)}}`;
+          if (set && Object.keys(set).length) rules[breakpoint] += `:root ${selector(`g-${node.id}`, part, state)}{${declarations(properties, set)}}`;
         }
       }
       walk(node.children ?? []);

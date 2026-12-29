@@ -1,6 +1,6 @@
 <?php
 /** Runs inside WordPress through "wp eval-file". Prints one line per check. */
-use Goo1\Builder\{Elements, Pages};
+use Goo1\Builder\{Access, Design, Elements, Pages, Parts};
 
 $fail  = 0;
 $check = function ( string $name, mixed $got, mixed $want = true ) use ( &$fail ): void {
@@ -18,6 +18,8 @@ $heading = fn( string $text, string $color = '#123456' ) => [ 'id' => 'abc123', 
 $dir     = wp_upload_dir()['basedir'] . '/gwb/';
 $tree    = fn( int $id ) => get_posts( [ 'post_type' => 'gwb_doc', 'post_parent' => $id, 'post_status' => 'any' ] )[0] ?? null;
 
+// Roles that may use the whole editor, like the setting allows.
+update_option( Access::ROLES, [ 'contributor', 'author' ] );
 wp_set_current_user( 1 );
 $id = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Built', 'post_author' => 1 ] );
 $check( 'a new page loads empty', $call( 'GET', $id )->get_data(), [ 'root' => [], 'version' => '', 'draft' => null ] );
@@ -27,7 +29,7 @@ $check( 'the stored tree is the returned one', $call( 'GET', $id )->get_data()['
 $check( 'the content holds the HTML', str_contains( get_post( $id )->post_content, $first['html'] ) );
 $file = fn() => preg_match( '/"css":"([^"]+)"/', get_post( $id )->post_content, $m ) ? $m[1] : '';
 $old  = $file();
-$check( 'the stylesheet exists', file_get_contents( "$dir$old.css" ), '.g-abc123.g-abc123{color:#123456}' );
+$check( 'the stylesheet exists', file_get_contents( "$dir$old.css" ), ':root .g-abc123.g-abc123{color:#123456}' );
 
 $check( 'an outdated change is refused', $call( 'POST', $id, [ 'version' => 'somethingold', 'root' => [] ] )->get_status(), 409 );
 touch( "$dir$old.css", time() - YEAR_IN_SECONDS );
@@ -118,6 +120,77 @@ $call( 'POST', $gone, [ 'version' => '', 'root' => [ $heading( 'x' ) ] ] );
 wp_delete_post( $gone, true );
 $check( 'deleting a page removes its tree and files', [ $tree( $gone ), glob( "$dir$gone-*" ) ], [ null, [] ] );
 
+// design of the website
+$rest = function ( string $method, string $path, array $body = [] ): WP_REST_Response {
+	$request = new WP_REST_Request( $method, "/gwb/v1/$path" );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_body( wp_json_encode( $body ) );
+	return rest_do_request( $request );
+};
+$design                     = Design::load();
+$given                      = json_decode( (string) wp_json_encode( $design['design'] ), true );
+$given['colors'][0]['value'] = '#101010';
+$given['colors'][]          = [ 'id' => 'brand', 'name' => 'Brand', 'value' => '#ff0000' ];
+$given['colors'][]          = [ 'id' => 'bad', 'name' => 'Bad', 'value' => 'red}body{display:none' ];
+$given['classes'][]         = [ 'name' => 'card', 'styles' => [ 'base' => [ 'color' => 'var(--gwb-color-brand)' ], 'md:hover' => [ 'color' => 'evil;' ] ] ];
+$given['classes'][]         = [ 'name' => 'a b{', 'styles' => [] ];
+$given['css']               = '.x{color:red}</style><script>alert(1)</script>.a>.b{c:d}';
+$stored                     = $rest( 'POST', 'design', [ 'design' => $given, 'version' => $design['version'] ] )->get_data();
+$css                        = (string) file_get_contents( $dir . get_option( 'gwb_design_css' ) . '.css' );
+$check( 'colors and classes are in the stylesheet', str_contains( $css, '--gwb-color-text:#101010' ) && str_contains( $css, ':root .card.card{color:var(--gwb-color-brand)}' ) );
+$check( 'dangerous values are left out', preg_match( '~display:none|evil|a b|</|<s~', $css ), 0 );
+$check( 'own CSS keeps its child selectors', str_contains( $css, '.a>.b{c:d}' ) );
+$check( 'an outdated design is refused', $rest( 'POST', 'design', [ 'design' => $given, 'version' => $design['version'] ] )->get_status(), 409 );
+$check( 'the design comes back as JSON objects', str_contains( (string) wp_json_encode( $rest( 'GET', 'design' )->get_data() ), '"name":"card"' ) );
+$fonts = fn() => str_contains( (string) file_get_contents( $dir . get_option( 'gwb_design_css' ) . '.css' ), '@font-face{font-family:"Inter";src:url("https://example.org/inter.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}' );
+$face  = wp_insert_post( wp_slash( [ 'post_type' => 'wp_font_face', 'post_status' => 'publish', 'post_title' => 'Inter', 'post_content' => (string) wp_json_encode( [ 'fontFamily' => 'Inter', 'fontStyle' => 'normal', 'fontWeight' => '400', 'src' => 'https://example.org/inter.woff2' ] ) ] ) );
+$check( 'an installed font is added', $fonts() );
+wp_delete_post( $face, true );
+$check( 'a removed font is taken out', $fonts(), false );
+$sub( 'POST', $page, 'draft', [ 'root' => [ $heading( 'x' ) ], 'design' => $given, 'design_version' => $stored['version'] ] );
+$check( 'unsaved design changes are kept', is_array( Design::draft() ) );
+$sub( 'DELETE', $page, 'draft' );
+$check( 'and thrown away with the draft', Design::draft(), null );
+
+// reusable sections
+$part = $rest( 'POST', 'parts', [ 'title' => 'Call to action', 'root' => [ [ 'id' => 'parta1', 'type' => 'heading', 'props' => [ 'text' => 'Shared' ], 'styles' => [ 'base' => [ 'color' => '#abcdef' ] ] ] ] ] )->get_data();
+$ref  = fn( int $id ) => [ 'type' => 'part', 'props' => [ 'ref' => (string) $id ] ];
+$uses = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Uses' ] );
+$call( 'POST', $uses, [ 'version' => '', 'root' => [ [ 'type' => 'container', 'children' => [ $ref( $part['id'] ) ] ] ] ] );
+$show = fn() => apply_filters( 'the_content', get_post( $uses )->post_content );
+$check( 'a page shows its section', str_contains( $show(), 'g-parta1">Shared</h2>' ) );
+$state = $call( 'GET', $part['id'] )->get_data();
+$call( 'POST', $part['id'], [ 'version' => $state['version'], 'root' => [ [ 'id' => 'parta1', 'type' => 'heading', 'props' => [ 'text' => 'Changed' ], 'styles' => [ 'base' => [ 'color' => '#abcdef' ] ] ], $ref( $part['id'] ) ] ] );
+$check( 'a change shows on the page, a section in itself does not hang', substr_count( $show(), 'Changed' ), 1 );
+wp_update_post( [ 'ID' => $part['id'], 'post_status' => 'draft' ] );
+$check( 'a section that is not public shows nothing', str_contains( $show(), 'Changed' ), false );
+wp_publish_post( $part['id'] );
+
+// people who only change texts
+$simple = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Simple' ] );
+$plan   = [ [ 'id' => 'outer1', 'type' => 'container', 'props' => [ 'tag' => 'section' ], 'styles' => [ 'base' => [ 'color' => '#111111' ] ], 'children' => [ $heading( 'Before' ), [ 'id' => 'icon01', 'type' => 'icon', 'props' => [ 'icon' => 'M1 1h2z' ] ], [ 'id' => 'code01', 'type' => 'html', 'props' => [ 'html' => '<script>ok()</script>' ] ] ] ] ];
+$state  = $call( 'POST', $simple, [ 'version' => '', 'root' => $plan ] )->get_data();
+wp_set_current_user( $editor );
+$hers                                   = $plan;
+$hers[0]['props']['tag']                = 'footer';
+$hers[0]['styles']['base']['color']     = '#ffffff';
+$hers[0]['children'][0]['props']['text'] = 'After';
+$hers[0]['children'][0]['props']['level'] = 'h1';
+$hers[0]['children'][2]['props']['html'] = '<script>evil()</script>';
+$hers[]                                 = $heading( 'New' );
+$after = $call( 'POST', $simple, [ 'version' => $state['version'], 'root' => $hers ] )->get_data();
+$check( 'only texts change for them', $after['html'] ?? $after, str_replace( 'Before', 'After', $state['html'] ) );
+$check( 'and the design stays', $after['css'] ?? $after, $state['css'] );
+$check( 'the code of others stays on the page', str_contains( get_post( $simple )->post_content, '<script>ok()</script>' ) );
+$sub( 'POST', $simple, 'draft', [ 'root' => $hers, 'design' => $given, 'design_version' => $stored['version'] ] );
+$check( 'they keep no design changes', get_user_meta( $editor, 'gwb_design_draft', true ), '' );
+$check( 'they cannot change the design or add sections', [ $rest( 'POST', 'design', [ 'design' => $given, 'version' => '' ] )->get_status(), $rest( 'POST', 'parts', [ 'title' => 'x', 'root' => [] ] )->get_status() ], [ 403, 403 ] );
+$empty = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Empty', 'post_author' => $editor ] );
+$check( 'they cannot start a new page with the builder', $call( 'GET', $empty )->get_status(), 403 );
+wp_update_post( [ 'ID' => $simple, 'post_title' => 'Quick edit' ] );
+$check( 'quick edit keeps the page as it was', str_contains( get_post( $simple )->post_content, '<path d="M1 1h2z">' ) && str_contains( get_post( $simple )->post_content, 'ok()' ) );
+wp_set_current_user( 1 );
+
 // a realistic page for the performance limits: 40 sections with 8 elements each
 $sections = [];
 for ( $i = 0; $i < 40; $i++ ) {
@@ -140,5 +213,5 @@ $gzip = strlen( (string) gzencode( $result['css'], 6 ) );
 $check( "the stylesheet of 363 elements stays under 15 KB ($gzip bytes)", $gzip < 15 * 1024 );
 $check( 'one HTML tag per element, no wrappers', preg_match_all( '/<(div|h2|a|p)\b/', $result['html'] ), 40 * 11 + 1 );
 $plain = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Large', 'post_content' => wp_slash( "<!-- wp:html -->\n{$result['html']}\n<!-- /wp:html -->" ) ] );
-file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain" );
+file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']}" );
 exit( $fail ? 1 : 0 );

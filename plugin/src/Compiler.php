@@ -17,6 +17,12 @@ final class Compiler {
 	public function html( array $nodes ): string {
 		$html = '';
 		foreach ( $nodes as $node ) {
+			if ( 'part' === $node['type'] ) {
+				// Printed on every request, so a change of the section shows on all pages.
+				$ref   = (int) ( $node['props']['ref'] ?? 0 );
+				$html .= $ref > 0 ? "<!-- wp:gwb/part {\"id\":$ref} /-->" : '';
+				continue;
+			}
 			$def = $this->elements->find( $node['type'] );
 			// The plugin of an unknown element may be switched off. Its content still counts.
 			$html .= $def ? $this->view( $def['view'], $def['props'], $node['props'], $node, $def, true ) : $this->html( $node['children'] ?? [] );
@@ -45,6 +51,44 @@ final class Compiler {
 			}
 		}
 		return $css;
+	}
+
+	/**
+	 * Styles of the website's own classes. They win against the basics of an element
+	 * and lose against its own styles, which come later with the same weight.
+	 *
+	 * @param list<array{name: string, styles: array<string, array<string, string>>}> $classes
+	 */
+	public function classes_css( array $classes ): string {
+		$css = '';
+		foreach ( Elements::BREAKPOINTS as $breakpoint => $media ) {
+			$rules = '';
+			foreach ( $classes as $class ) {
+				foreach ( Elements::STATES as $state ) {
+					$set = $class['styles'][ self::style_key( '', $breakpoint, $state ) ] ?? [];
+					if ( $set ) {
+						$rules .= ':root ' . self::selector( $class['name'], '', $state ) . '{' . self::declarations( $this->elements->properties(), $set ) . '}';
+					}
+				}
+			}
+			$css .= '' !== $rules && $media ? "@media $media{" . $rules . '}' : $rules;
+		}
+		return $css;
+	}
+
+	/**
+	 * Numbers of the sections used.
+	 *
+	 * @param array<int, array<string, mixed>> $nodes
+	 * @return list<int>
+	 */
+	public static function parts( array $nodes ): array {
+		$out = [];
+		foreach ( $nodes as $node ) {
+			$ref = 'part' === $node['type'] ? (int) ( $node['props']['ref'] ?? 0 ) : 0;
+			$out = [ ...$out, ...( $ref > 0 ? [ $ref ] : [] ), ...self::parts( $node['children'] ?? [] ) ];
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**
@@ -123,7 +167,7 @@ final class Compiler {
 						foreach ( Elements::STATES as $state ) {
 							$set = $node['styles'][ self::style_key( $part, $breakpoint, $state ) ] ?? [];
 							if ( $set ) {
-								$rules[ $breakpoint ] .= self::selector( "g-{$node['id']}", $part, $state ) . '{' . self::declarations( $properties, $set ) . '}';
+								$rules[ $breakpoint ] .= ":root " . self::selector( "g-{$node['id']}", $part, $state ) . '{' . self::declarations( $properties, $set ) . '}';
 							}
 						}
 					}

@@ -43,7 +43,7 @@ final class Elements {
 			$this->rules[ $name ] = is_array( $rule ) ? array_values( $rule ) : $patterns[ "<$rule>" ];
 		}
 		$this->groups = $styles['groups'];
-		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html' ] as $type ) {
+		foreach ( [ 'container', 'grid', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'video', 'icon', 'iconlist', 'iconbox', 'imagebox', 'social', 'shortcode', 'html', 'part' ] as $type ) {
 			$this->add( "$dir/$type.json" );
 		}
 	}
@@ -135,6 +135,11 @@ final class Elements {
 			'kinds'    => $this->kinds,
 			'groups'   => $this->groups,
 		];
+	}
+
+	/** @return list<string> Every style property, in the order it is printed. */
+	public function properties(): array {
+		return array_keys( $this->rules );
 	}
 
 	public function valid_style( string $property, string $value ): bool {

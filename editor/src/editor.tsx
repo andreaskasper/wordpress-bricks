@@ -4,9 +4,10 @@ import { Canvas, type Box } from './canvas';
 import { cleanPaste, holdsChildren } from './clean';
 import type { Breakpoint, Node, Value } from './compiler';
 import { startDrag, type Drop } from './drag';
-import { compiler, data, request, t, words } from './env';
+import { compiler, data, partsCss, request, siteCss, t, type Part, type Site } from './env';
 import { Content, Design } from './fields';
 import { useHistory } from './history';
+import { SitePanel } from './site';
 import { edit, find, insert, move, newId, placeFor, placeOf, remove, withNewIds, listOf, type Place } from './tree';
 import './editor.css';
 
@@ -15,7 +16,8 @@ const sizes: [Breakpoint, string, number][] = [['base', 'Desktop', 1280], ['md',
 const typesInto = (target: EventTarget | null) => !!(target as Element | null)?.closest?.('input:not([type=checkbox]):not([type=color]),textarea,select,dialog,[contenteditable]');
 /** Preact leaves numbers as they are. */
 const px = (values: Record<string, number>) => Object.fromEntries(Object.entries(values).map(([name, value]) => [name, `${value}px`]));
-const label = (node: Node) => {
+const label = (node: Node, parts: Part[]) => {
+  if (node.type === 'part') return parts.find((p) => p.id === Number(node.props.ref))?.title ?? t('Section');
   const def = compiler.elements.get(node.type);
   if (node.name) return node.name;
   const text = Object.entries(def?.props ?? {}).map(([name, rule]) => (['text', 'inline', 'rich'].includes(rule.kind) && !node.children ? node.props[name] ?? rule.default : '')).find((v) => typeof v === 'string' && v) as string | undefined;
@@ -23,49 +25,103 @@ const label = (node: Node) => {
 };
 
 function App() {
-  const tree = useHistory(data.page.root);
-  const root = tree.now;
+  const history = useHistory({ root: data.page.root, site: data.design.design });
+  const tree = { latest: () => history.latest().root };
+  const { root, site } = history.now;
+  const [siteOpen, setSiteOpen] = useState(false), [target, setTarget] = useState(''), [parts, setParts] = useState(data.parts), [naming, setNaming] = useState(false);
+  const siteVersion = useRef(data.design.version), siteSaved = useRef(data.design.design);
   const [selected, setSelected] = useState(''), [hovered, setHovered] = useState('');
   const [breakpoint, setBreakpoint] = useState<Breakpoint>('base');
   const [tab, setTab] = useState<'content' | 'design'>('content');
   const [title, setTitle] = useState(data.title), [status, setStatus] = useState(data.status);
   const [message, setMessage] = useState(''), [problem, setProblem] = useState<'' | 'conflict' | 'theme'>('');
   const [dirty, setDirty] = useState(false), [saving, setSaving] = useState(false);
-  const [draft, setDraft] = useState(data.page.draft), [locked, setLocked] = useState(data.lockedBy), [replaces, setReplaces] = useState(data.replaces);
+  const [draft, setDraft] = useState(data.page.draft || data.designDraft ? { root: data.page.draft?.root ?? data.page.root, time: data.page.draft?.time ?? '', site: data.designDraft ?? data.design.design } : null), [locked, setLocked] = useState(data.lockedBy), [replaces, setReplaces] = useState(data.replaces);
   const [drop, setDrop] = useState<Drop | null>(null), [typing, setTyping] = useState('');
   const [canvas, setCanvas] = useState<Canvas | null>(null), [layout, setLayout] = useState(0);
   const [space, setSpace] = useState({ width: 1280, height: 800 });
   const frame = useRef<HTMLIFrameElement>(null), stage = useRef<HTMLDivElement>(null);
-  const version = useRef(data.page.version), stored = useRef(data.page.root);
+  const version = useRef(data.page.version), stored = useRef(history.now);
 
   const node = find(root, selected), def = node && compiler.elements.get(node.type);
 
-  function change(next: Node[], key = '') { if (next !== tree.latest()) { tree.change(next, key); setDirty(true); setMessage(''); } }
+  function update(next: typeof history.now, key = '') { history.change(next, key); setDirty(true); setMessage(''); }
+  function change(next: Node[], key = '') { if (next !== tree.latest()) update({ ...history.latest(), root: next }, key); }
+  const changeSite = (next: Site, key = '') => update({ ...history.latest(), site: next }, key);
   const setProp = (name: string, value: Value | undefined, key: string) => change(edit(tree.latest(), selected, (n) => {
     const props = { ...n.props };
     if (value === undefined) delete props[name]; else props[name] = value;
     return { ...n, props };
   }), key.endsWith(' ') ? '' : `${selected} ${key}`);
-  const setStyle = (key: string, changes: Record<string, string>) => change(edit(tree.latest(), selected, (n) => {
-    const set = { ...n.styles[key] }, styles = { ...n.styles };
+  const withStyle = (before: Node['styles'], key: string, changes: Record<string, string>) => {
+    const set = { ...before[key] }, styles = { ...before };
     for (const [name, value] of Object.entries(changes)) if (value) set[name] = value; else delete set[name];
     if (Object.keys(set).length) styles[key] = set; else delete styles[key];
-    return { ...n, styles };
-  }), `${selected} ${key} ${Object.keys(changes)[0]}`);
+    return styles;
+  };
+  /** The class whose design is being changed, or nothing for the element itself. */
+  const styled = target && node?.classes?.includes(target) ? target : '';
+  function setStyle(key: string, changes: Record<string, string>) {
+    const step = `${styled || selected} ${key} ${Object.keys(changes)[0]}`;
+    if (!styled) { change(edit(tree.latest(), selected, (n) => ({ ...n, styles: withStyle(n.styles, key, changes) })), step); return; }
+    const { classes, ...rest } = history.latest().site, known = classes.some((c) => c.name === styled) ? classes : [...classes, { name: styled, styles: {} }];
+    changeSite({ ...rest, classes: known.map((c) => (c.name === styled ? { ...c, styles: withStyle(c.styles, key, changes) } : c)) }, step);
+  }
+  const setClasses = (classes: string[]) => change(edit(tree.latest(), selected, (n) => ({ ...n, classes: classes.length ? classes : undefined })));
 
   /* ---------- actions ---------- */
 
+  function addPart(part: Part, place = placeFor(tree.latest(), selected)) {
+    const added = { ...create('part'), props: { ref: String(part.id) } };
+    change(insert(tree.latest(), [added], place));
+    select(added.id);
+  }
+  // Sections are edited in another tab. Show their new state when somebody comes back.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== 'visible' || !compiler.parts.size) return;
+      request<Part[]>(`${data.site}/parts`).then((list) => {
+        compiler.parts = new Map(list.map((part) => [part.id, part.root]));
+        setParts(list);
+      }, () => {});
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
+  /** Turns the selected element into a section and leaves a reference to it. */
+  async function saveAsPart(title: string) {
+    const now = tree.latest(), source = find(now, selected), id = selected;
+    setNaming(false);
+    if (!title || !source) return;
+    try {
+      // New ids, because undo brings the original back next to the section.
+      const part = await request<Part>(`${data.site}/parts`, 'POST', { title, root: withNewIds([source]) });
+      compiler.parts.set(part.id, part.root);
+      setParts((list) => [...list, part].sort((a, b) => a.title.localeCompare(b.title)));
+      const added = { ...create('part'), props: { ref: String(part.id) } };
+      change(edit(tree.latest(), id, () => added));
+      setSelected(added.id);
+      setMessage(t('Saved as section'));
+    } catch (e) { setMessage((e as Error).message); }
+  }
+  /** Replaces a section with a copy that belongs to this page only. */
+  function detach() {
+    const now = tree.latest(), at = placeOf(now, selected)!, copy = withNewIds(compiler.parts.get(Number(node!.props.ref)) ?? []);
+    change(insert(remove(now, selected), copy, at));
+    setSelected(copy[0]?.id ?? '');
+  }
   const create = (type: string): Node => ({ id: newId(), type, props: {}, styles: compiler.elements.get(type)!.start ?? {}, ...(holdsChildren(compiler.elements.get(type)!.view) ? { children: [] } : {}) });
   function add(type: string, place = placeFor(tree.latest(), selected)) {
     const added = create(type);
     change(insert(tree.latest(), [added], place));
     select(added.id);
   }
-  function select(id: string) { setSelected(id); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
-  function drag(event: PointerEvent, id: string, type = '') {
+  function select(id: string) { setSelected(id); setSiteOpen(false); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
+  function drag(event: PointerEvent, id: string, type = '', part?: Part) {
+    if (!data.full) return;
     startDrag(event, {
       dragged: () => (id ? find(tree.latest(), id) : null), root: tree.latest, canvas: () => canvas, frame: () => frame.current, show: setDrop,
-      drop: (place: Place) => { if (type) add(type, place); else { change(move(tree.latest(), id, place)); setSelected(id); } },
+      drop: (place: Place) => { if (part) addPart(part, place); else if (type) add(type, place); else { change(move(tree.latest(), id, place)); setSelected(id); } },
     });
   }
   function erase() {
@@ -87,22 +143,30 @@ function App() {
     if (!at || at.index + by < 0 || at.index + by >= listOf(now, at.parent)!.length) return;
     change(move(now, selected, { parent: at.parent, index: at.index + (by > 0 ? 2 : -1) }));
   }
-  function step(way: 'undo' | 'redo') { tree[way](); setDirty(true); setMessage(''); }
+  function step(way: 'undo' | 'redo') { history[way](); setDirty(true); setMessage(''); }
 
   async function save(options: { publish?: boolean; overwrite?: boolean } = {}) {
     if (saving) return;
-    const sent = tree.latest();
+    const sent = history.latest();
     setSaving(true); setProblem(''); setMessage(t('Saving…'));
     try {
       if (options.overwrite) version.current = (await request<{ version: string }>(data.api)).version;
-      const result = await request<Saved>(data.api, 'POST', { root: sent, version: version.current, title, ...(options.publish ? { publish: true } : {}) });
+      let shown = sent.site;
+      if (data.full && sent.site !== siteSaved.current) {
+        if (options.overwrite) siteVersion.current = (await request<{ version: string }>(`${data.site}/design`)).version;
+        const saved = await request<{ design: Site; version: string }>(`${data.site}/design`, 'POST', { design: sent.site, version: siteVersion.current });
+        siteVersion.current = saved.version;
+        if (siteCss(saved.design) !== siteCss(sent.site)) shown = saved.design;
+        siteSaved.current = shown;
+      }
+      const result = await request<Saved>(data.api, 'POST', { root: sent.root, version: version.current, title, ...(options.publish ? { publish: true } : {}) });
       version.current = result.version;
       stored.current = sent;
       setStatus(result.status); setDraft(null); setReplaces(false);
-      const same = result.html === compiler.html(sent) && result.css === compiler.css(sent);
-      if (tree.latest() === sent) {
+      const same = result.html === compiler.html(sent.root) && result.css === compiler.css(sent.root) && shown === sent.site;
+      if (history.latest() === sent) {
         // The server may have removed something. What it stored counts.
-        if (!same) { tree.replace(result.root); stored.current = result.root; }
+        if (!same) { stored.current = { root: result.root, site: shown }; history.replace(stored.current); }
         setDirty(false);
       }
       setMessage(t(same ? (options.publish ? 'Published' : 'Saved') : 'Saved. Content that is not allowed was removed.'));
@@ -117,7 +181,7 @@ function App() {
   /* ---------- page in the frame ---------- */
 
   const live = useRef<any>({});
-  live.current = { select: setSelected, drag, type, shortcut, clipboard, selected, typing };
+  live.current = { select: (id: string) => { setSelected(id); if (id) setSiteOpen(false); }, drag, type, shortcut, clipboard, selected, typing };
 
   function open() {
     const doc = frame.current!.contentDocument!, now = () => live.current;
@@ -147,9 +211,10 @@ function App() {
 
   useLayoutEffect(() => {
     if (!canvas) return;
-    if (typing) canvas.styles(root); else canvas.render(root);
+    const css = siteCss(site) + partsCss(root) + compiler.css(root);
+    if (typing) canvas.styles(css); else canvas.render(root, css);
     setLayout((n) => n + 1);
-  }, [canvas, root, typing]);
+  }, [canvas, history.now, typing, parts]);
 
   /** Types right on the page. */
   function type(id: string, at?: EventTarget | null) {
@@ -211,15 +276,16 @@ function App() {
     if (command && key === 'z') run(() => step(e.shiftKey ? 'redo' : 'undo'));
     else if (command && key === 'y') run(() => step('redo'));
     else if (!node || drop) return;
+    else if (key === 'escape') run(() => select(placeOf(root, selected)?.parent ?? ''));
+    else if (key === 'enter' && !(e.target as Element).closest('button,a,summary')) run(() => type(selected));
+    else if (!data.full) return;
     else if (command && key === 'd') run(duplicate);
     else if (key === 'delete' || key === 'backspace') run(erase);
     else if (e.altKey && key === 'arrowup') run(() => shift(-1));
     else if (e.altKey && key === 'arrowdown') run(() => shift(1));
-    else if (key === 'escape') run(() => select(placeOf(root, selected)?.parent ?? ''));
-    else if (key === 'enter' && !(e.target as Element).closest('button,a,summary')) run(() => type(selected));
   }
   function clipboard(e: ClipboardEvent) {
-    if (typesInto(e.target)) return;
+    if (typesInto(e.target) || !data.full) return;
     if (e.type === 'paste') {
       let given: any;
       try { given = JSON.parse(e.clipboardData!.getData('text/plain')); } catch { return; }
@@ -259,19 +325,19 @@ function App() {
   }, [dirty]);
   const lastDraft = useRef(Date.now());
   useEffect(() => {
-    if (!dirty || saving || draft || root === stored.current) return;
+    if (!dirty || saving || draft || history.now === stored.current) return;
     // Three seconds after the last change, but at least every thirty.
     const wait = setTimeout(() => {
       lastDraft.current = Date.now();
-      stored.current = root;
-      request(`${data.api}/draft`, 'POST', { root }).then(async () => {
+      stored.current = history.now;
+      request(`${data.api}/draft`, 'POST', { root, ...(site === siteSaved.current ? {} : { design: site, design_version: siteVersion.current }) }).then(async () => {
         // The first draft creates the hidden post, which counts as a version.
         if (!version.current) version.current = (await request<{ version: string }>(data.api)).version;
         setMessage(t('Changes kept, not public yet'));
       }, () => setMessage(t('Not saved yet, no connection')));
     }, Date.now() - lastDraft.current > 30000 ? 0 : 3000);
     return () => clearTimeout(wait);
-  }, [root, dirty, saving, draft]);
+  }, [history.now, dirty, saving, draft]);
 
   /* ---------- view ---------- */
 
@@ -285,7 +351,7 @@ function App() {
   const Rows = ({ nodes, level }: { nodes: Node[]; level: number }) => <ul>{nodes.map((n) => <li key={n.id}>
     <button data-row={n.id} class={drop?.row?.id === n.id ? `row-${drop.row.where}` : ''} style={{ paddingLeft: `${8 + level * 14}px` }} aria-current={n.id === selected}
       onClick={() => select(n.id)} onPointerDown={(e) => drag(e, n.id)} onPointerEnter={() => setHovered(n.id)} onPointerLeave={() => setHovered('')}>
-      <Icon type={n.type} /><span>{label(n)}</span></button>
+      <Icon type={n.type} /><span>{label(n, parts)}</span></button>
     {n.children?.length ? Rows({ nodes: n.children, level: level + 1 }) : null}</li>)}</ul>;
 
   return <>
@@ -293,7 +359,8 @@ function App() {
       <a class="button" href={data.back}>{t('Back')}</a>
       <input class="title" aria-label={t('Page title')} value={title} onInput={(e) => { setTitle(e.currentTarget.value); setDirty(true); }} />
       <div class="buttons" role="group" aria-label={t('Screen size')}>{sizes.map(([size, name]) => <button aria-pressed={size === breakpoint} onClick={() => setBreakpoint(size)}>{t(name)}</button>)}</div>
-      <div class="buttons"><button onClick={() => step('undo')} disabled={!tree.canUndo}>{t('Undo')}</button><button onClick={() => step('redo')} disabled={!tree.canRedo}>{t('Redo')}</button></div>
+      <div class="buttons"><button onClick={() => step('undo')} disabled={!history.canUndo}>{t('Undo')}</button><button onClick={() => step('redo')} disabled={!history.canRedo}>{t('Redo')}</button></div>
+      {data.full ? <button aria-pressed={siteOpen} onClick={() => setSiteOpen(!siteOpen)}>{t('Design of the website')}</button> : null}
       <output class={problem ? 'bad' : ''}>{message || (dirty ? t('Unsaved changes') : '')}</output>
       <a class="button" href={data.view} target="_blank" rel="noopener">{t(status === 'publish' ? 'View page' : 'Preview')}</a>
       <button class={status === 'publish' || !data.publish ? 'primary' : ''} disabled={saving} onClick={() => save()}>{t('Save')}</button>
@@ -302,16 +369,17 @@ function App() {
     <div class="notes">
       {locked ? <p>{t('%s is working on this page right now.', locked)}</p> : null}
       {replaces ? <p>{t('This page has content from the WordPress editor. Saving here replaces it. You can get it back from the revisions.')}</p> : null}
-      {draft ? <p>{t('There are unsaved changes from %s.', new Date(draft.time).toLocaleString(data.locale, { dateStyle: 'short', timeStyle: 'short' }))}
-        <button onClick={() => { change(draft.root); stored.current = draft.root; setDraft(null); }}>{t('Restore')}</button>
+      {draft ? <p>{draft.time === '' ? t('There are unsaved changes to the design of the website.') : t('There are unsaved changes from %s.', new Date(draft.time).toLocaleString(data.locale, { dateStyle: 'short', timeStyle: 'short' }))}
+        <button onClick={() => { update({ root: draft.root, site: draft.site }); stored.current = history.latest(); setDraft(null); }}>{t('Restore')}</button>
         <button onClick={() => { setDraft(null); request(`${data.api}/draft`, 'DELETE').catch(() => {}); }}>{t('Discard')}</button></p> : null}
       {problem === 'conflict' ? <p class="bad">{t('Someone else has saved this page since you opened it.')}
         <button onClick={() => save({ overwrite: true })}>{t('Overwrite with my version')}</button>
         <button onClick={() => { setDirty(false); setTimeout(() => location.reload()); }}>{t('Load the other version')}</button></p> : null}
     </div>
     <nav aria-label={t('Elements')}>
-      <h2>{t('Add')}</h2>
-      <div class="add">{data.definition.elements.map((d) => <button onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} />{t(d.label)}</button>)}</div>
+      {data.full ? <><h2>{t('Add')}</h2>
+      <div class="add">{data.definition.elements.filter((d) => d.type !== 'part').map((d) => <button onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} />{t(d.label)}</button>)}</div>
+      {parts.length ? <details><summary>{t('Sections')}</summary><div class="sections">{parts.filter((p) => p.id !== data.id).map((p) => <button onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></details> : null}</> : null}
       <h2>{t('Structure')}</h2>
       {root.length ? Rows({ nodes: root, level: 0 }) : <p>{t('The page is empty. Click an element above or drag it onto the page.')}</p>}
     </nav>
@@ -331,23 +399,53 @@ function App() {
         </div>
       </div>
     </main>
-    <aside aria-label={t('Settings')}>{node ? <>
+    <aside aria-label={t('Settings')}>{siteOpen ? <SitePanel site={site} set={changeSite} /> : node ? <>
       <h2>{t(def?.label ?? node.type)}</h2>
-      <div class="buttons"><button onClick={() => shift(-1)}>{t('Up')}</button><button onClick={() => shift(1)}>{t('Down')}</button><button onClick={duplicate}>{t('Duplicate')}</button><button onClick={erase}>{t('Delete')}</button></div>
-      {def ? <><div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button></div>
-        {tab === 'content' ? <><Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} /><More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /></>
-          : <Design key={selected} node={node} def={def} breakpoint={breakpoint} set={setStyle} />}</>
+      {data.full ? <div class="buttons"><button onClick={() => shift(-1)}>{t('Up')}</button><button onClick={() => shift(1)}>{t('Down')}</button><button onClick={duplicate}>{t('Duplicate')}</button><button onClick={erase}>{t('Delete')}</button>
+        {node.type === 'part' ? null : <button onClick={() => setNaming(true)}>{t('Save as section')}</button>}</div> : null}
+      {node.type === 'part' ? <><p>{t('This section can be used on several pages. Changes to it show everywhere.')}</p>
+        <div class="buttons"><a class="button" href={`${data.edit}${node.props.ref}`} target="_blank" rel="noopener">{t('Edit section')}</a>{data.full ? <button onClick={detach}>{t('Turn into a copy')}</button> : null}</div></>
+      : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button></div> : null}
+        {tab === 'content' ? <><Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />{data.full ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>
+          : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
+            <Design key={`${selected} ${styled}`} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} set={setStyle} /></>}</>
         : <p>{t('The plugin this element belongs to is not active. Its data is kept.')}</p>}
     </> : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</aside>
     {linking ? <LinkDialog done={link} /> : null}
+    {naming ? <NameDialog done={saveAsPart} /> : null}
   </>;
 }
 
+/** Chooses whether the design of the element or of one of its classes is changed. */
+function Classes({ list, known, target, choose, set }: { list: string[]; known: string[]; target: string; choose: (name: string) => void; set: (list: string[]) => void }) {
+  const [name, setName] = useState('');
+  const add = (e: Event) => {
+    e.preventDefault();
+    if (!list.includes(name)) set([...list, name]);
+    choose(name); setName('');
+  };
+  return <><div class="buttons" role="group" aria-label={t('Change the design of')}>
+    <button aria-pressed={!target} onClick={() => choose('')}>{t('This element')}</button>
+    {list.map((c) => <span class="chip"><button aria-pressed={c === target} title={t('All elements with this class')} onClick={() => choose(c)}>.{c}</button><button aria-label={`${t('Remove')}: ${c}`} title={t('Remove')} onClick={() => { set(list.filter((x) => x !== c)); choose(''); }}>×</button></span>)}</div>
+    <form class="add-class" onSubmit={add}><input aria-label={t('Class')} placeholder={t('Class')} list="classes" required pattern="-?[_a-zA-Z][_a-zA-Z0-9\-]*" value={name} onInput={(e) => setName(e.currentTarget.value)} /><button>{t('Add class')}</button>
+      <datalist id="classes">{known.filter((c) => !list.includes(c)).map((c) => <option value={c} />)}</datalist></form>
+    {target ? <p>{t('This changes all elements with the class .%s on the whole website.', target)}</p> : null}</>;
+}
+
+function NameDialog({ done }: { done: (name: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null), name = useRef('');
+  useEffect(() => dialog.current!.showModal(), []);
+  return <dialog ref={dialog} aria-label={t('Save as section')} onClose={() => done(dialog.current!.returnValue === 'ok' ? name.current.trim() : '')}>
+    <form method="dialog"><p>{t('A section can be used on many pages. Changes to it show everywhere.')}</p>
+      <div class="row"><label for="part-name">{t('Name')}</label><input id="part-name" required onInput={(e) => { name.current = e.currentTarget.value; }} /></div>
+      <div class="buttons"><button value="ok" class="primary">{t('Save as section')}</button><button type="button" onClick={() => dialog.current!.close()}>{t('Cancel')}</button></div></form>
+  </dialog>;
+}
+
 function More({ node, set }: { node: Node; set: (fields: Partial<Node>, key: string) => void }) {
-  return <details><summary>{t('Name, anchor and classes')}</summary>
+  return <details><summary>{t('Name and anchor')}</summary>
     <div class="row"><label for="more-name">{t('Name in the structure')}</label><input id="more-name" value={node.name ?? ''} onInput={(e) => set({ name: e.currentTarget.value || undefined }, 'name')} /></div>
     <div class="row"><label for="more-anchor">{t('Anchor')}</label><input id="more-anchor" value={node.anchor ?? ''} pattern="[a-zA-Z][a-zA-Z0-9_\-]*" onInput={(e) => { const v = e.currentTarget.value; if (/^([a-zA-Z][a-zA-Z0-9_-]{0,99})?$/.test(v)) set({ anchor: v || undefined }, 'anchor'); }} /></div>
-    <div class="row"><label for="more-classes">{t('CSS classes')}</label><input id="more-classes" defaultValue={(node.classes ?? []).join(' ')} onChange={(e) => { const list = e.currentTarget.value.split(/\s+/).filter((c) => /^-?[_a-zA-Z][_a-zA-Z0-9-]{0,99}$/.test(c)); set({ classes: list.length ? list : undefined }, 'classes'); }} /></div>
   </details>;
 }
 
@@ -362,6 +460,7 @@ function LinkDialog({ done }: { done: (address: string) => void }) {
 
 const icons: Record<string, string> = {
   container: 'M2.500 3.500h11v9h-11zM5 6h6v4H5z', heading: 'M4 3v10M12 3v10M4 8h8', text: 'M2.500 4h11M2.500 8h11M2.500 12h7',
+  part: 'M2.500 5.500L8 2.500l5.500 3L8 8.500zM2.500 8L8 11l5.500-3M2.500 10.500l5.500 3 5.500-3',
   grid: 'M2.500 3.500h11v9h-11zM6.200 3.500v9M9.800 3.500v9', divider: 'M2 8h12M5 5h6M5 11h6', spacer: 'M3 3h10M3 13h10M8 5v6M6.500 6.500L8 5l1.500 1.500M6.500 9.500L8 11l1.500-1.500',
   video: 'M2.500 3.500h11v9h-11zM7 6l3 2-3 2z', icon: 'M8 2.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L8 11.200 4.600 13l.7-3.800L2.500 6.500 6.300 6z',
   iconlist: 'M2.500 4l1 1 1.500-2M2.500 8.500l1 1 1.500-2M2.500 13l1 1 1.500-2M7.500 4h6M7.500 8.500h6M7.500 13h6', iconbox: 'M8 2l2.500 2.500L8 7 5.500 4.500zM3 10h10M5 13h6',

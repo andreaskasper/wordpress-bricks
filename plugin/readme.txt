@@ -8,6 +8,12 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.5 =
+
+* Colors, fonts, sizes and classes for the whole website.
+* Reusable sections: change once, updated on every page.
+* A simple view for clients: they change texts, links and images, the layout stays. Choose the roles for the whole editor under Settings, Bricks. Until then only administrators have it.
+
 = 0.1.0-alpha.4 =
 * New elements: grid, divider, spacer, video, icon, icon list, icon box, image box, social icons, shortcode and HTML.
 * More than 2,000 icons to choose from. Only the ones you use become part of the page.
