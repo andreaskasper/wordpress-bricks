@@ -40,8 +40,9 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with: { php-version: '${{ matrix.php }}', extensions: 'mysqli, sodium, zip', tools: 'composer, wp-cli', coverage: none }
       - run: composer install --no-interaction --no-progress
-      - run: composer unit
       - run: npm ci && npm run build
+      # Needs the icons of the build
+      - run: composer unit
       - name: Install, update and render in a real WordPress
         env: { WP: '${{ matrix.wp }}', DB_HOST: 127.0.0.1, DB_USER: root, DB_PASS: root, DB_NAME: wptest }
         run: |

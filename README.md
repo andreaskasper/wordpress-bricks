@@ -67,9 +67,10 @@ WordPress 7.1 or newer, PHP 8.1 or newer.
 ## Development
 
     composer install
+    npm ci && npm run build
     composer unit
     composer stan
-    npm ci && npm run golden   # PHP and TypeScript compilers return the same bytes
+    npm run golden              # PHP and TypeScript compilers return the same bytes
     tests/integration/run.sh   # needs WP-CLI and an empty database, see the file
 
 `plugin/` and `theme/` are the two packages, `tools/build.php` builds and signs them.
