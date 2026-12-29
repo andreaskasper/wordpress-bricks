@@ -160,9 +160,11 @@ is 'without scripts the visitor comes back to the form' "$(curl -s -o /dev/null 
 is 'and reads the thanks there' "$(curl -s "http://localhost:$SPORT/?page_id=$FORM&gwb_sent=$FORM.form01" | grep -o 'id="gwb-form01">[^<]*')" 'id="gwb-form01">Thank you. Your message has been sent.'
 is 'without scripts mistakes show on the page' "$(curl -s "http://localhost:$SPORT/?page_id=$FORM" -d "gwb_form=$FORM.form01" -d "gwb_time=$t" | grep -o 'id="gwb-form01">[^<]*')" 'id="gwb-form01">Please check: Email'
 touch "$MAIL.off"
-is 'a mail that fails is reported' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" f2=me@example.com | grep -o '"ok":false')" '"ok":false'
-rm "$MAIL.off"
+is 'a stored message has arrived without the mail' "$(send "$FORM" "$FORM.form01" "gwb_time=$t" $'f1==1+1 "\\ü😀' f2=NoMail@example.com f3=Shop | grep -o '"ok":true')" '"ok":true'
 page=$(get "$AROUND"); t=$(token "$SHARED.form02"); sleep 2
+is 'a mail that fails is reported when nothing is stored' "$(send "$AROUND" "$SHARED.form02" "gwb_time=$t" f1=me@example.com | grep -o '"ok":false')" '"ok":false'
+rm "$MAIL.off"
+FORM=$FORM AROUND=$AROUND SHARED=$SHARED w eval-file "$ROOT/tests/integration/entries.php" || die 'entries'
 is 'a form in a section leads to the next page' "$(send "$AROUND" "$SHARED.form02" "gwb_time=$t" f1= )" '{"message":"Thank you. Your message has been sent.","next":"https:\/\/example.com\/thanks","ok":true}'
 is 'a form on a hidden page does not answer' "$(send "$FORM" "$SECRET.form03" "gwb_time=$t" | grep -o 'reload')" reload
 for i in $(seq 25); do last=$(send "$AROUND" "$SHARED.form02" "gwb_time=$t" f1=); done
@@ -255,6 +257,7 @@ is 'a draft stays hidden' "$(curl -s -o /dev/null -w '%{http_code}' "http://loca
 
 w plugin uninstall goo1-builder --deactivate >/dev/null
 is 'uninstall removes the settings' "$(w option get gwb_update_channel 2>/dev/null || w option get gwb_full_roles 2>/dev/null || echo gone)" gone
+is 'and the entries of forms' "$(w db query "SELECT COUNT(*) FROM wp_posts WHERE post_type='gwb_entry'" --skip-column-names)" 0
 if [ -s "$WORK/php.log" ]; then cat "$WORK/php.log"; die 'PHP log is not empty'; fi
 ok 'no PHP notices'
 echo "$pass checks passed"

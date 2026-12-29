@@ -238,7 +238,7 @@ $made   = json_decode( (string) wp_json_encode( $made ), true );
 $check( 'every field gets its own key', array_column( $made['root'][0]['props']['fields'], 'key' ), [ 'f1', 'f2', 'f3', 'f4', 'f5' ] );
 $check( 'an invalid recipient is left out', isset( $made['root'][1]['props']['to'] ), false );
 $check( 'the recipient is not on the page', str_contains( get_post( $form )->post_content, 'example.org' ), false );
-$shared = Parts::create( 'Form section', [ [ 'id' => 'form02', 'type' => 'form', 'props' => [ 'fields' => [ [ 'label' => 'Mail', 'key' => 'f1', 'type' => 'email' ] ], 'next' => 'https://example.com/thanks' ] ] ] );
+$shared = Parts::create( 'Form section', [ [ 'id' => 'form02', 'type' => 'form', 'props' => [ 'fields' => [ [ 'label' => 'Mail', 'key' => 'f1', 'type' => 'email' ] ], 'next' => 'https://example.com/thanks', 'store' => '' ] ] ] );
 $around = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Form in a section' ] );
 $call( 'POST', $around, [ 'version' => '', 'root' => [ $ref( $shared['id'] ) ] ] );
 $secret = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Hidden form' ] );

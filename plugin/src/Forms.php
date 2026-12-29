@@ -3,7 +3,7 @@
 namespace Goo1\Builder;
 
 /**
- * Receives forms and sends them by email. A form is posted to the page it is on, so it needs
+ * Receives forms, stores them and sends them by email. A form is posted to the page it is on, so it needs
  * no script and no address of its own. What the form asks for is read from the stored page,
  * never from the request.
  */
@@ -167,7 +167,14 @@ final class Forms {
 			return [ 'code' => 403, 'message' => __( 'Your message looks like spam and was not sent. Please wait a moment and try again.', 'goo1-builder' ) ];
 		}
 		set_transient( $count, $sent + 1, 10 * MINUTE_IN_SECONDS );
-		if ( ! $this->send( $props, $answers ) ) {
+		$page  = sanitize_url( home_url( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH ) ) );
+		$entry = '1' === ( $props['store'] ?? '1' ) ? Entries::store( $name, $page, $answers ) : 0;
+		$mail  = $this->send( $props, $answers, $page );
+		if ( $entry && $mail ) {
+			Entries::mailed( $entry );
+		}
+		// A stored message has arrived, even when the email has not. The list of entries says so.
+		if ( ! $entry && ! $mail ) {
 			return [ 'code' => 500, 'message' => __( 'Your message could not be sent. Please contact us another way.', 'goo1-builder' ) ];
 		}
 		/** A form was sent. Answers come as a list of key, label, type and value. */
@@ -237,11 +244,11 @@ final class Forms {
 	 * @param array<string, mixed>                                                 $props
 	 * @param list<array{key: string, label: string, type: string, value: string}> $answers
 	 */
-	private function send( array $props, array $answers ): bool {
+	private function send( array $props, array $answers, string $page ): bool {
 		$lines = [];
 		$reply = '';
 		foreach ( $answers as $answer ) {
-			$value   = 'consent' === $answer['type'] ? ( '1' === $answer['value'] ? __( 'Yes', 'goo1-builder' ) : __( 'No', 'goo1-builder' ) ) : $answer['value'];
+			$value   = Entries::text( $answer );
 			$lines[] = $answer['label'] . ':' . ( str_contains( $value, "\n" ) ? "\n" : ' ' ) . $value;
 			if ( '' === $reply && 'email' === $answer['type'] ) {
 				$reply = sanitize_email( $value );
@@ -249,12 +256,11 @@ final class Forms {
 		}
 		$site    = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5 );
 		$subject = Fields::text( (string) ( $props['subject'] ?? '' ) );
-		$page    = home_url( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH ) );
 		$mail    = [
 			'to'      => preg_split( '/, ?/', (string) ( $props['to'] ?? '' ), -1, PREG_SPLIT_NO_EMPTY ) ?: [ (string) get_option( 'admin_email' ) ],
 			/* translators: %s: name of the website */
 			'subject' => str_replace( [ "\r", "\n" ], ' ', '' !== $subject ? $subject : sprintf( __( 'New message from %s', 'goo1-builder' ), $site ) ),
-			'message' => implode( "\n\n", $lines ) . "\n\n-- \n" . sanitize_url( $page ),
+			'message' => implode( "\n\n", $lines ) . "\n\n-- \n$page",
 			'headers' => '' !== $reply ? [ "Reply-To: $reply" ] : [],
 		];
 		/** Changes the email before it is sent. */

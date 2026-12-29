@@ -14,6 +14,7 @@ final class Plugin {
 		( new Blocks() )->register();
 		( new Shop() )->register();
 		( new Forms() )->register();
+		( new Entries() )->register();
 		( new Site() )->register();
 		( new Editor() )->register();
 		( new Start() )->register();

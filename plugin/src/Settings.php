@@ -35,6 +35,12 @@ final class Settings {
 			'default'           => [],
 			'sanitize_callback' => static fn( $value ): array => array_values( array_intersect( array_filter( (array) $value, 'is_string' ), array_keys( self::roles() ) ) ),
 		] );
+		register_setting( 'goo1-builder', Entries::ROLES, [
+			'type'              => 'array',
+			'default'           => [],
+			'sanitize_callback' => static fn( $value ): array => array_values( array_intersect( array_filter( (array) $value, 'is_string' ), array_keys( self::roles() ) ) ),
+		] );
+		register_setting( 'goo1-builder', Entries::DAYS, [ 'type' => 'integer', 'default' => 0, 'sanitize_callback' => static fn( $value ): int => min( 36500, absint( $value ) ) ] );
 	}
 
 	/**
@@ -85,6 +91,21 @@ final class Settings {
 									<label><input type="checkbox" name="<?php echo esc_attr( Access::ROLES ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( $role, (array) get_option( Access::ROLES, [] ), true ) ); ?>> <?php echo esc_html( $name ); ?></label><br>
 								<?php endforeach; ?>
 								<p class="description"><?php esc_html_e( 'Administrators always have it. All others change only texts, links and images on pages they may edit, so they cannot break the layout.', 'goo1-builder' ); ?></p>
+							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Form entries', 'goo1-builder' ); ?></th>
+						<td>
+							<fieldset>
+								<legend class="screen-reader-text"><?php esc_html_e( 'Form entries', 'goo1-builder' ); ?></legend>
+								<p><?php esc_html_e( 'Administrators read and delete entries. These roles may too:', 'goo1-builder' ); ?></p>
+								<?php foreach ( self::roles() as $role => $name ) : ?>
+									<label><input type="checkbox" name="<?php echo esc_attr( Entries::ROLES ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( $role, (array) get_option( Entries::ROLES, [] ), true ) ); ?>> <?php echo esc_html( $name ); ?></label><br>
+								<?php endforeach; ?>
+								<p><label for="gwb-days"><?php esc_html_e( 'Delete entries after this many days:', 'goo1-builder' ); ?></label>
+								<input type="number" class="small-text" id="gwb-days" name="<?php echo esc_attr( Entries::DAYS ); ?>" min="0" max="36500" value="<?php echo (int) get_option( Entries::DAYS, 0 ); ?>"></p>
+								<p class="description"><?php esc_html_e( '0 keeps them until somebody deletes them. Entries are personal data, so keep them only as long as you need them.', 'goo1-builder' ); ?></p>
 							</fieldset>
 						</td>
 					</tr>
