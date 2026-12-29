@@ -101,7 +101,8 @@ is 'update from beta channel' "$(pv) $(tv)" '0.1.0 0.1.0'
 mv "$REL" "$REL.off"; is 'unreachable server gives no offer and no error' "$(offer)" 'none none'; mv "$REL.off" "$REL"
 
 # front end
-php -S "localhost:$SPORT" -t "$SITE" >/dev/null 2>&1 &
+# Without JIT, as PHP is set up by default: with it PHP 8.1 crashes now and then on products of WooCommerce, also without this plugin.
+php -d opcache.jit=disable -d opcache.jit_buffer_size=0 -S "localhost:$SPORT" -t "$SITE" >/dev/null 2>&1 &
 sleep 1
 id=$(w post create --post_type=page --post_status=publish --post_title='Built page' --post_content='<!-- wp:gwb/page {"css":"1-000000000000"} --><h1>Built</h1><!-- /wp:gwb/page -->' --porcelain)
 for url in / '/?p=1' "/?page_id=$id" '/?s=hello' '/?s=nothinghere' '/?p=99999' '/?cat=1'; do
