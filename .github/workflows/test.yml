@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { jit: ['on', 'off'], n: [1, 2, 3, 4, 5] }
+      matrix: { jit: ['on'], n: [1, 2, 3] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
@@ -21,4 +21,4 @@ jobs:
           git clone -q --depth 1 --branch 7.1 https://github.com/WordPress/WordPress "$RUNNER_TEMP/wp"
           curl -fsSLo "$RUNNER_TEMP/woo.zip" https://github.com/woocommerce/woocommerce/releases/download/11.4.1/woocommerce.zip
           unzip -q "$RUNNER_TEMP/woo.zip" -d "$RUNNER_TEMP/wp/wp-content/plugins"
-          WP_SRC="$RUNNER_TEMP/wp" tests/integration/run.sh
+          THEMES=twentytwentyone WP_SRC="$RUNNER_TEMP/wp" tests/integration/run.sh

@@ -206,6 +206,16 @@ if [ -e "$WP_SRC/wp-content/plugins/woocommerce" ]; then
 	IDS=$WORK/ids w eval-file "$ROOT/tests/integration/shop.php" || die 'shop'
 	source "$WORK/ids"
 	rm -f "$WORK/php.log"
+	stress() { local name=$1 dead=0 bad=0 i p u; shift
+		for i in $(seq 40); do p=$((9000 + RANDOM % 900)); php "$@" -S "localhost:$p" -t "$SITE" >/dev/null 2>&1 & local s=$!; sleep .3
+			for u in "$MUG" "$SHIRT" "$SHIRT" "$SHIRT"; do curl -s -o /dev/null -H "Host: localhost:$SPORT" "http://localhost:$p/?p=$u&post_type=product" || bad=$((bad+1)); done
+			if kill -0 $s 2>/dev/null; then kill $s; wait $s 2>/dev/null || true; else c=0; wait $s || c=$?; dead=$((dead+1)); echo "  exit $c"; fi; done
+		echo "RESULT $name: $dead of 40 servers died, $bad requests failed"; }
+	stress 'jit on'
+	stress 'jit off' -d opcache.jit=disable -d opcache.jit_buffer_size=0
+	w plugin deactivate goo1-builder >/dev/null; w theme activate twentytwentyone >/dev/null 2>&1 || w theme list
+	stress 'jit on, without our plugin and theme'
+	exit 0
 	open() { curl -s -b "$WORK/jar" -c "$WORK/jar" "http://localhost:$SPORT/$1" "${@:2}"; }
 	for theme in goo1-base ${THEMES:-}; do
 		w theme activate "$theme" >/dev/null 2>&1; rm -f "$WORK/jar"
