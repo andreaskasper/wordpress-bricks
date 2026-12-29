@@ -1,12 +1,16 @@
-# 🧱 wordpress-bricks
+<img src="assets/logo.svg" alt="" width="96" height="96">
+
+# wordpress-bricks
 
 A visual page builder for WordPress whose finished pages carry almost no
 builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
-> **Status: planning.** There is no installable plugin yet. The plan and the
-> open decisions are in [docs/PLAN.md](docs/PLAN.md) (German).
-> The product name is not decided; `wordpress-bricks` is only the repository name.
+> **Status: planning.** There is no installable plugin yet. The plan is in
+> [docs/PLAN.md](docs/PLAN.md), the decisions made so far are in
+> [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (both German).
+> `wordpress-bricks` is a working title. The final name will be set before the
+> first public release. This project is not affiliated with Bricks Builder.
 
 ## Why
 
@@ -46,13 +50,14 @@ build is meant to fail when a test page exceeds it.
 | Extra database queries, static page | 0 |
 | Wrapper elements per content element | 0 |
 
-## Planned requirements
+## Requirements
 
 WordPress 7.1 or newer, PHP 8.1 or newer.
 
 ## Documentation
 
-- [Plan, architecture and open decisions](docs/PLAN.md) (German)
+- [Plan and architecture](docs/PLAN.md) (German)
+- [Decisions](docs/ENTSCHEIDUNGEN.md) (German)
 
 ## Author
 

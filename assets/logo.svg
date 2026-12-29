@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 840" role="img" aria-label="Logo">
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="50" y1="30" x2="690" y2="440"><stop offset="0" stop-color="#ffa800"/><stop offset=".5" stop-color="#ff6d00"/><stop offset="1" stop-color="#f22c00"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="40" y1="450" x2="420" y2="810"><stop offset="0" stop-color="#ff5a00"/><stop offset=".5" stop-color="#ec1c10"/><stop offset="1" stop-color="#c00018"/></linearGradient>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="470" y1="450" x2="760" y2="760"><stop offset="0" stop-color="#ff6400"/><stop offset=".6" stop-color="#f40500"/><stop offset="1" stop-color="#d8000f"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M60 20H602a200.5 200.5 0 0 1 0 401H60a38 38 0 0 1-38-38V58a38 38 0 0 1 38-38z"/>
+  <rect fill="url(#b)" x="22" y="447" width="412" height="373" rx="38"/>
+  <path fill="url(#c)" d="M496 447H629.5a186.5 186.5 0 0 1 0 373H496a38 38 0 0 1-38-38V485a38 38 0 0 1 38-38z"/>
+</svg>
