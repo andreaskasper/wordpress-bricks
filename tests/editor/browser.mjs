@@ -339,7 +339,7 @@ await test('header made with the builder', async () => {
   try {
     await page.goto(`${url}/wp-admin/options-general.php?page=goo1-builder`);
     await shot('places');
-    await page.locator('tr').filter({ hasText: 'Header' }).last().getByRole('link', { name: 'Create' }).click();
+    await page.locator('tr').filter({ has: page.locator('label').getByText('Header', { exact: true }) }).getByRole('link', { name: 'Create' }).click();
     await page.waitForURL(/gwb_edit/);
     parts.push(Number(new URL(page.url()).searchParams.get('post')));
     await page.frameLocator('iframe').locator('.gwb-menu .gp-link').first().waitFor();
