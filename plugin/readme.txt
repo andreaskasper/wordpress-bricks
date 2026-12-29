@@ -8,6 +8,10 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.13 =
+
+* Claude and other programs can read, create and change pages, sections and the design, through the Abilities API of WordPress. They have the same rights as the user they are signed in as, new pages start as drafts, and a page somebody is editing is left alone.
+
 = 0.1.0-alpha.12 =
 
 * New element for shops: Product filter. Visitors narrow the shop down by category, price, attributes, rating, stock and sale, without JavaScript. Use one element for each filter in the template of the shop, next to a product list that shows "Current".

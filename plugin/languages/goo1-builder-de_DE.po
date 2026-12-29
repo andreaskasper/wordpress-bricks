@@ -1675,3 +1675,27 @@ msgstr "Der Shop hat noch keine Eigenschaften."
 
 msgid "To %s"
 msgstr "Bis %s"
+
+msgid "Change a page"
+msgstr "Eine Seite ändern"
+
+msgid "Change the design"
+msgstr "Das Design ändern"
+
+msgid "Create a page"
+msgstr "Eine Seite anlegen"
+
+msgid "Describe the elements"
+msgstr "Die Elemente beschreiben"
+
+msgid "List pages and sections"
+msgstr "Seiten und Abschnitte auflisten"
+
+msgid "Read a page"
+msgstr "Eine Seite lesen"
+
+msgid "Read and change pages, sections and the design made with Bricks."
+msgstr "Seiten, Abschnitte und Design lesen und ändern, die mit Bricks gemacht sind."
+
+msgid "Read the design"
+msgstr "Das Design lesen"

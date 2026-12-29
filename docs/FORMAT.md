@@ -238,3 +238,21 @@ the report and the way back.
   such as `b-body` and `b-h1`. Global classes keep their names. Settings the editor does not offer become CSS in
   an HTML element at the end of the page.
 - Taking the design over again replaces only what the import made.
+
+## Abilities
+
+Programs change pages through the [Abilities API](https://developer.wordpress.org/apis/abilities-api/) of WordPress.
+All names start with `goo1-builder/`. Reading works with `GET` and `input[…]` in the address, writing with `POST` and
+`{"input": {…}}` to `/wp-json/wp-abilities/v1/abilities/goo1-builder/NAME/run`.
+
+| Name | What it does |
+|---|---|
+| `list-pages` | Pages, posts or sections, 50 at a time |
+| `get-page` | Outline with ids, one element, or everything, and the `version` |
+| `describe-elements` | Elements, their values, style properties and allowed values |
+| `change-page` | `set`, `insert`, `move`, `copy` and `remove` for single elements, all or nothing |
+| `create-page` | A new page or post (draft) or section |
+| `get-design`, `change-design` | Colors, fonts, sizes, classes and own CSS |
+
+Writing needs the `version` that was read (409 if it is out of date) and fails with 423 while somebody else has the
+page open. Values that are not allowed are left out as in the editor and listed in `ignored`.

@@ -87,6 +87,20 @@ Nur Administratoren haben den vollständigen Editor. Alle anderen ändern auf Se
 dürfen, Texte, Links und Bilder. Das Layout können sie nicht beschädigen. Weitere Rollen schaltest du unter
 Einstellungen → Bricks frei.
 
+## Mit Claude bearbeiten
+
+Claude und andere Programme können Seiten lesen und ändern. Bricks meldet dafür sieben Funktionen
+(Abilities) bei WordPress an: Seiten auflisten, lesen, anlegen und ändern, die Elemente beschreiben sowie
+das Design lesen und ändern. Claude braucht dazu eine Verbindung zu deiner Website, zum Beispiel über das
+Plugin goo1 Claude Bridge oder den MCP-Adapter von WordPress.
+
+- Claude hat dieselben Rechte wie der Benutzer, mit dem es angemeldet ist, und nie mehr.
+- Neue Seiten sind zuerst Entwürfe. Änderungen an einer veröffentlichten Seite sind sofort sichtbar.
+  Zurück geht es über die Revisionen von WordPress.
+- Hat jemand die Seite gerade im Editor offen, wird sie nicht geändert.
+
+Sag zum Beispiel: „Lies die Startseite und kürze die Überschriften.“
+
 ## Von Elementor oder Bricks Builder wechseln
 
 Mache vorher eine Sicherung und lass das alte Plugin oder Theme eingeschaltet.

@@ -245,6 +245,7 @@ if [ -e "$WP_SRC/wp-content/plugins/woocommerce" ]; then
 	rm -f "$WORK/php.log"
 fi
 
+w eval-file "$ROOT/tests/integration/abilities.php" || die 'abilities'
 IDS=$WORK/ids w eval-file "$ROOT/tests/integration/setup.php" || die 'setup'
 source "$WORK/ids"
 html=$(curl -s "http://localhost:$SPORT/")

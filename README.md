@@ -12,7 +12,8 @@ HTML and one small stylesheet.
 > view for texts and images. Headers, footers and templates for posts and archives can be
 > built as well, also in other themes. Product pages, the shop, cart, checkout and
 > account can be designed too. A setup page prepares new websites. Pages made with Elementor
-> or Bricks Builder can be imported, the latter not yet tested with a real installation. What follows is in the
+> or Bricks Builder can be imported, the latter not yet tested with a real installation. Claude and other
+> programs can read and change pages through the Abilities API of WordPress. What follows is in the
 > [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
 >

@@ -228,7 +228,8 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
       Bricks Builder und ist mit nachgestellten Seiten getestet, noch nicht mit einer echten Installation.
       Einrichtung unter Bricks → Einrichtung, [Anleitung](ANLEITUNG.md) auf Deutsch und Englisch.
 - [ ] **Version 1.0.** Rückmeldungen aus den Vorabversionen einarbeiten, dann stabil veröffentlichen.
-- [ ] **M11 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.
+- [x] **M11 Claude-Anbindung.** Seiten, Abschnitte und Design lesen und ändern, mit demselben Schema wie der Editor.
+      Umgesetzt als Abilities von WordPress. Damit geht es über goo1-mcp und jeden anderen MCP-Zugang.
 
 Nicht in Version 1.0: Event-Kalender-Vorlagen, Marktplatz für Erweiterungen,
 gleichzeitiges Bearbeiten durch mehrere Personen, KI im Editor.

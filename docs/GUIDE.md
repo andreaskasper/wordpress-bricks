@@ -83,6 +83,19 @@ SMTP plugin usually helps.
 Only administrators have the whole editor. Everyone else changes texts, links and images on pages they may
 edit and cannot break the layout. Allow more roles under Settings → Bricks.
 
+## Edit with Claude
+
+Claude and other programs can read and change pages. Bricks registers seven abilities with WordPress: list,
+read, create and change pages, describe the elements, read and change the design. Claude needs a connection
+to your website, for example the plugin goo1 Claude Bridge or the MCP adapter of WordPress.
+
+- Claude has the rights of the user it is signed in as, and never more.
+- New pages start as drafts. Changes to a published page are visible at once. The revisions of WordPress
+  bring the old version back.
+- A page somebody has open in the editor is not changed.
+
+For example, say: "Read the home page and shorten the headings."
+
 ## Move from Elementor or Bricks Builder
 
 Make a backup first and leave the old plugin or theme switched on.

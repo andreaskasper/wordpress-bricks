@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T08:23:04+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.12\n"
+"POT-Creation-Date: 2026-12-29T08:44:24+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.13\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -32,6 +32,30 @@ msgstr ""
 
 #. Author URI of the plugin
 msgid "https://goo1.de"
+msgstr ""
+
+msgid "Read and change pages, sections and the design made with Bricks."
+msgstr ""
+
+msgid "List pages and sections"
+msgstr ""
+
+msgid "Read a page"
+msgstr ""
+
+msgid "Describe the elements"
+msgstr ""
+
+msgid "Change a page"
+msgstr ""
+
+msgid "Create a page"
+msgstr ""
+
+msgid "Read the design"
+msgstr ""
+
+msgid "Change the design"
 msgstr ""
 
 msgid "Menu"
