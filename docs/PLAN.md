@@ -1,25 +1,28 @@
-# Plan: schneller Website-Builder für WordPress
+# Plan: Bricks, ein schneller Website-Builder für WordPress
 
-Stand: 29.12.2026. Entwurf zur Abstimmung, noch kein Code.
+Stand: 29.12.2026. Noch kein Code. Was entschieden ist und warum, steht in
+[ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
 
 ## Kurzfassung
 
-Ja, das ist machbar, wenn Version 1 sich auf die Elemente beschränkt, die auf
-deinen Seiten wirklich vorkommen. Auf vier deiner Elementor-Seiten machen 13
-Elementtypen rund 89 % aller eingesetzten Widgets aus. Ein Nachbau des
-gesamten Funktionsumfangs von Elementor Pro ist kein sinnvolles Ziel.
+Bricks ist ein kostenloser visueller Website-Builder für Agenturen und
+Freelancer, mit einem eigenen, empfohlenen Theme. Langfristig soll er Elementor
+und Bricks Builder ablösen.
 
-Der Unterschied zu Elementor und Bricks: Die Seite wird beim Speichern einmal
-in fertiges HTML und CSS übersetzt. Beim Aufruf muss WordPress nichts mehr
-zusammenbauen.
+Der Unterschied zu beiden: Die Seite wird beim Speichern einmal in fertiges HTML
+und CSS übersetzt. Beim Aufruf muss WordPress nichts mehr zusammenbauen.
+
+Version 1.0 umfasst die ganze Website, WooCommerce und den Import bestehender
+Seiten. Das ist viel. Deshalb gibt es vorher Vorabversionen, die erste, sobald
+sich einzelne Seiten bauen lassen.
 
 ## Ausgangslage
 
 ### Was Elementor-Seiten heute übertragen
 
-Sechs Startseiten aus dem eigenen Bestand, gemessen am 29.12.2026 von einem
-Server in Frankfurt, je ein Abruf. Größen sind komprimiert und umfassen alles, was die Seite per `<link>`
-und `<script src>` einbindet, also auch Theme und andere Plugins.
+Sechs Startseiten, gemessen am 29.12.2026 von einem Server in Frankfurt, je ein
+Abruf. Größen sind komprimiert und umfassen alles, was die Seite per `<link>` und
+`<script src>` einbindet, also auch Theme und andere Plugins.
 
 | Seite | Erste Antwort | HTML-Elemente | CSS | JavaScript |
 |---|---|---|---|---|
@@ -30,13 +33,14 @@ und `<script src>` einbindet, also auch Theme und andere Plugins.
 | Seite E | 1,09 s | 610 | 36 Dateien, 110 KB | 26 Dateien, 298 KB |
 | Seite F | 0,91 s | 299 | 15 Dateien, 114 KB | 11 Dateien, 347 KB |
 
-Startseite F enthält selbst keinen Elementor-Inhalt, Elementor ist dort nur aktiv. Trotzdem liegen CSS und JavaScript auf dem Niveau der anderen Seiten.
+Startseite F enthält selbst keinen Elementor-Inhalt, Elementor ist dort nur
+aktiv. Trotzdem liegen CSS und JavaScript auf dem Niveau der anderen Seiten.
 
-Die Antwortzeit wird der Builder allein nur teilweise verbessern. Eine
-frühere Analyse einer großen Seite zeigte, dass sie vor allem beim Laden von
-WordPress und den Plugins entsteht.
+Die Antwortzeit wird der Builder allein nur teilweise verbessern. Eine frühere
+Analyse einer großen Seite zeigte, dass sie vor allem beim Laden von WordPress
+und den Plugins entsteht.
 
-### Welche Elemente du wirklich nutzt
+### Welche Elemente wirklich genutzt werden
 
 Gezählt in den veröffentlichten Elementor-Daten von vier dieser Seiten (B bis E),
 zusammen rund 4.100 Widgets:
@@ -57,37 +61,12 @@ zusammen rund 4.100 Widgets:
 | Formular | 24 |
 | Icon-Box | 16 |
 
-Die ersten sieben decken rund 84 % ab. Selten eingesetzt, aber für eine
-komplette Website nötig: Menü, Suche, Social Icons, Galerie/Karussell, Akkordeon
-und Beitragslisten. Popup-Vorlagen liegen auf 15 von 44 abgefragten
-Seiten; ob sie alle noch eingesetzt werden, ist nicht geprüft.
+Die ersten sieben decken rund 84 % ab, alle 13 rund 89 %. Selten eingesetzt, aber
+für eine komplette Website nötig: Menü, Suche, Social Icons, Galerie/Karussell,
+Akkordeon und Beitragslisten. Popup-Vorlagen liegen auf 15 von 44 abgefragten
+Seiten, WooCommerce ist auf 14 von 46 aktiv.
 
-WooCommerce- und The-Events-Calendar-Vorlagen kommen ebenfalls vor. Sie bleiben
-in Version 1 draußen.
-
-### Technischer Stand der Seiten
-
-Fast alle Seiten laufen mit PHP 8.3 oder neuer, alle mit WordPress 7.1 oder 7.2.
-Elementor ist auf 44 von 46 abgefragten Seiten aktiv, Elementor Pro auf 43.
-
-## Drei Wege
-
-**A. Eigener Editor, beim Speichern übersetzt (Empfehlung).**
-Eigenes Datenformat, eigene Oberfläche, Ausgabe als fertiges HTML. Bringt die
-schlanksten Seiten und volle Kontrolle über die Bedienung. Dafür ist es am
-meisten Arbeit, weil der Editor komplett von uns kommt.
-
-**B. Eigene Oberfläche über den WordPress-Blöcken.**
-So arbeitet Etch. Inhalte bleiben normale Blöcke und lassen sich im
-Standard-Editor öffnen. Dafür hängen wir am Datenmodell und Tempo von
-WordPress; die Ausgabe der Core-Blöcke bestimmen wir nicht selbst.
-
-**C. Den Block-Editor nur erweitern.**
-Am wenigsten Arbeit, und WordPress 7.2 bringt Einstellungen je Bildschirmgröße
-mit, die auch Plugins nutzen dürfen. Das Bediengefühl bleibt aber Gutenberg und
-damit nicht das, was du beschrieben hast.
-
-## Architektur für Weg A
+## Architektur
 
 ### Speichern und Ausliefern
 
@@ -96,8 +75,8 @@ damit nicht das, was du beschrieben hast.
 2. Beim Speichern entstehen HTML in `post_content` und eine CSS-Datei je Seite,
    deren Name aus dem Inhalt berechnet wird. Caches können sie dauerhaft halten.
 3. Beim Aufruf liefert WordPress nur das fertige HTML aus. Dynamische Teile wie
-   Beitragslisten oder Formulare stehen als Block-Platzhalter darin und werden
-   einzeln ausgewertet.
+   Beitragslisten, Formulare oder der Warenkorb stehen als Block-Platzhalter darin
+   und werden einzeln ausgewertet.
 
 Der JSON-Baum liegt bewusst nicht in den Post-Metadaten der Seite: WordPress lädt
 dort bei jedem Aufruf alle Einträge mit, auch wenn niemand sie braucht.
@@ -105,16 +84,31 @@ dort bei jedem Aufruf alle Einträge mit, auch wenn niemand sie braucht.
 Wird das Plugin abgeschaltet, bleiben Texte, Bilder und Struktur stehen. Das
 Aussehen aus der CSS-Datei geht dabei verloren, Formulare und Listen auch.
 
+### Kennungen im Code
+
+Der Produktname steht nur in der Oberfläche. Ordner, Präfixe, Beitragstypen,
+REST-Routen und CSS-Klassen bekommen neutrale Kennungen: `goo1-builder`, `gwb_`
+und `Goo1\Builder`. So läuft das Plugin neben einem installierten Bricks Builder,
+ohne dass sich beide in die Quere kommen.
+
 ### Editor
 
 - Die Arbeitsfläche ist ein iframe mit der echten Seite samt Theme.
 - Statische Elemente rendert der Browser sofort. Ein Serveraufruf pro Änderung
-  wäre zu langsam: Auf einer großen Seite brauchte schon eine einfache REST-Anfrage
-  nach der Optimierung noch rund 0,3 s.
+  wäre zu langsam: Auf einer großen Seite brauchte schon eine einfache
+  REST-Anfrage nach der Optimierung noch rund 0,3 s.
 - Damit Editor und Website nicht auseinanderlaufen, gibt es je Element nur eine
   Beschreibung, die TypeScript und PHP beide auswerten. Gemeinsame Testfälle
   vergleichen die Ausgabe Zeichen für Zeichen.
 - TypeScript mit Preact, gebaut mit esbuild. Geladen wird das nur im Editor.
+- Kunden bekommen eine einfache Ansicht, in der sie nur Texte und Bilder ändern.
+
+### Eigene Elemente für Entwickler
+
+Ein Element ist eine PHP-Klasse in einem Plugin oder Child-Theme. Die
+Bedienfelder entstehen aus ihrer Beschreibung, CSS und JavaScript laden nur auf
+Seiten, die das Element verwenden. Die mitgelieferten Elemente nutzen dieselbe
+Schnittstelle.
 
 ### Gestaltung
 
@@ -125,21 +119,38 @@ Aussehen aus der CSS-Datei geht dabei verloren, Formulare und Listen auch.
   Themes ohne Layer verträgt, weil deren Regeln dann immer gewinnen. Das klärt M0.
 - Schriften lokal vom eigenen Server, nicht von Google.
 
+### Shop
+
+- Eigenes Modul, das ohne WooCommerce nichts lädt.
+- Vorlagen für Produktseite und Produktlisten werden wie Seiten übersetzt; Preis,
+  Bestand und Varianten bleiben dynamisch.
+- Warenkorb, Kasse und Kundenkonto kommen weiter von WooCommerce. Der Builder
+  gestaltet sie, baut ihre Abläufe aber nicht nach.
+
+### Import
+
+- Liest Elementor-Seiten und legt eine Kopie im eigenen Format an. Das Original
+  bleibt unverändert, jede Seite kann zurück.
+- Listet auf, welche Elemente von Hand nachgebaut werden müssen.
+- Danach folgt derselbe Weg für Bricks Builder.
+
 ### Sicherheit
 
-Bricks hatte 2024 eine Lücke, über die Fremde ohne Anmeldung Code ausführen
-konnten (CVE-2024-25600): PHP aus dem Editor landete in `eval()`, und der
-Zugriff war nur durch ein öffentlich sichtbares Nonce geschützt. Daraus folgt:
+Bricks Builder hatte 2024 eine Lücke, über die Fremde ohne Anmeldung Code
+ausführen konnten (CVE-2024-25600): PHP aus dem Editor landete in `eval()`, und
+der Zugriff war nur durch ein öffentlich sichtbares Nonce geschützt. Daraus folgt:
 
 - Kein PHP im Editor und nirgends `eval()`.
 - Jeder REST-Zugriff prüft Benutzerrechte für genau diese Seite, nicht nur ein Nonce.
 - Eingaben werden gegen das Schema des Elements geprüft, HTML und SVG gefiltert.
 - Freies HTML und JavaScript nur für Benutzer mit `unfiltered_html`.
+- Importierte Daten gelten als fremd und laufen durch dieselben Prüfungen.
 
 ### Leistungsgrenzen
 
 Was der Builder selbst zur Seite beitragen darf. Der Build soll abbrechen, wenn
 eine Testseite darüber liegt. Die Werte sind Ziele, noch nichts davon ist gemessen.
+Shop-Seiten bekommen in M9 eigene Grenzen.
 
 | | Grenze |
 |---|---|
@@ -149,7 +160,10 @@ eine Testseite darüber liegt. Die Werte sind Ziele, noch nichts davon ist gemes
 | Zusätzliche Datenbankabfragen, statische Seite | 0 |
 | Zusätzliche Hüll-Elemente je Inhaltselement | 0 |
 
-## Auto-Updater
+## Vertrieb und Auto-Updater
+
+Plugin und Theme erscheinen kostenlos unter GPL-2.0-or-later, vorerst nur über
+GitHub. Beide aktualisieren sich über die normale Update-Ansicht von WordPress.
 
 Vorlage ist PrivacyPilot: Plugin Update Checker im ZIP, ein GitHub-Workflow baut
 das Release, die Seiten fragen eine JSON-Datei im Repo ab. Das übernehmen wir
@@ -166,57 +180,41 @@ mit vier Änderungen:
 4. **Signatur.** Das ZIP wird mit Ed25519 signiert und vor der Installation
    geprüft. PrivacyPilot macht das bereits für seine Textbibliothek.
 
-Ordnername und Slug müssen vor der ersten Installation feststehen. Eine spätere
-Umbenennung legt beim Update ein zweites Plugin-Verzeichnis an.
+Vorabversionen laufen über einen eigenen Kanal, damit normale Seiten sie nicht
+angeboten bekommen.
 
 ## Etappen
 
-Jede Etappe endet mit etwas, das du ausprobieren kannst.
+Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 
 - [ ] **M0 Machbarkeit.** Wegwerf-Prototyp: eine Überschrift und ein Container,
       im iframe bearbeitet, gespeichert, als HTML ausgeliefert. Klärt Speicherort,
       Cascade Layer und Rendern in zwei Sprachen.
-- [ ] **M1 Gerüst.** Plugin, Auto-Updater, Release-Workflow, Tests, Testseite in Docker.
-- [ ] **M2 Übersetzer.** Datenformat mit Versionsnummer, HTML- und CSS-Ausgabe, Leistungsgrenzen im Build.
+- [ ] **M1 Gerüst.** Plugin und Theme, Auto-Updater, Release-Workflow, Tests, Testumgebung.
+- [ ] **M2 Übersetzer.** Datenformat mit Versionsnummer, Element-Schnittstelle, HTML-
+      und CSS-Ausgabe, Leistungsgrenzen im Build. Das Format wird gegen echte
+      Elementor-Seiten geprüft.
 - [ ] **M3 Editor.** Arbeitsfläche, Drag-and-drop, Strukturansicht, Rückgängig, Autosave, Kopieren und Einfügen.
 - [ ] **M4 Grundelemente.** Container, Raster und die 13 Elemente aus der Tabelle, Formular noch ohne Versand.
-- [ ] **M5 Gestaltung.** Globale Stile, Klassen, Bildschirmgrößen, wiederverwendbare Abschnitte.
-- [ ] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und Archive, dynamische Felder, Beitragslisten.
+- [ ] **M5 Gestaltung.** Globale Stile, Klassen, Bildschirmgrößen, wiederverwendbare
+      Abschnitte, einfache Ansicht für Kunden. Danach erste Vorabversion.
+- [ ] **M6 Ganze Website.** Kopf- und Fußzeile, Menü, Vorlagen für Beiträge und
+      Archive, dynamische Felder, Beitragslisten. Theme fertig.
 - [ ] **M7 Interaktion.** Formularversand mit Spamschutz, Popup, Akkordeon, Karussell.
-- [ ] **M8 Elementor-Import.** Übernimmt bekannte Elemente und listet auf, was von Hand nachgebaut werden muss.
-- [ ] **M9 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.
+- [ ] **M8 Elementor-Import.**
+- [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
+- [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.
+- [ ] **M11 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.
 
-Version 1.0 wäre nach M7 erreicht. Wird die Ablösung bestehender Seiten das
-Hauptziel, rückt M8 direkt hinter M5.
-
-Nicht in Version 1: WooCommerce-Vorlagen, Event-Kalender-Vorlagen, Marktplatz für
-Erweiterungen, gleichzeitiges Bearbeiten durch mehrere Personen, KI im Editor.
-
-## Offene Entscheidungen
-
-Ich frage sie einzeln ab, in dieser Reihenfolge. Meine Empfehlung steht dabei.
-
-1. **Erstes Einsatzgebiet:** neue eigene Seiten, Ablösung bestehender
-   Elementor-Seiten oder öffentliches Produkt? Empfehlung: neue eigene Seiten.
-2. **Wer bearbeitet:** nur du, oder auch Kunden ohne Technikkenntnisse?
-   Empfehlung: beide, mit einer einfachen Ansicht, die nur Texte und Bilder ändern lässt.
-3. **Bauweise:** Weg A, B oder C? Empfehlung: A.
-4. **Plugin oder Theme:** Empfehlung: Plugin, das mit jedem Theme läuft, dazu ein
-   sehr kleines Begleit-Theme.
-5. **Umfang von Version 1:** Empfehlung: M0 bis M7 wie oben.
-6. **Name und Slug:** „Bricks“ ist der Name des Konkurrenzprodukts, und
-   „WordPress“ ist als Marke geschützt. Empfehlung: eigener Name mit Präfix `goo1-`.
-7. **Lizenz und Vertrieb:** Empfehlung: GPL-2.0-or-later, kostenlos über GitHub.
-8. **Mindestversionen:** Empfehlung: PHP 8.1 und WordPress 7.1. Das schließt
-   derzeit eine deiner Seiten aus.
-9. **Sprache der Oberfläche:** Empfehlung: Englisch mit deutscher Übersetzung.
-10. **Testumgebung:** Empfehlung: eigene WordPress-Instanz in Docker auf dem
-    Entwicklungsserver, danach die vorhandene Testseite.
+Nicht in Version 1.0: Event-Kalender-Vorlagen, Marktplatz für Erweiterungen,
+gleichzeitiges Bearbeiten durch mehrere Personen, KI im Editor.
 
 ## Risiken
 
-- **Der Editor ist der größte Brocken.** Rückgängig, Drag-and-drop und
-  Texteingabe im iframe kosten erfahrungsgemäß mehr als die Ausgabe. Deshalb M0 zuerst.
+- **Der Umfang von 1.0.** Shop und Import sind jeweils große Brocken. Die
+  Vorabversionen sorgen dafür, dass trotzdem früh Rückmeldungen kommen.
+- **Der Editor.** Rückgängig, Drag-and-drop und Texteingabe im iframe kosten
+  erfahrungsgemäß mehr als die Ausgabe. Deshalb M0 zuerst.
 - **Zwei Renderer** können auseinanderlaufen. Die gemeinsamen Testfälle sind Pflicht.
 - **Fremde Plugins** laden ihr CSS und JavaScript weiterhin. Der Builder macht
   eine Seite mit 45 Plugins nicht schnell.
@@ -226,7 +224,6 @@ Ich frage sie einzeln ab, in dieser Reihenfolge. Meine Empfehlung steht dabei.
 ## Quellen
 
 - Zählung und Messung: eigene Abfragen am 29.12.2026.
-- [Patchstack zur Bricks-Lücke](https://patchstack.com/articles/critical-rce-patched-in-bricks-builder-theme/)
+- [Patchstack zur Lücke in Bricks Builder](https://patchstack.com/articles/critical-rce-patched-in-bricks-builder-theme/)
 - [WPBeginner: Neues in WordPress 7.2](https://www.wpbeginner.com/news/whats-new-in-wordpress-7-2-features-screenshots/)
 - [WPMusk: Etch im Test](https://wpmusk.com/review/etch-review/)
-- [WordPress Foundation: Trademark Policy](https://wordpressfoundation.org/trademark-policy/)
