@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/editor.tsx --bundle --minify --target=es2022 --outdir=build --jsx=automatic --jsx-import-source=preact",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "preact": "^10.0.0", "typescript": "^5.0.0" }
+}

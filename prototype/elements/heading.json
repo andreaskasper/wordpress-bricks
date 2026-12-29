@@ -1,0 +1,10 @@
+{
+  "type": "heading",
+  "label": "Heading",
+  "props": {
+    "text": { "kind": "inline", "default": "Heading" },
+    "level": { "kind": "enum", "values": ["h1", "h2", "h3", "h4", "h5", "h6"], "default": "h2" }
+  },
+  "view": { "tag": { "prop": "level" }, "body": { "prop": "text" } },
+  "styles": ["color", "font-size", "font-weight", "line-height", "text-align", "margin-top", "margin-bottom"]
+}

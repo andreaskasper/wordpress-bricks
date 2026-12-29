@@ -1,0 +1,11 @@
+{
+  "type": "container",
+  "label": "Container",
+  "props": {
+    "tag": { "kind": "enum", "values": ["div", "section", "header", "footer", "article"], "default": "div" },
+    "label": { "kind": "text", "default": "" }
+  },
+  "view": { "tag": { "prop": "tag" }, "attrs": { "aria-label": { "prop": "label" } }, "body": "children" },
+  "base": { "display": "flex", "flex-direction": "column" },
+  "styles": ["flex-direction", "align-items", "justify-content", "gap", "padding", "background-color", "border-radius", "max-width", "margin-top", "margin-bottom"]
+}
