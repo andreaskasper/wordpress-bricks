@@ -1630,3 +1630,48 @@ msgstr "Weitere Schriften fügst du unter Design → Schriften hinzu. Sie kommen
 
 msgid "Read the guide"
 msgstr "Anleitung lesen"
+
+msgid "%s stars or more"
+msgstr "%s Sterne oder mehr"
+
+msgid "All products"
+msgstr "Alle Produkte"
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Attribute"
+msgstr "Eigenschaft"
+
+msgid "Chosen"
+msgstr "Gewählte Filter"
+
+msgid "Filter by"
+msgstr "Filtern nach"
+
+msgid "From %s"
+msgstr "Ab %s"
+
+msgid "In stock"
+msgstr "Auf Lager"
+
+msgid "Offers"
+msgstr "Verfügbarkeit und Angebote"
+
+msgid "On sale"
+msgstr "Im Angebot"
+
+msgid "Product filter"
+msgstr "Produktfilter"
+
+msgid "Remove all filters"
+msgstr "Alle Filter entfernen"
+
+msgid "Remove filter: %s"
+msgstr "Filter entfernen: %s"
+
+msgid "The shop has no attributes yet."
+msgstr "Der Shop hat noch keine Eigenschaften."
+
+msgid "To %s"
+msgstr "Bis %s"

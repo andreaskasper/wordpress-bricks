@@ -29,6 +29,28 @@ foreach ( [ 'Red' => '25', 'Blue' => '29' ] as $name => $price ) {
 	$make( new WC_Product_Variation(), [ 'parent_id' => $shirt, 'attributes' => [ 'color' => $name ], 'regular_price' => $price ] );
 }
 WC_Product_Variable::sync( $shirt );
+$size = wc_create_attribute( [ 'name' => 'Size' ] );
+register_taxonomy( 'pa_size', 'product' );
+foreach ( [ 'Small' => [ $cap, $shirt ], 'Groß' => [ $mug ], 'Синий' => [ $shirt ] ] as $name => $with ) {
+	$term = wp_insert_term( $name, 'pa_size' )['term_id'];
+	foreach ( $with as $id ) {
+		$of        = wc_get_product( $id );
+		$given     = $of->get_attributes();
+		$attribute = new WC_Product_Attribute();
+		$attribute->set_id( $size );
+		$attribute->set_name( 'pa_size' );
+		$attribute->set_options( [ ...( isset( $given['pa_size'] ) ? $given['pa_size']->get_options() : [] ), $term ] );
+		$attribute->set_visible( true );
+		$of->set_attributes( [ 'pa_size' => $attribute ] + $given );
+		$of->save();
+	}
+}
+$cups = wp_insert_term( 'Cups', 'product_cat' )['term_id'];
+wp_set_object_terms( $mug, $cups, 'product_cat' );
+wp_update_term_count_now( [ $cups ], 'product_cat' );
+wc_recount_all_terms();
+$filter = fn( string $by, string $title ) => [ 'type' => 'filter', 'props' => [ 'by' => $by, 'title' => $title ] ];
+$starts_with_filters = [ 'type' => 'container', 'children' => [ $filter( 'chosen', 'Chosen' ), $filter( 'category', 'Kinds' ), $filter( 'price', 'Price' ), $filter( 'attribute', 'Size' ), $filter( 'rating', 'Stars' ), $filter( 'offers', 'Offers' ) ] ];
 
 $check( 'the elements of the shop are there', (bool) Elements::get()->find( 'price' ) );
 $cart = wc_get_page_id( 'cart' );
@@ -40,7 +62,7 @@ foreach ( [ 'cart' => 'cart', 'checkout' => 'checkout', 'myaccount' => 'account'
 $starts = json_decode( (string) file_get_contents( WP_PLUGIN_DIR . '/goo1-builder/templates/start.json' ), true );
 $places = [ 'header' => Parts::create( 'Shop header', [ [ 'type' => 'container', 'props' => [ 'tag' => 'header' ], 'children' => [ [ 'type' => 'cart', 'props' => [ 'show' => 'both' ] ] ] ] ] )['id'] ];
 foreach ( [ 'single-product', 'archive-product' ] as $place ) {
-	$places[ $place ] = Parts::create( $place, $starts[ $place ] )['id'];
+	$places[ $place ] = Parts::create( $place, 'archive-product' === $place ? [ $starts_with_filters, ...$starts[ $place ] ] : $starts[ $place ] )['id'];
 }
 update_option( 'gwb_places', $places, true );
 $check( 'the places of the shop are kept', array_diff_assoc( $places, Site::assigned() ), [] );

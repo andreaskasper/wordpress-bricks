@@ -8,6 +8,10 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.12 =
+
+* New element for shops: Product filter. Visitors narrow the shop down by category, price, attributes, rating, stock and sale, without JavaScript. Use one element for each filter in the template of the shop, next to a product list that shows "Current".
+
 = 0.1.0-alpha.11 =
 
 * Bricks → Setup prepares a new website: colors, fonts, header, footer, templates, first pages and, if you like, the theme. Nothing that exists is overwritten.

@@ -23,7 +23,7 @@ final class Elements {
 	private const KINDS = [ 'key', 'mail', 'lines', 'text', 'inline', 'rich', 'html', 'enum', 'bool', 'number', 'url', 'link', 'image', 'icon', 'list', 'ref' ];
 
 	/** Elements that only make sense in a shop. */
-	public const SHOP = [ 'products', 'price', 'addtocart', 'gallery', 'details', 'rating', 'summary', 'sale', 'cart', 'sorting', 'breadcrumb', 'shop' ];
+	public const SHOP = [ 'products', 'price', 'addtocart', 'gallery', 'details', 'rating', 'summary', 'sale', 'cart', 'sorting', 'filter', 'breadcrumb', 'shop' ];
 
 	/** @var array<string, Definition> */
 	private array $all = [];

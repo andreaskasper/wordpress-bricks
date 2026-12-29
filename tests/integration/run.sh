@@ -219,6 +219,16 @@ if [ -e "$WP_SRC/wp-content/plugins/woocommerce" ]; then
 		html=$(open '?post_type=product')
 		is "$theme: shop page" "$(grep -oE '<h1[^>]*>Shop' <<<"$html" | wc -l) $(grep -oE '<h3[^>]*><a[^>]*>(Mug|Cap|Shirt|Hidden thing)' <<<"$html" | sed 's/.*>//' | sort | tr '\n' ' ')$(grep -o 'class="orderby"' <<<"$html" | wc -l)" '1 Cap Mug Shirt 1'
 		is "$theme: sorted by price" "$(open '?post_type=product&orderby=price' | grep -oE '<h3[^>]*><a[^>]*>(Mug|Cap|Shirt)' | sed 's/.*>//' | tr '\n' ' ')" 'Cap Mug Shirt '
+		names() { { grep -oE '<h3[^>]*><a[^>]*>(Mug|Cap|Shirt)' || true; } | sed 's/.*>//' | sort | tr '\n' ' '; }
+		href() { { grep -oE "<a class=\"gp-link\"[^>]*>$1( |<)" || true; } | head -1 | sed -E 's/.*href="([^"]*)".*/\1/;s/&#038;/\&/g'; }
+		html=$(open '?post_type=product')
+		is "$theme: filter by attribute with numbers" "$(grep -oE '>(Small|Groß|Синий) <span class="gp-number">\([0-9]+\)' <<<"$html" | sed 's/<[^>]*>//;s/>//' | sort | tr '\n' ' ')" 'Groß (1) Small (2) Синий (1) '
+		one=$(curl -s "$(href 'Синий' <<<"$html")"); two=$(curl -s "$(href 'Groß' <<<"$one")")
+		is "$theme: one value, then a second" "$(names <<<"$one")| $(names <<<"$two")| $(grep -c 'aria-current="true">Синий' <<<"$two") $(grep -c "noindex" <<<"$two")" 'Shirt | Mug Shirt | 1 1'
+		is "$theme: and back" "$(curl -s "$(href 'Remove all filters' <<<"$two")" | names)" 'Cap Mug Shirt '
+		is "$theme: filter by price" "$(open '?post_type=product&min_price=10&max_price=16' | names)" 'Mug '
+		is "$theme: filter by sale and category" "$(curl -s "$(href 'On sale' <<<"$html")" | names)$(curl -s "$(href 'Cups' <<<"$html")" | names)" 'Mug Mug '
+		is "$theme: a hostile address does no harm" "$(open '?post_type=product&min_price=%22%3E%3Cscript%3Ealert(1)&filter_size[]=x&rating_filter=%3Cb%3E&filter_nope=1&on_sale[]=1' | grep -cE '<script>alert|Fatal error')" 0
 		html=$(open "?p=$MUG&post_type=product" -L -d "add-to-cart=$MUG" -d quantity=2)
 		is "$theme: into the cart" "$(grep -cE '(“|&ldquo;)Mug(”|&rdquo;) (has|have) been added to your cart\.' <<<"$html") $(grep -oE 'gp-count">[0-9]+' <<<"$html" | head -1)" '1 gp-count">2'
 		is "$theme: cart" "$(open "?page_id=$CART" | grep -oE 'woocommerce-cart-form"|class="checkout-button|>Mug</a>' | sort -u | wc -l)" 3

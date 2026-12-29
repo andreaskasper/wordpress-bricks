@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T07:48:29+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.11\n"
+"POT-Creation-Date: 2026-12-29T08:23:04+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.12\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -125,6 +125,43 @@ msgid "Address of the website"
 msgstr ""
 
 msgid "Logo of the website"
+msgstr ""
+
+msgid "All products"
+msgstr ""
+
+#. translators: %s: number of stars
+#, php-format
+msgid "%s stars or more"
+msgstr ""
+
+msgid "In stock"
+msgstr ""
+
+msgid "On sale"
+msgstr ""
+
+#. translators: %s: name of a filter
+#, php-format
+msgid "Remove filter: %s"
+msgstr ""
+
+#. translators: %s: price or symbol of the currency
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#, php-format
+msgid "To %s"
+msgstr ""
+
+msgid "Remove all filters"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "The shop has no attributes yet."
 msgstr ""
 
 msgid "Leave this empty"
@@ -866,6 +903,9 @@ msgstr ""
 msgid "Aspect ratio"
 msgstr ""
 
+msgid "Attribute"
+msgstr ""
+
 msgid "Automatic"
 msgstr ""
 
@@ -948,6 +988,9 @@ msgid "Choose icon"
 msgstr ""
 
 msgid "Choose image"
+msgstr ""
+
+msgid "Chosen"
 msgstr ""
 
 msgid "Class"
@@ -1056,6 +1099,9 @@ msgid "Fields"
 msgstr ""
 
 msgid "File as silent background"
+msgstr ""
+
+msgid "Filter by"
 msgstr ""
 
 msgid "First question"
@@ -1279,6 +1325,9 @@ msgstr ""
 msgid "Object fit"
 msgstr ""
 
+msgid "Offers"
+msgstr ""
+
 msgid "Old"
 msgstr ""
 
@@ -1385,6 +1434,9 @@ msgid "Privacy note"
 msgstr ""
 
 msgid "Product details"
+msgstr ""
+
+msgid "Product filter"
 msgstr ""
 
 msgid "Product list"

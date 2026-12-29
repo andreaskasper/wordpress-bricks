@@ -104,8 +104,12 @@ with a real installation. Check the result with extra care.
 ## Shop
 
 With WooCommerce there are more elements, for product lists, price, pictures, cart and others. Templates for the product
-page and the shop are made like header and footer. Orders and payments still run through WooCommerce. There are no
-filters for product lists yet.
+page and the shop are made like header and footer. Orders and payments still run through WooCommerce.
+
+**Filters:** Put one element "Product filter" per filter into the template of the shop and choose what it filters by:
+category, price, attribute, rating, stock and sale. "Chosen" shows what is active, to be removed one by one. Filters
+work on product lists whose "Which products" is set to "Current". On phones they fit well into a popup, otherwise
+they are above the products.
 
 ## Remove the plugin
 

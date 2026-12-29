@@ -237,9 +237,10 @@ final class Blocks {
 			}
 		}
 		return [
-			'menus' => array_values( array_map( fn( $menu ) => [ (string) $menu->term_id, $menu->name ], wp_get_nav_menus() ) ),
-			'types' => array_values( array_map( fn( $type ) => [ $type->name, $type->labels->name ], $types ) ),
-			'terms' => $terms,
+			'menus'      => array_values( array_map( fn( $menu ) => [ (string) $menu->term_id, $menu->name ], wp_get_nav_menus() ) ),
+			'types'      => array_values( array_map( fn( $type ) => [ $type->name, $type->labels->name ], $types ) ),
+			'terms'      => $terms,
+			'attributes' => Filter::attributes(),
 		];
 	}
 }

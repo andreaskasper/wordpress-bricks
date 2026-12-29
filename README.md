@@ -7,7 +7,7 @@ builder at all. You edit on the real page; on save it is compiled to plain
 HTML and one small stylesheet.
 
 > **Status: early development.** Pages can be built in the visual editor with 26
-> elements, from containers and grids to menus, post lists, forms and popups, plus 12 for shops with WooCommerce. Colors, fonts, sizes and classes
+> elements, from containers and grids to menus, post lists, forms and popups, plus 13 for shops with WooCommerce. Colors, fonts, sizes and classes
 > apply to the whole site, sections can be reused on many pages, and clients get a simple
 > view for texts and images. Headers, footers and templates for posts and archives can be
 > built as well, also in other themes. Product pages, the shop, cart, checkout and

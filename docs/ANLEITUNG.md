@@ -111,7 +111,12 @@ nicht mit einer echten Installation. Prüfe das Ergebnis besonders gründlich.
 
 Mit WooCommerce gibt es zusätzliche Elemente für Produktlisten, Preis, Produktbilder, Warenkorb und mehr. Vorlagen
 für Produktseite und Shop legst du wie Kopfzeile und Fußzeile an. Bestellung und Bezahlung laufen weiter
-über WooCommerce. Filter für Produktlisten gibt es noch nicht.
+über WooCommerce.
+
+**Filter:** Setze in die Vorlage für den Shop für jeden Filter ein Element „Produktfilter“ und wähle, wonach es filtert:
+Kategorie, Preis, Eigenschaft, Bewertung, Verfügbarkeit und Angebote. „Gewählte Filter“ zeigt, was gerade aktiv ist, zum
+Einzeln-Entfernen. Die Filter wirken auf Produktlisten, bei denen „Welche Produkte“ auf „Aus dem Archiv“ steht. Auf dem
+Handy passen sie gut in ein Popup, sonst stehen sie über den Produkten.
 
 ## Plugin entfernen
 

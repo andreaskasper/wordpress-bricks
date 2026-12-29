@@ -111,7 +111,7 @@ their content. The page template `gwb-blank` shows a page without header and foo
 ## Shop
 
 With WooCommerce there are the elements `products`, `price`, `addtocart`, `gallery`, `details`, `rating`, `summary`,
-`sale`, `cart`, `sorting`, `breadcrumb` and `shop` (cart, checkout or account). Without it they are not registered
+`sale`, `cart`, `sorting`, `filter`, `breadcrumb` and `shop` (cart, checkout or account). Without it they are not registered
 and nothing is loaded. The places `single-product` and `archive-product` take the page of a product and the lists.
 The usual hooks `woocommerce_before_single_product`, `woocommerce_after_single_product` and the tabs filter still run.
 Further values: `{{post.price}}`, `{{post.saving}}`, `{{post.sku}}`, `{{post.stock}}`, `{{post.weight}}`, `{{post.size}}`.

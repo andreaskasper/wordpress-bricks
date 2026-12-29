@@ -33,6 +33,7 @@ final class Shop {
 			'sale'       => [ [], fn( $a, $content ) => self::product()?->is_on_sale() ? $content : '' ],
 			'cart'       => [ [ 'show' ], fn( $a ) => self::cart( $a['show'] ) ],
 			'sorting'    => [ [], fn() => self::sorting() ],
+			'filter'     => [ [ 'by', 'attribute' ], fn( $a ) => Filter::render( $a ) ],
 			'breadcrumb' => [ [], fn() => self::printed( fn() => woocommerce_breadcrumb() ) ],
 			'shop'       => [ [ 'page' ], fn( $a ) => self::page( $a['page'] ) ],
 			'products'   => [ [ 'source', 'term', 'count', 'offset', 'order' ], fn( $a, $content, $block ) => Blocks::loop( self::query( $a ), $block, 'current' === $a['source'] ) ],
@@ -40,6 +41,7 @@ final class Shop {
 		foreach ( $blocks as $name => [ $attributes, $render ] ) {
 			Blocks::add( $name, $attributes, $render );
 		}
+		Filter::register();
 		add_filter( 'gwb_field', [ $this, 'field' ], 5, 3 );
 		add_filter( 'gwb_field_names', [ $this, 'field_names' ], 5, 2 );
 		add_filter( 'woocommerce_add_to_cart_fragments', fn( $fragments ) => [ '.gwb-cart .gp-count' => self::count(), '.gwb-cart .gp-total' => self::total() ] + (array) $fragments );
