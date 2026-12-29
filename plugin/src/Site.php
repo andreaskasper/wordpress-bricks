@@ -7,6 +7,7 @@ final class Site {
 
 	private const OPTION = 'gwb_places';
 	private const BLANK  = 'gwb-blank';
+	private const WIDE   = 'gwb-wide';
 	private const CREATE = 'gwb_place';
 
 	/** Section that fills the main part of the current page. */
@@ -20,7 +21,7 @@ final class Site {
 			self::main();
 			return (string) ob_get_clean();
 		} ) );
-		add_filter( 'theme_page_templates', fn( array $templates ): array => $templates + [ self::BLANK => __( 'Bricks: without header and footer', 'goo1-builder' ) ] );
+		add_filter( 'theme_page_templates', fn( array $templates ): array => $templates + [ self::WIDE => __( 'Bricks: full width, without title', 'goo1-builder' ), self::BLANK => __( 'Bricks: without header and footer', 'goo1-builder' ) ] );
 	}
 
 	/** @return array<string, string> Places a section can fill, with their names. */
@@ -105,9 +106,11 @@ final class Site {
 		if ( is_feed() || is_embed() || is_robots() || is_favicon() ) {
 			return;
 		}
-		$blank = is_singular( Parts::TYPE ) || ( is_singular() && self::BLANK === get_page_template_slug( get_queried_object_id() ) );
+		$chosen = is_singular() ? get_page_template_slug( get_queried_object_id() ) : '';
+		$blank  = is_singular( Parts::TYPE ) || self::BLANK === $chosen;
+		$wide   = ! $blank && self::WIDE === $chosen;
 		if ( ! $blank ) {
-			self::$main = self::section( self::place() );
+			self::$main = $wide ? 0 : self::section( self::place() );
 			$header     = self::section( 'header' );
 			$footer     = self::section( 'footer' );
 			if ( $header ) {
@@ -140,20 +143,20 @@ final class Site {
 				}, 99 );
 			}
 		}
-		if ( $blank || self::$main ) {
-			add_filter( 'template_include', fn( $template ): string => $this->template( (string) $template, $blank ), 99 );
+		if ( $blank || $wide || self::$main ) {
+			add_filter( 'template_include', fn( $template ): string => $this->template( (string) $template, $blank ? 'blank' : ( $wide ? 'wide' : 'site' ) ), 99 );
 		}
 	}
 
-	private function template( string $template, bool $blank ): string {
+	private function template( string $template, string $kind ): string {
 		if ( 'template-canvas.php' === basename( $template ) ) {
 			// A theme made of blocks: WordPress prints this instead of the template it has found.
-			$GLOBALS['_wp_current_template_content'] = $blank
+			$GLOBALS['_wp_current_template_content'] = 'blank' === $kind
 				? '<!-- wp:post-content /-->'
-				: '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /--><!-- wp:html --><main id="content"' . ( Shop::is_product() ? ' class="product"' : '' ) . '><!-- /wp:html --><!-- wp:gwb/main /--><!-- wp:html --></main><!-- /wp:html --><!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->';
+				: '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /--><!-- wp:html --><main id="content"' . ( Shop::is_product() ? ' class="product"' : '' ) . '><!-- /wp:html -->' . ( 'wide' === $kind ? '<!-- wp:post-content /-->' : '<!-- wp:gwb/main /-->' ) . '<!-- wp:html --></main><!-- /wp:html --><!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->';
 			return $template;
 		}
-		return dirname( __DIR__ ) . '/templates/' . ( $blank ? 'blank' : 'site' ) . '.php';
+		return dirname( __DIR__ ) . "/templates/$kind.php";
 	}
 
 	/** Prints the section for the main part, called by templates/site.php. */

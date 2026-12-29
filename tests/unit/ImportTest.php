@@ -93,6 +93,12 @@ final class ImportTest extends TestCase {
 		$this->assertStringContainsString( '<p>Right</p>', $made['html'] );
 	}
 
+	public function test_a_time_zone_alone_is_no_condition(): void {
+		$codes = fn( array $set ) => self::convert( [ self::widget( 'heading', [ 'title' => 'A' ] + $set ) ] )['codes'];
+		$this->assertSame( [], $codes( [ 'x_RestrictContent_timezone' => 'UTC', 'x_RestrictContent_products' => [], 'x_RestrictContent_enabled' => '' ] ) );
+		$this->assertSame( [ 'condition' ], $codes( [ 'x_RestrictContent_timezone' => 'UTC', 'x_RestrictContent_enabled' => 'yes' ] ) );
+	}
+
 	public function test_entrances(): void {
 		$made = self::convert( [ self::container( [ 'animation' => 'zoomIn', 'animation_mobile' => 'none' ], self::widget( 'heading', [ 'title' => 'A', '_animation' => 'fadeInUp', 'animation_duration' => 'slow', '_animation_delay' => 300 ] ) ) ] );
 		$this->assertSame( [], $made['codes'] );

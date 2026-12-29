@@ -349,6 +349,12 @@ final class Pages {
 		if ( $page instanceof \WP_Post && ! Editor::is_canvas() ) {
 			$this->load_files( $page );
 		}
+		if ( 'hello-elementor' === get_template() && $page instanceof \WP_Post && ( self::built( $page ) || Editor::is_canvas() ) ) {
+			// This theme makes every page narrow that was not made with Elementor.
+			wp_register_style( 'gwb-hello', false, [], null ); // phpcs:ignore -- no file, no version
+			wp_enqueue_style( 'gwb-hello' );
+			wp_add_inline_style( 'gwb-hello', 'html body:not([class*=elementor-page-]) .site-main{max-width:none;padding-inline:0}' );
+		}
 	}
 
 	/** Loads what a page and the sections in it need. */

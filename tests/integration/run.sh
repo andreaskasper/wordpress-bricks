@@ -66,6 +66,7 @@ release 0.1.0-beta.1 download/channel-beta
 is 'stable channel ignores previews' "$(offer)" 'none none'
 out=$(w plugin install "${BASE}download/v0.1.0-beta.1/goo1-builder.zip" --force 2>&1 || true)
 is 'a preview can be installed by hand on the stable channel' "$(pv)" '0.1.0-beta.1'
+is 'and then waits for the next preview' "$(w eval 'echo Goo1\Builder\Settings::channel();')" beta
 w plugin install "${BASE}download/v0.0.2/goo1-bricks.zip" --force >/dev/null
 is 'an older version can be installed by hand' "$(pv)" '0.0.2'
 w option update gwb_update_channel beta >/dev/null
@@ -188,6 +189,8 @@ for theme in goo1-base ${THEMES:-}; do
 	is "$theme: single template" "$(curl -s "http://localhost:$SPORT/?p=$SECOND" | grep -oE '<h1[^>]*>Second|Body of the second post|id="commentform"' | sed 's/<h1[^>]*>/h1 /' | tr '\n' '|')" 'h1 Second|Body of the second post|id="commentform"|'
 	is "$theme: archive lists posts" "$(curl -s "http://localhost:$SPORT/?cat=1" | grep -oE '<h3[^>]*><a[^>]*>Second' | wc -l)" 1
 	is "$theme: page without header" "$(curl -s "http://localhost:$SPORT/?page_id=$BLANK" | grep -cE '<header|<footer|Menu entry')" 0
+	wide=$(curl -s "http://localhost:$SPORT/?page_id=$WIDE")
+	is "$theme: page in full width" "$(grep -c 'Menu entry' <<<"$wide") $(grep -o 'Whole width' <<<"$wide" | wc -l) $(grep -cE '<h[12][^>]*>Wide title' <<<"$wide")" '1 1 0'
 	is "$theme: still active" "$(w option get stylesheet)" "$theme"
 	# Notices of foreign themes are not ours.
 	if [ "$theme" != goo1-base ] && [ -e "$WORK/php.log" ]; then

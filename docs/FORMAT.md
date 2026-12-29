@@ -106,7 +106,7 @@ In the browser a sent form fires the event `gwb:sent`, for example for statistic
 
 The option `gwb_places` maps places to sections: `header`, `footer`, `single-TYPE`, `archive-TYPE`, `search`
 and `notfound`. Pages made with the builder keep their own layout, other posts get the template of their type around
-their content. The page template `gwb-blank` shows a page without header and footer.
+their content. The page template `gwb-blank` shows a page without header and footer, `gwb-wide` shows it between them in full width and without its title.
 
 ## Shop
 

@@ -8,6 +8,14 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.15 =
+
+* New page template: full width, without title. Pages Elementor shows in full width get it with the import.
+* With the theme Hello Elementor, pages made with Bricks are as wide as those made with Elementor.
+* Whoever installed a preview version by hand is offered the next one, without changing a setting first.
+* The import no longer warns about visitors when only the time zone of a restriction is set.
+* Four German texts were missing, among them the number of remarks in the import.
+
 = 0.1.0-alpha.14 =
 
 * Form entries are kept in WordPress as well as sent by email, under Bricks → Form entries: search, filter by page, export as CSV. This also applies to forms you already have. Switch off "Save entries in WordPress" in a form that should only send email.

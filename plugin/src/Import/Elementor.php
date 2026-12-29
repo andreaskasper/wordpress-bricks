@@ -138,7 +138,7 @@ final class Elementor extends Converter {
 		}
 		foreach ( $s->values as $key => $value ) {
 			// Dropping such a rule silently would show content that was not meant for everyone.
-			if ( is_string( $key ) && ! in_array( $value, [ '', null, [], 'no', '[]' ], true ) && preg_match( '/display_conditions|restrict|content_protection$|visibility_(enabled?|conditions?)|condition(s)?_enabled?/i', $key ) ) {
+			if ( is_string( $key ) && ! in_array( $value, [ '', null, [], 'no', '[]' ], true ) && ! str_ends_with( $key, 'timezone' ) && preg_match( '/display_conditions|restrict|content_protection$|visibility_(enabled?|conditions?)|condition(s)?_enabled?/i', $key ) ) {
 				$this->note( 'condition' );
 				break;
 			}

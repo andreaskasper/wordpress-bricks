@@ -229,6 +229,7 @@ $check( 'only existing places and sections are kept', Site::clean( [ 'header' =>
 update_option( 'gwb_test_places', $places );
 wp_update_post( [ 'ID' => $other, 'post_content' => 'Body of the second post', 'comment_status' => 'open' ] );
 $blank = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Blank', 'post_content' => 'Landing', 'page_template' => 'gwb-blank' ] );
+$wide  = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Wide title', 'post_content' => 'Whole width', 'page_template' => 'gwb-wide' ] );
 
 // forms
 $fields = [ [ 'label' => 'Name', 'key' => 'f1' ], [ 'label' => 'Email', 'key' => 'f2', 'type' => 'email', 'required' => '1' ], [ 'label' => 'Topic', 'type' => 'dropdown', 'options' => "Shop\nOther" ], [ 'label' => 'Days', 'key' => 'f1', 'type' => 'multiple-choice', 'options' => "Mon\nTue" ], [ 'label' => 'Text', 'type' => 'long-text' ] ];
@@ -322,5 +323,5 @@ $gzip = strlen( (string) gzencode( $result['css'], 6 ) );
 $check( "the stylesheet of 363 elements stays under 15 KB ($gzip bytes)", $gzip < 15 * 1024 );
 $check( 'one HTML tag per element, no wrappers', preg_match_all( '/<(div|h2|a|p)\b/', $result['html'] ), 40 * 11 + 1 );
 $plain = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Large', 'post_content' => wp_slash( "<!-- wp:html -->\n{$result['html']}\n<!-- /wp:html -->" ) ] );
-file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']} SECOND=$other BLANK=$blank SELF=$self FORM=$form AROUND=$around SHARED={$shared['id']} SECRET=$secret" );
+file_put_contents( getenv( 'IDS' ), "LARGE=$large PLAIN=$plain USES=$uses PART={$part['id']} SECOND=$other BLANK=$blank WIDE=$wide SELF=$self FORM=$form AROUND=$around SHARED={$shared['id']} SECRET=$secret" );
 exit( $fail ? 1 : 0 );

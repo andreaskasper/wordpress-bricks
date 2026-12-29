@@ -1819,3 +1819,26 @@ msgstr "Langsam heranzoomen"
 
 msgid "Zoom in"
 msgstr "Heranzoomen"
+
+msgid "%s remark"
+msgid_plural "%s remarks"
+msgstr[0] "%s Hinweis"
+msgstr[1] "%s Hinweise"
+
+msgid "New <span class=\"count\">(%s)</span>"
+msgid_plural "New <span class=\"count\">(%s)</span>"
+msgstr[0] "Neu <span class=\"count\">(%s)</span>"
+msgstr[1] "Neu <span class=\"count\">(%s)</span>"
+
+msgid "Read <span class=\"count\">(%s)</span>"
+msgid_plural "Read <span class=\"count\">(%s)</span>"
+msgstr[0] "Gelesen <span class=\"count\">(%s)</span>"
+msgstr[1] "Gelesen <span class=\"count\">(%s)</span>"
+
+msgid "Stored entries are deleted after %s day."
+msgid_plural "Stored entries are deleted after %s days."
+msgstr[0] "Gespeicherte Eingänge werden nach %s Tag gelöscht."
+msgstr[1] "Gespeicherte Eingänge werden nach %s Tagen gelöscht."
+
+msgid "Bricks: full width, without title"
+msgstr "Bricks: volle Breite, ohne Titel"

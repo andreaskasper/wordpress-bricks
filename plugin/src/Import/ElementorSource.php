@@ -46,10 +46,18 @@ final class ElementorSource extends Source {
 		return (string) get_post_meta( $id, '_elementor_template_type', true );
 	}
 
-	/** Elementor has its own templates for a page without header and footer. */
+	/** Elementor has its own templates for a page without header and footer and for one in full width. */
 	public function template( int $id ): string {
 		$template = (string) get_post_meta( $id, '_wp_page_template', true );
-		return [ 'elementor_canvas' => 'gwb-blank', 'elementor_header_footer' => 'default', 'elementor_theme' => 'default' ][ $template ] ?? $template;
+		if ( in_array( $template, [ '', 'default' ], true ) && 'page' === get_post_type( $id ) ) {
+			$kit      = get_post_meta( (int) get_option( 'elementor_active_kit' ), '_elementor_page_settings', true );
+			$template = is_array( $kit ) && is_string( $kit['default_page_template'] ?? null ) ? $kit['default_page_template'] : $template;
+			$page     = get_post_meta( $id, '_elementor_page_settings', true );
+			if ( in_array( $template, [ '', 'default' ], true ) && 'hello-elementor' === get_template() && is_array( $page ) && 'yes' === ( $page['hide_title'] ?? '' ) ) {
+				return 'gwb-wide';
+			}
+		}
+		return [ 'elementor_canvas' => 'gwb-blank', 'elementor_header_footer' => 'gwb-wide', 'elementor_theme' => 'default' ][ $template ] ?? $template;
 	}
 
 	private function kit(): Kit {

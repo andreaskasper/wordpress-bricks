@@ -147,7 +147,7 @@ final class Updater {
 	}
 
 	private function fetch( string $slug ): ?Manifest {
-		$beta = 'beta' === get_option( Settings::CHANNEL, 'stable' );
+		$beta = 'beta' === Settings::channel();
 		return $this->load( $slug, $this->base() . ( $beta ? 'download/channel-beta/' : 'latest/download/' ) . "$slug.json" );
 	}
 

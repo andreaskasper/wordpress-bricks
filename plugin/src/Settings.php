@@ -18,6 +18,11 @@ final class Settings {
 		add_filter( 'plugin_action_links_' . plugin_basename( PLUGIN_FILE ), [ $this, 'link' ] );
 	}
 
+	/** Whoever installed a preview gets the next one too. Otherwise that website would never see an update. */
+	public static function channel(): string {
+		return (string) get_option( self::CHANNEL, str_contains( get_file_data( PLUGIN_FILE, [ 'Version' ] )[0], '-' ) ? 'beta' : 'stable' );
+	}
+
 	public function menu(): void {
 		add_options_page( 'Bricks', 'Bricks', 'manage_options', 'goo1-builder', [ $this, 'page' ] );
 	}
@@ -63,7 +68,7 @@ final class Settings {
 	}
 
 	public function page(): void {
-		$channel  = get_option( self::CHANNEL, 'stable' );
+		$channel  = self::channel();
 		$sections = get_posts( [ 'post_type' => Parts::TYPE, 'post_status' => 'publish', 'numberposts' => 200, 'orderby' => 'title', 'order' => 'ASC' ] );
 		?>
 		<div class="wrap">
