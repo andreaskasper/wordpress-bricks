@@ -195,7 +195,7 @@ Entries of a view:
 script, loaded only on pages with this element. Mistakes in a description are
 reported with `_doing_it_wrong()` and the element is left out.
 
-Elements that need PHP on every request, such as forms, are not possible yet.
+For output that differs on every request see "Elements that differ on every request" above.
 
 ## Checked against real Elementor pages
 
@@ -221,17 +221,20 @@ How often settings occur in the published Elementor data of four sites with abou
 
 The import reports entrance animations and background slideshows, it does not take them over.
 
-## Import from Elementor
+## Import
 
-`Import\Elementor` turns `_elementor_data` into this format without touching WordPress, `Import\Kit`
-does the same for the colors and fonts of the website, and `Import\Importer` does the rest: copies,
+`Import\Elementor` and `Import\BricksBuilder` turn the data of one page into this format without touching
+WordPress. `Import\Kit` and `Import\BricksKit` do the same for colors, fonts and classes of the website. An
+`Import\Source` knows where a builder keeps its data, and `Import\Importer` does the rest for both: copies,
 the report and the way back.
 
 - A page becomes a draft copy, a template becomes a published section (`gwb_part`). The source of a
   copy is stored in `_gwb_source`, its report in `_gwb_notes`.
 - "Use this version" writes the copy into the original page, which keeps its address. The old content,
-  template and mode are kept in `_gwb_elementor` until "Back to Elementor" restores them.
-  `_elementor_data` is never changed.
-- Colors become `--gwb-color-e-<id>`, fonts become classes `e-<name>`. Taking them over again replaces
-  only names that start with `e-`.
-- Widgets without a counterpart leave an empty container with their name, so the place is easy to find.
+  template and mode are kept in `_gwb_elementor` or `_gwb_bricks_builder` until "Back to …" restores them.
+  The data of the other builder is never changed.
+- Elementor: colors become `--gwb-color-e-<id>`, fonts become classes `e-<name>`.
+- Bricks Builder: colors and variables get names that start with `b-`, the look of its theme styles becomes classes
+  such as `b-body` and `b-h1`. Global classes keep their names. Settings the editor does not offer become CSS in
+  an HTML element at the end of the page.
+- Taking the design over again replaces only what the import made.

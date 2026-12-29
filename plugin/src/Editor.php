@@ -18,7 +18,8 @@ final class Editor {
 		add_action( 'admin_bar_menu', [ $this, 'bar_links' ], 81 );
 		add_action( 'load-post.php', [ $this, 'hide_core_editor' ] );
 		add_action( 'edit_form_after_title', [ $this, 'button' ] );
-		add_action( 'template_redirect', [ $this, 'canvas' ] );
+		// Before WordPress prepares the admin bar and keeps its place free.
+		add_action( 'template_redirect', [ $this, 'canvas' ], -1 );
 	}
 
 	public static function url( int $id ): string {

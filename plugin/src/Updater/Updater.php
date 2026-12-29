@@ -32,6 +32,11 @@ final class Updater {
 		add_filter( 'upgrader_pre_download', [ $this, 'download' ], 10, 2 );
 	}
 
+	/** Address of the theme that belongs to this version of the plugin. It is checked like an update. */
+	public static function theme_package(): string {
+		return ( new self() )->base() . 'download/v' . get_file_data( PLUGIN_FILE, [ 'Version' ] )[0] . '/' . self::THEME . '.zip';
+	}
+
 	/** Makes WordPress check again on the next admin request. */
 	public static function forget(): void {
 		delete_site_transient( 'update_plugins' );

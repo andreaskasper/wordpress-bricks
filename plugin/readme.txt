@@ -8,6 +8,13 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.11 =
+
+* Bricks → Setup prepares a new website: colors, fonts, header, footer, templates, first pages and, if you like, the theme. Nothing that exists is overwritten.
+* Import from Bricks Builder: pages, templates, popups, colors, variables, theme styles and global classes. It follows the data format of Bricks Builder and has not been tested with a real installation yet.
+* A guide in English and German, linked on the start page.
+* The page in the editor no longer has an empty strip at the top.
+
 = 0.1.0-alpha.10 =
 
 * Shop with WooCommerce: 12 new elements for product lists, price, add to cart, product pictures, details, rating, short description, sale badge, cart, sorting, breadcrumb and the pages cart, checkout and account.

@@ -134,7 +134,7 @@ Aufruf brauchen, etwa Beitragslisten und Formulare, kommen ab M6 als dynamische 
 - Liest Elementor-Seiten und legt eine Kopie im eigenen Format an. Das Original
   bleibt unverändert, jede Seite kann zurück.
 - Listet auf, welche Elemente von Hand nachgebaut werden müssen.
-- Danach folgt derselbe Weg für Bricks Builder.
+- Derselbe Weg gilt für Bricks Builder.
 
 ### Sicherheit
 
@@ -224,7 +224,10 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
       Hintergrund-Slideshows werden nicht übernommen und im Bericht genannt.
 - [x] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
   Noch offen: Filter für Produktlisten (Preis, Eigenschaften).
-- [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.
+- [x] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Der Import folgt dem Datenformat von
+      Bricks Builder und ist mit nachgestellten Seiten getestet, noch nicht mit einer echten Installation.
+      Einrichtung unter Bricks → Einrichtung, [Anleitung](ANLEITUNG.md) auf Deutsch und Englisch.
+- [ ] **Version 1.0.** Rückmeldungen aus den Vorabversionen einarbeiten, dann stabil veröffentlichen.
 - [ ] **M11 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.
 
 Nicht in Version 1.0: Event-Kalender-Vorlagen, Marktplatz für Erweiterungen,

@@ -47,8 +47,8 @@ final class Start {
 			'<div class="notice notice-info"><p><strong>%s</strong> %s</p><p><a class="button button-primary" href="%s">%s</a> <a class="button" href="%s">%s</a></p></div>',
 			esc_html__( 'Bricks is ready.', 'goo1-builder' ),
 			esc_html__( 'Your website stays as it is until you build a page with it.', 'goo1-builder' ),
-			esc_url( Editor::new_url() ),
-			esc_html__( 'Create the first page', 'goo1-builder' ),
+			esc_url( Setup::allowed() ? Setup::url() : Editor::new_url() ),
+			Setup::allowed() ? esc_html__( 'Set up the website', 'goo1-builder' ) : esc_html__( 'Create the first page', 'goo1-builder' ),
 			esc_url( admin_url( 'admin.php?page=' . self::MENU ) ),
 			esc_html__( 'Show the start page', 'goo1-builder' )
 		);
@@ -112,6 +112,10 @@ final class Start {
 			<p><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'All pages', 'goo1-builder' ); ?></a></p>
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 				<h2><?php esc_html_e( 'More', 'goo1-builder' ); ?></h2>
+				<p style="max-width:60em"><a href="<?php echo esc_url( 'https://github.com/andreaskasper/wordpress-bricks/blob/main/docs/' . ( str_starts_with( get_user_locale(), 'de' ) ? 'ANLEITUNG.md' : 'GUIDE.md' ) ); ?>"><?php esc_html_e( 'Read the guide', 'goo1-builder' ); ?></a></p>
+				<?php if ( Setup::allowed() ) : ?>
+					<p style="max-width:60em"><?php esc_html_e( 'Colors, header, footer and first pages for a new website in one step:', 'goo1-builder' ); ?> <a href="<?php echo esc_url( Setup::url() ); ?>"><?php esc_html_e( 'Set up the website', 'goo1-builder' ); ?></a></p>
+				<?php endif; ?>
 				<p style="max-width:60em"><?php esc_html_e( 'Header, footer and templates for posts, and who gets the whole editor, are under Settings.', 'goo1-builder' ); ?> <a href="<?php echo esc_url( admin_url( 'options-general.php?page=goo1-builder' ) ); ?>"><?php esc_html_e( 'Settings', 'goo1-builder' ); ?></a></p>
 			<?php endif; ?>
 		</div>

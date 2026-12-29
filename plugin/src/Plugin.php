@@ -17,6 +17,7 @@ final class Plugin {
 		( new Site() )->register();
 		( new Editor() )->register();
 		( new Start() )->register();
+		( new Setup() )->register();
 		foreach ( Import\Importer::all() as $importer ) {
 			$importer->register();
 		}

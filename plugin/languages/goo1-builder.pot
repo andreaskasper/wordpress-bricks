@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T07:17:31+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.10\n"
+"POT-Creation-Date: 2026-12-29T07:48:29+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.11\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -161,7 +161,9 @@ msgstr ""
 msgid "New message from %s"
 msgstr ""
 
-msgid "Import from Elementor"
+#. translators: %s: name of another builder
+#, php-format
+msgid "Import from %s"
 msgstr ""
 
 msgid "Import this page again? Your changes to the copy are lost."
@@ -175,7 +177,7 @@ msgstr ""
 msgid "This did not work:"
 msgstr ""
 
-msgid "Take over the colors and fonts again? Changes to the imported ones are lost, your own stay."
+msgid "Take over colors, fonts and classes again? Changes to the imported ones are lost, your own stay."
 msgstr ""
 
 msgid "There is nothing to import here."
@@ -190,16 +192,20 @@ msgstr ""
 msgid "There is no older version of this page."
 msgstr ""
 
-msgid "The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose \"Use this version\". The page then keeps its address, and you can go back to the version of Elementor at any time."
+#. translators: %s: name of another builder
+#, php-format
+msgid "The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose \"Use this version\". The page then keeps its address, and you can go back to the version of %s at any time."
 msgstr ""
 
-msgid "Colors and fonts of the website are taken over with the first page. Leave Elementor switched on until all pages have been switched over."
+#. translators: %s: name of another builder
+#, php-format
+msgid "Colors, fonts and classes of the website are taken over with the first page. Leave %s switched on until all pages have been switched over."
 msgstr ""
 
 msgid "Import selected"
 msgstr ""
 
-msgid "Take over colors and fonts again"
+msgid "Take over colors, fonts and classes again"
 msgstr ""
 
 msgid "Select all"
@@ -217,7 +223,9 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-msgid "Back to Elementor"
+#. translators: %s: name of another builder
+#, php-format
+msgid "Back to %s"
 msgstr ""
 
 msgid "Imported as section"
@@ -236,9 +244,6 @@ msgid "Use this version"
 msgstr ""
 
 msgid "Import again"
-msgstr ""
-
-msgid "Elementor"
 msgstr ""
 
 msgid "Import"
@@ -276,7 +281,7 @@ msgstr ""
 
 #. translators: %s: name of an element
 #, php-format
-msgid "Own CSS was taken over, please check it: %s. Names of Elementor inside it have no effect."
+msgid "Own CSS was taken over, please check it: %s. Names of the other builder inside it have no effect."
 msgstr ""
 
 #. translators: %s: name of a font
@@ -287,6 +292,39 @@ msgstr ""
 #. translators: %s: name of an icon
 #, php-format
 msgid "An icon could not be taken over: %s."
+msgstr ""
+
+#. translators: %s: name of an icon
+#, php-format
+msgid "An icon was replaced by a similar one: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Settings the editor does not offer were taken over as CSS. You find them in the element \"CSS\" at the end: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "HTML attributes are left out: %s."
+msgstr ""
+
+#. translators: %s: name of a setting
+#, php-format
+msgid "Scripts from the page settings are left out: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "PHP code is not taken over: %s."
+msgstr ""
+
+#. translators: %s: kind of a list
+#, php-format
+msgid "A repeated element appears once, because lists of this kind do not exist here: %s."
+msgstr ""
+
+msgid "A menu built from single links stays visible on phones. The element \"Menu\" folds itself up there."
 msgstr ""
 
 #. translators: %s: name of an element
@@ -316,7 +354,7 @@ msgstr ""
 
 #. translators: %s: name of a dynamic tag
 #, php-format
-msgid "The dynamic value \"%s\" is not known. The fixed text of Elementor is shown instead."
+msgid "The dynamic value \"%s\" is not known. Fill the place yourself or remove it."
 msgstr ""
 
 #. translators: %s: name of a custom field
@@ -475,6 +513,151 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
+msgid "Set up the website"
+msgstr ""
+
+msgid "Setup"
+msgstr ""
+
+msgid "Header and footer"
+msgstr ""
+
+msgid "Single post and list of posts"
+msgstr ""
+
+msgid "Search results and \"Page not found\""
+msgstr ""
+
+msgid "Product page and shop"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "About us"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Imprint"
+msgstr ""
+
+msgid "Done. You can change everything in the editor."
+msgstr ""
+
+msgid "Choose what you need. Nothing that exists is overwritten, and you can come back here at any time."
+msgstr ""
+
+msgid "Colors and fonts"
+msgstr ""
+
+msgid "Accent color"
+msgstr ""
+
+msgid "Text color"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "Font for headings"
+msgstr ""
+
+msgid "Font for texts"
+msgstr ""
+
+msgid "You add more fonts under Appearance → Fonts. They come from your own server."
+msgstr ""
+
+msgid "First pages"
+msgstr ""
+
+msgid "(always a draft, because the details are missing)"
+msgstr ""
+
+msgid "Publish the pages, put them in a menu and make \"Home\" the front page"
+msgstr ""
+
+msgid "Without this tick they are drafts and visitors see no change."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Switch to Bricks Base, the light theme made for this builder"
+msgstr ""
+
+#. translators: %s: name of the current theme
+#, php-format
+msgid "Bricks also works with \"%s\". The change affects the whole website, you can undo it under Appearance → Themes."
+msgstr ""
+
+msgid "Set up now"
+msgstr ""
+
+msgid "(exists already)"
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "Main menu"
+msgstr ""
+
+#. translators: %s: error message
+#, php-format
+msgid "The theme could not be installed: %s"
+msgstr ""
+
+msgid "WordPress may not write to the folder of themes."
+msgstr ""
+
+msgid "What you do"
+msgstr ""
+
+msgid "How you work"
+msgstr ""
+
+msgid "Why people choose you"
+msgstr ""
+
+msgid "Two or three sentences are enough. Click here and write."
+msgstr ""
+
+msgid "Say in one sentence what you offer"
+msgstr ""
+
+msgid "Then say who it is for and what they get out of it."
+msgstr ""
+
+msgid "Get in touch"
+msgstr ""
+
+msgid "Tell visitors what to do next"
+msgstr ""
+
+msgid "Say how quickly you answer and how else people can reach you."
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Tell how it started, who works here and what matters to you."
+msgstr ""
+
+msgid "Name, address, email and telephone number of whoever is responsible for this website. Ask a professional what the law requires in your case."
+msgstr ""
+
 #. translators: %s: number of the picture
 #, php-format
 msgid "Picture %s"
@@ -510,9 +693,6 @@ msgid "Product"
 msgstr ""
 
 msgid "Total"
-msgstr ""
-
-msgid "Name"
 msgstr ""
 
 msgid "Price"
@@ -558,9 +738,6 @@ msgstr ""
 msgid "Page not found"
 msgstr ""
 
-msgid "You are not allowed to do this."
-msgstr ""
-
 msgid "You may also like"
 msgstr ""
 
@@ -601,6 +778,12 @@ msgid "All pages"
 msgstr ""
 
 msgid "More"
+msgstr ""
+
+msgid "Read the guide"
+msgstr ""
+
+msgid "Colors, header, footer and first pages for a new website in one step:"
 msgstr ""
 
 msgid "Header, footer and templates for posts, and who gets the whole editor, are under Settings."
@@ -696,9 +879,6 @@ msgid "Background and border"
 msgstr ""
 
 msgid "Background attachment"
-msgstr ""
-
-msgid "Background color"
 msgstr ""
 
 msgid "Background image"
@@ -852,9 +1032,6 @@ msgid "Dynamic value"
 msgstr ""
 
 msgid "Elements"
-msgstr ""
-
-msgid "Email"
 msgstr ""
 
 msgid "Email of the website"
@@ -1046,9 +1223,6 @@ msgid "Medium"
 msgstr ""
 
 msgid "Menu button from"
-msgstr ""
-
-msgid "Message"
 msgstr ""
 
 msgid "Message after sending"
@@ -1310,9 +1484,6 @@ msgid "Sections"
 msgstr ""
 
 msgid "Select an element on the page. Double-click a text to change it."
-msgstr ""
-
-msgid "Send"
 msgstr ""
 
 msgid "Send to"

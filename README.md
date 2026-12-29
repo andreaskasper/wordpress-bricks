@@ -11,7 +11,8 @@ HTML and one small stylesheet.
 > apply to the whole site, sections can be reused on many pages, and clients get a simple
 > view for texts and images. Headers, footers and templates for posts and archives can be
 > built as well, also in other themes. Product pages, the shop, cart, checkout and
-> account can be designed too. Pages made with Elementor can be imported. What follows is in the
+> account can be designed too. A setup page prepares new websites. Pages made with Elementor
+> or Bricks Builder can be imported, the latter not yet tested with a real installation. What follows is in the
 > [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
 >
@@ -31,20 +32,20 @@ of sites running Elementor, measured on 29 December 2026, link to this much:
 Sizes are compressed transfer sizes of everything linked on the page, so theme
 and other plugins are included.
 
-## Planned approach
+## Approach
 
 - **Compile on save.** The page is stored as structured data and turned into
   HTML and CSS once, when you save. Visitors get the result.
 - **No JavaScript by default.** Scripts load only on pages with an element that needs one.
 - **Edit what you get.** The canvas is the real page with your theme's styles.
-- **Open to developers.** Custom elements are PHP classes in a plugin or child theme.
+- **Open to developers.** A custom element is a short JSON description in a plugin or child theme.
 - **No lock-in.** The compiled HTML lives in the normal WordPress content, so
   the text and structure stay when the plugin is switched off.
 - **Clean markup.** A heading is one `<h2>`, without wrapper `<div>`s.
 - **Automatic updates** from GitHub releases, shown in the normal WordPress update screen.
 
-Version 1.0 is planned to cover whole sites, WooCommerce and importing existing
-Elementor and Bricks Builder pages. A lightweight companion theme is planned too.
+Version 1.0 will cover whole sites, WooCommerce and importing existing Elementor and
+Bricks Builder pages. Bricks Base is the lightweight theme made for it.
 
 ## Performance budget
 
@@ -75,6 +76,7 @@ WordPress 7.1 or newer, PHP 8.1 or newer.
 
 ## Documentation
 
+- Guide: [English](docs/GUIDE.md), [German](docs/ANLEITUNG.md)
 - [Page format and custom elements](docs/FORMAT.md)
 - [Plan and architecture](docs/PLAN.md) (German)
 - [Decisions](docs/ENTSCHEIDUNGEN.md) (German)

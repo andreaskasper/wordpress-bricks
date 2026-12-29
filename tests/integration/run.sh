@@ -234,6 +234,13 @@ if [ -e "$WP_SRC/wp-content/plugins/woocommerce" ]; then
 	rm -f "$WORK/php.log"
 fi
 
+IDS=$WORK/ids w eval-file "$ROOT/tests/integration/setup.php" || die 'setup'
+source "$WORK/ids"
+html=$(curl -s "http://localhost:$SPORT/")
+is 'the new front page' "$(grep -c '<h1' <<<"$html") $(grep -o '<header' <<<"$html" | wc -l) $(grep -o '<footer' <<<"$html" | wc -l) $(grep -c '</html>' <<<"$html")" '1 1 1 1'
+is 'the new contact page' "$(curl -s "http://localhost:$SPORT/?page_id=$CONTACT" -L | grep -oE '<(form|textarea)' | sort -u | wc -l)" 2
+is 'a draft stays hidden' "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$SPORT/?page_id=$ABOUT")" 404
+
 w plugin uninstall goo1-builder --deactivate >/dev/null
 is 'uninstall removes the settings' "$(w option get gwb_update_channel 2>/dev/null || w option get gwb_full_roles 2>/dev/null || echo gone)" gone
 if [ -s "$WORK/php.log" ]; then cat "$WORK/php.log"; die 'PHP log is not empty'; fi

@@ -201,17 +201,29 @@ final class Site {
 		if ( ! current_user_can( 'manage_options' ) || null === $name ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'goo1-builder' ), 403 );
 		}
+		$part = self::make( $place );
+		if ( is_wp_error( $part ) ) {
+			wp_die( $part );
+		}
+		wp_safe_redirect( Editor::url( $part['id'] ) );
+		exit;
+	}
+
+	/**
+	 * A section with a useful start for its place.
+	 *
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public static function make( string $place ): array|\WP_Error {
 		$starts = json_decode( strtr( (string) file_get_contents( dirname( __DIR__ ) . '/templates/start.json' ), [
 			'"You may also like"' => wp_json_encode( __( 'You may also like', 'goo1-builder' ) ),
 			'"Sale {{post.saving}}"' => wp_json_encode( __( 'Sale', 'goo1-builder' ) . ' {{post.saving}}' ),
 		] ), true );
-		$part   = Parts::create( $name, $starts[ $place ] ?? $starts[ strtok( $place, '-' ) ] );
-		if ( is_wp_error( $part ) ) {
-			wp_die( $part );
+		$part   = Parts::create( self::places()[ $place ] ?? $place, $starts[ $place ] ?? $starts[ strtok( $place, '-' ) ] );
+		if ( ! is_wp_error( $part ) ) {
+			update_option( self::OPTION, [ $place => $part['id'] ] + self::assigned(), true );
 		}
-		update_option( self::OPTION, [ $place => $part['id'] ] + self::assigned(), true );
-		wp_safe_redirect( Editor::url( $part['id'] ) );
-		exit;
+		return $part;
 	}
 
 	public static function option(): string {

@@ -1456,3 +1456,177 @@ msgstr "Welche Produkte"
 
 msgid "You may also like"
 msgstr "Das könnte dir auch gefallen"
+
+msgid "(always a draft, because the details are missing)"
+msgstr "(immer ein Entwurf, weil die Angaben noch fehlen)"
+
+msgid "(exists already)"
+msgstr "(gibt es schon)"
+
+msgid "A menu built from single links stays visible on phones. The element \"Menu\" folds itself up there."
+msgstr "Ein Menü aus einzelnen Links bleibt auf dem Handy sichtbar. Das Element „Menü“ klappt sich dort selbst ein."
+
+msgid "A repeated element appears once, because lists of this kind do not exist here: %s."
+msgstr "Ein wiederholtes Element erscheint nur einmal, weil es Listen dieser Art hier nicht gibt: %s."
+
+msgid "About us"
+msgstr "Über uns"
+
+msgid "Accent color"
+msgstr "Akzentfarbe"
+
+msgid "An icon was replaced by a similar one: %s."
+msgstr "Ein Icon wurde durch ein ähnliches ersetzt: %s."
+
+msgid "Back to %s"
+msgstr "Zurück zu %s"
+
+msgid "Bricks also works with \"%s\". The change affects the whole website, you can undo it under Appearance → Themes."
+msgstr "Bricks funktioniert auch mit „%s“. Der Wechsel betrifft die ganze Website, unter Design → Themes machst du ihn rückgängig."
+
+msgid "Choose what you need. Nothing that exists is overwritten, and you can come back here at any time."
+msgstr "Wähle aus, was du brauchst. Vorhandene Seiten und Abschnitte werden nicht überschrieben, und du kannst jederzeit hierher zurückkommen."
+
+msgid "Colors and fonts"
+msgstr "Farben und Schriften"
+
+msgid "Colors, fonts and classes of the website are taken over with the first page. Leave %s switched on until all pages have been switched over."
+msgstr "Farben, Schriften und Klassen der Website werden mit der ersten Seite übernommen. Lass %s eingeschaltet, bis alle Seiten umgestellt sind."
+
+msgid "Colors, header, footer and first pages for a new website in one step:"
+msgstr "Farben, Kopfzeile, Fußzeile und erste Seiten für eine neue Website in einem Schritt:"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Done. You can change everything in the editor."
+msgstr "Fertig. Du kannst alles im Editor ändern."
+
+msgid "First pages"
+msgstr "Erste Seiten"
+
+msgid "Font for headings"
+msgstr "Schrift für Überschriften"
+
+msgid "Font for texts"
+msgstr "Schrift für Texte"
+
+msgid "Get in touch"
+msgstr "Kontakt aufnehmen"
+
+msgid "HTML attributes are left out: %s."
+msgstr "HTML-Attribute werden weggelassen: %s."
+
+msgid "Header and footer"
+msgstr "Kopfzeile und Fußzeile"
+
+msgid "Home"
+msgstr "Startseite"
+
+msgid "How you work"
+msgstr "Wie du arbeitest"
+
+msgid "Import from %s"
+msgstr "Import aus %s"
+
+msgid "Imprint"
+msgstr "Impressum"
+
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+msgid "Name, address, email and telephone number of whoever is responsible for this website. Ask a professional what the law requires in your case."
+msgstr "Name, Anschrift, E-Mail-Adresse und Telefonnummer der Person oder Firma, die für diese Website verantwortlich ist. Welche Angaben in deinem Fall Pflicht sind, weiß eine Rechtsberatung."
+
+msgid "Own CSS was taken over, please check it: %s. Names of the other builder inside it have no effect."
+msgstr "Eigenes CSS wurde übernommen, bitte prüfe es: %s. Namen des anderen Builders darin haben keine Wirkung."
+
+msgid "PHP code is not taken over: %s."
+msgstr "PHP-Code wird nicht übernommen: %s."
+
+msgid "Product page and shop"
+msgstr "Produktseite und Shop"
+
+msgid "Publish the pages, put them in a menu and make \"Home\" the front page"
+msgstr "Seiten veröffentlichen, in ein Menü setzen und „Startseite“ als Startseite der Website verwenden"
+
+msgid "Say how quickly you answer and how else people can reach you."
+msgstr "Schreibe, wie schnell du antwortest und wie man dich sonst erreicht."
+
+msgid "Say in one sentence what you offer"
+msgstr "Sage in einem Satz, was du anbietest"
+
+msgid "Scripts from the page settings are left out: %s."
+msgstr "Skripte aus den Seiteneinstellungen werden weggelassen: %s."
+
+msgid "Search results and \"Page not found\""
+msgstr "Suchergebnisse und „Seite nicht gefunden“"
+
+msgid "Set up now"
+msgstr "Jetzt einrichten"
+
+msgid "Set up the website"
+msgstr "Website einrichten"
+
+msgid "Settings the editor does not offer were taken over as CSS. You find them in the element \"CSS\" at the end: %s."
+msgstr "Einstellungen, die der Editor nicht anbietet, wurden als CSS übernommen. Du findest sie im Element „CSS“ am Ende: %s."
+
+msgid "Setup"
+msgstr "Einrichtung"
+
+msgid "Single post and list of posts"
+msgstr "Einzelner Beitrag und Liste der Beiträge"
+
+msgid "Switch to Bricks Base, the light theme made for this builder"
+msgstr "Zu Bricks Base wechseln, dem schlanken Theme für diesen Builder"
+
+msgid "Take over colors, fonts and classes again"
+msgstr "Farben, Schriften und Klassen erneut übernehmen"
+
+msgid "Take over colors, fonts and classes again? Changes to the imported ones are lost, your own stay."
+msgstr "Farben, Schriften und Klassen erneut übernehmen? Änderungen an den übernommenen gehen verloren, deine eigenen bleiben."
+
+msgid "Tell how it started, who works here and what matters to you."
+msgstr "Erzähle, wie alles angefangen hat, wer hier arbeitet und was dir wichtig ist."
+
+msgid "Tell visitors what to do next"
+msgstr "Sage den Besuchern, was sie als Nächstes tun können"
+
+msgid "Text color"
+msgstr "Textfarbe"
+
+msgid "The dynamic value \"%s\" is not known. Fill the place yourself or remove it."
+msgstr "Der dynamische Wert „%s“ ist nicht bekannt. Fülle die Stelle selbst oder entferne sie."
+
+msgid "The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose \"Use this version\". The page then keeps its address, and you can go back to the version of %s at any time."
+msgstr "Der Import legt von jeder Seite eine Kopie an. Vergleiche sie mit dem Original und ändere, was nötig ist. Deine Website ändert sich erst, wenn du „Diese Version verwenden“ wählst. Die Seite behält dann ihre Adresse, und du kannst jederzeit zur Version von %s zurück."
+
+msgid "The theme could not be installed: %s"
+msgstr "Das Theme konnte nicht installiert werden: %s"
+
+msgid "Theme"
+msgstr "Theme"
+
+msgid "Then say who it is for and what they get out of it."
+msgstr "Schreibe dann, für wen es ist und was die Leute davon haben."
+
+msgid "Two or three sentences are enough. Click here and write."
+msgstr "Zwei oder drei Sätze reichen. Klicke hier und schreibe."
+
+msgid "What you do"
+msgstr "Was du machst"
+
+msgid "Why people choose you"
+msgstr "Warum man dich wählt"
+
+msgid "Without this tick they are drafts and visitors see no change."
+msgstr "Ohne dieses Häkchen bleiben sie Entwürfe, und Besucher sehen keine Änderung."
+
+msgid "WordPress may not write to the folder of themes."
+msgstr "WordPress darf nicht in den Ordner der Themes schreiben."
+
+msgid "You add more fonts under Appearance → Fonts. They come from your own server."
+msgstr "Weitere Schriften fügst du unter Design → Schriften hinzu. Sie kommen von deinem eigenen Server."
+
+msgid "Read the guide"
+msgstr "Anleitung lesen"
