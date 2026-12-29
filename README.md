@@ -1,1 +1,59 @@
-# wordpress-bricks
+# 🧱 wordpress-bricks
+
+A visual page builder for WordPress whose finished pages carry almost no
+builder at all. You edit on the real page; on save it is compiled to plain
+HTML and one small stylesheet.
+
+> **Status: planning.** There is no installable plugin yet. The plan and the
+> open decisions are in [docs/PLAN.md](docs/PLAN.md) (German).
+> The product name is not decided; `wordpress-bricks` is only the repository name.
+
+## Why
+
+Page builders make editing easy, but every visitor pays for it. Six home pages
+of sites running Elementor, measured on 29 December 2026, link to this much:
+
+| | Range |
+|---|---|
+| Stylesheets | 15 to 45 files, 86 to 154 KB |
+| Scripts | 11 to 38 files, 224 to 369 KB |
+| HTML elements | 299 to 2,086 |
+
+Sizes are compressed transfer sizes of everything linked on the page, so theme
+and other plugins are included.
+
+## Planned approach
+
+- **Compile on save.** The page is stored as structured data and turned into
+  HTML and CSS once, when you save. Visitors get the result.
+- **No JavaScript by default.** Scripts load only on pages with an element that needs one.
+- **Edit what you get.** The canvas is the real page with your theme's styles.
+- **No lock-in.** The compiled HTML lives in the normal WordPress content, so
+  the text and structure stay when the plugin is switched off.
+- **Clean markup.** A heading is one `<h2>`, without wrapper `<div>`s.
+- **Automatic updates** from GitHub releases, shown in the normal WordPress update screen.
+
+## Performance budget
+
+What the builder itself may add to a page, on top of the theme. The release
+build is meant to fail when a test page exceeds it.
+
+| | Limit |
+|---|---|
+| JavaScript, static page | 0 KB |
+| JavaScript, page with menu, popup and form | 10 KB gzip |
+| CSS per page | 15 KB gzip |
+| Extra database queries, static page | 0 |
+| Wrapper elements per content element | 0 |
+
+## Planned requirements
+
+WordPress 7.1 or newer, PHP 8.1 or newer.
+
+## Documentation
+
+- [Plan, architecture and open decisions](docs/PLAN.md) (German)
+
+## Author
+
+[Andreas Kasper](https://goo1.de)
