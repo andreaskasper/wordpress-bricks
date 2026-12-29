@@ -1,0 +1,58 @@
+# Entscheidungen
+
+Ergebnis der Fragerunde zum [Plan](PLAN.md). Wo beide voneinander abweichen,
+gilt diese Datei. Nach der letzten Frage wird der Plan angepasst.
+
+## Entschieden
+
+### 1. Einsatzgebiet: öffentliches Produkt (29.12.2026)
+
+Der Builder wird von Anfang an für fremde Websites gebaut.
+
+Folgen für Version 1:
+
+- Einrichtungsassistent, Dokumentation und Hilfe gehören dazu.
+- Er muss mit fremden Themes und Plugins laufen, nicht nur mit den eigenen.
+- Datenformat und Erweiterungsschnittstelle brauchen feste Zusagen, weil fremde
+  Seiten darauf aufbauen.
+- Der Name muss vor der ersten Veröffentlichung geprüft sein.
+
+### 4. Plugin und eigenes Theme (29.12.2026)
+
+Der Builder ist ein Plugin. Dazu kommt ein eigenes, sehr schlankes Theme, das
+empfohlen wird, ähnlich wie Hello Elementor.
+
+Vorschlag für die Umsetzung:
+
+- Das Theme ist nicht Pflicht. Der Builder läuft auch mit anderen Themes.
+- Es liefert nur Grundgerüst, einfache Kopf- und Fußzeile und lesbare Standardstile
+  für Seiten ohne Builder. Kein JavaScript, kein jQuery.
+- Farben, Schriften und Abstände kommen aus denselben CSS-Variablen wie im Builder.
+- Alle Theme-Stile liegen in einer Cascade Layer unterhalb der Builder-Stile. Damit
+  gewinnt der Builder dort immer, ohne `!important`. Bei fremden Themes bleibt
+  das die offene Frage für M0.
+- Der Einrichtungsassistent bietet die Installation an, erzwingt sie aber nicht.
+- Theme und Plugin bekommen eigene Versionen und eigene Update-Kanäle.
+
+Das Theme entsteht in M1 als Gerüst und wird in M6 fertig.
+
+## Neu zu klären
+
+### Vertrieb und Auto-Updater
+
+Das Verzeichnis auf WordPress.org verbietet Plugins, die Updates von anderen
+Servern laden. Der eigene Auto-Updater darf in einer dort angebotenen Fassung
+also nicht enthalten sein. Gesperrte Funktionen, die erst nach Bezahlung
+aufgehen, sind dort ebenfalls nicht erlaubt; ein getrenntes Zusatz-Plugin wäre
+der übliche Weg.
+
+Empfehlung: zwei Pakete aus demselben Code. Das GitHub-Paket enthält den
+Auto-Updater, das WordPress.org-Paket nicht.
+
+Quelle: [Detailed Plugin Guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/), Punkte 5 und 8.
+
+## Noch offen
+
+2 Zielgruppe und Bedienung, 3 Bauweise, 5 Umfang von Version 1, 6 Name und Slug,
+7 Lizenz und Vertrieb, 8 Mindestversionen, 9 Sprache der Oberfläche,
+10 Testumgebung.
