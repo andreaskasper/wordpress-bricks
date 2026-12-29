@@ -15,6 +15,7 @@ final class Plugin {
 		( new Forms() )->register();
 		( new Site() )->register();
 		( new Editor() )->register();
+		( new Start() )->register();
 		if ( is_admin() ) {
 			( new Settings() )->register();
 		}

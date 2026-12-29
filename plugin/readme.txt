@@ -8,6 +8,14 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.8 =
+
+* Bricks has its own entry in the menu, with a start page that lists your pages and opens them in the editor.
+* A hint with a button to the first page after activation.
+* A button "Edit with Bricks" at the top of the editor of WordPress, in the block editor and the classic one.
+* In the editor, elements and settings are on the left. Settings have three tabs: Content, Design and Advanced. The structure is on the right and can be hidden.
+* The download is called goo1-bricks.zip. Updates work as before.
+
 = 0.1.0-alpha.7 =
 
 * New element: form. It sends an email, works without JavaScript and keeps spam out without a captcha or outside services.

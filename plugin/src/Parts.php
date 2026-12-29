@@ -31,7 +31,7 @@ final class Parts {
 			'publicly_queryable'  => true,
 			'exclude_from_search' => true,
 			'show_ui'             => true,
-			'show_in_menu'        => 'themes.php',
+			'show_in_menu'        => Start::MENU,
 			'show_in_admin_bar'   => false,
 			'rewrite'             => false,
 			'query_var'           => false,

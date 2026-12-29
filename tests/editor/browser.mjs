@@ -29,7 +29,9 @@ const create = async (data) => { const p = await api('/wp/v2/pages', 'POST', dat
 const edit = async (p, id) => { await p.goto(`${url}/wp-admin/admin.php?action=gwb_edit&post=${id}`); await p.frameLocator('iframe').locator('body').waitFor(); await p.waitForTimeout(500); };
 const canvas = page.frameLocator('iframe');
 const button = (type, p = page) => p.locator('.add').getByRole('button', { name: type, exact: true });
-const add = (type) => button(type).click();
+const palette = (p = page) => p.getByRole('button', { name: '+ Elements' }).click();
+const add = async (type) => { await palette(); await button(type).click(); };
+await context.addInitScript(() => { try { localStorage.setItem('gwb-structure', 'true'); } catch { /* the first empty page */ } });
 const rows = () => page.locator('nav [data-row]').allTextContents();
 const field = (label) => page.locator('aside').getByLabel(label, { exact: true });
 const output = (text, p = page) => p.locator('output').filter({ hasText: text }).waitFor({ timeout: 8000 });
@@ -106,6 +108,7 @@ await test('drags on the page, from the list and in the structure', async () => 
   await page.mouse.up();
   assert.deepEqual((await rows()).slice(0, 2), ['Container', 'Button']);
   const [, , text] = await middle(canvas.locator('.gwb-container > div'));
+  await palette();
   await drag((await middle(button('Heading'))).slice(0, 2), [text.x + 100, text.y + text.height - 2]);
   assert.deepEqual(await rows(), ['Container', 'Button', 'Hello & <welcome>', 'First', 'Heading']);
   const [rx, , row] = await middle(page.locator('nav [data-row]').nth(1));
@@ -183,7 +186,7 @@ await test('published page looks like the editor', async () => {
 await test('a second editor is noticed, nothing is overwritten silently', async () => {
   const other = watch(await context.newPage());
   await edit(other, id);
-  await button('Heading', other).click();
+  await palette(other); await button('Heading', other).click();
   await other.keyboard.press('Control+s');
   await output('Saved', other);
   await other.close();
@@ -197,6 +200,7 @@ await test('a second editor is noticed, nothing is overwritten silently', async 
 await test('all elements work and look the same when published', async () => {
   const all = await create({ title: 'All elements', status: 'publish' });
   await edit(page, all);
+  await palette();
   for (const type of await page.locator('.add button').allTextContents()) { if (/^(Post list|Page numbers|Comments)$/.test(type)) continue; await add(type); // they show samples in the editor
     await page.keyboard.press('Escape'); }
   const select = (name) => page.locator('nav [data-row]').filter({ has: page.locator('span').getByText(name, { exact: true }) }).first().click();
@@ -453,6 +457,25 @@ await test('warns before replacing content of the WordPress editor', async () =>
   const old = await create({ title: 'Old', status: 'publish', content: '<!-- wp:paragraph --><p>Old text</p><!-- /wp:paragraph -->' });
   await edit(page, old);
   assert.match(await page.locator('.notes').innerText(), /replaces it/);
+});
+await test('ways into the editor', async () => {
+  const id = await create({ title: 'Way in', status: 'publish', content: '<!-- wp:paragraph --><p>Old</p><!-- /wp:paragraph -->' });
+  await page.goto(`${url}/wp-admin/post.php?post=${id}&action=edit`);
+  const top = page.locator('.editor-header a#gwb-edit-button');
+  assert.match(await top.getAttribute('href'), new RegExp(`gwb_edit&post=${id}$`));
+  // A page that was never saved is saved as a draft on the way.
+  await page.goto(`${url}/wp-admin/post-new.php?post_type=page`);
+  await Promise.all([page.waitForURL(/gwb_edit/), top.evaluate((a) => a.click())]);
+  const fresh = Number(new URL(page.url()).searchParams.get('post'));
+  pages.push(fresh);
+  assert.equal((await api(`/wp/v2/pages/${fresh}&context=edit`)).status, 'draft');
+  assert.ok(await palette().then(() => button('Heading').isVisible()));
+  await page.goto(`${url}/wp-admin/admin.php?page=gwb`);
+  await shot('start');
+  await Promise.all([page.waitForURL(new RegExp(`gwb_edit&post=${id}$`)), page.locator('tr', { hasText: 'Way in' }).getByRole('link').click()]);
+  await page.goto(`${url}/wp-admin/admin.php?page=gwb`);
+  await Promise.all([page.waitForURL(/gwb_edit/), page.locator('#toplevel_page_gwb').getByRole('link', { name: 'New page' }).click()]);
+  pages.push(Number(new URL(page.url()).searchParams.get('post')));
 });
 await test('no errors in the console', async () => assert.deepEqual(errors, []));
 

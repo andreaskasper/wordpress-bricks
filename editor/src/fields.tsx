@@ -184,11 +184,14 @@ export function styleValue(name: string, value: string): string | null {
   return /^-?[0-9]+([.,][0-9]+)?$/.test(value) && compiler.validStyle(name, px) ? px : null;
 }
 
-export function Design({ node, def, breakpoint, site, set }: { node: Pick<Node, 'styles'>; def: Pick<Definition, 'styles' | 'base'>; breakpoint: Breakpoint; site: Site; set: (key: string, changes: Record<string, string>) => void }) {
-  const parts = Object.keys(def.styles);
+/** What sits around an element is under Advanced, like in other builders. How it looks is under Design. */
+const isAdvanced = (name: string) => data.definition.groups.place.includes(name) || name.startsWith('padding-');
+
+export function Design({ node, def, advanced, breakpoint, site, set }: { node: Pick<Node, 'styles'>; def: Pick<Definition, 'styles' | 'base'>; advanced: boolean; breakpoint: Breakpoint; site: Site; set: (key: string, changes: Record<string, string>) => void }) {
+  const parts = advanced ? [''] : Object.keys(def.styles).filter((p) => p || def.styles[p].some((name) => !isAdvanced(name)));
   const [chosen, setPart] = useState(''), [state, setState] = useState('');
   const part = parts.includes(chosen) ? chosen : parts[0] ?? '';
-  const allowed = def.styles[part] ?? [], key = styleKey(part, breakpoint, state), own = node.styles[key] ?? {};
+  const allowed = (def.styles[part] ?? []).filter((name) => part || isAdvanced(name) === advanced), key = styleKey(part, breakpoint, state), own = node.styles[key] ?? {};
   const inherited = (name: string) => {
     for (const bp of state ? [breakpoint, ...larger[breakpoint]] : larger[breakpoint]) {
       const value = (state && bp !== breakpoint ? node.styles[styleKey(part, bp, state)]?.[name] : undefined) ?? node.styles[styleKey(part, bp, '')]?.[name];
@@ -202,14 +205,14 @@ export function Design({ node, def, breakpoint, site, set }: { node: Pick<Node, 
   const used = new Set<string>();
   const groups = Object.entries(data.definition.groups).map(([name, all]) => [titles[name] ?? words(name), all.filter((p) => allowed.includes(p) && !used.has(p) && used.add(p))] as const);
   const rest = allowed.filter((p) => !used.has(p));
-  if (rest.length) groups[0]?.[1].push(...rest);
+  if (rest.length) groups.find(([title]) => title === titles.layout)![1].push(...rest);
   const put = (changes: Record<string, string>) => set(key, changes);
   return <>
     <datalist id="sizes">{site.sizes.map((s) => <option value={tokenValue('sizes', s.id)}>{t(s.name)}</option>)}</datalist>
     <Fonts site={site} />
     {parts.length > 1 ? <div class="buttons" role="group" aria-label={t('Part')}>{parts.map((p) => <button aria-pressed={p === part} onClick={() => setPart(p)}>{p ? words(p) : t('Whole element')}</button>)}</div> : null}
     <div class="buttons" role="group" aria-label={t('State')}><button aria-pressed={!state} onClick={() => setState('')}>{t('Normal')}</button><button aria-pressed={state === 'hover'} onClick={() => setState('hover')}>{t('On hover')}</button></div>
-    {groups.filter(([, list]) => list.length).map(([title, list]) => <details key={title} open={title !== titles.place || list.some((p) => own[p])}><summary>{t(title)}</summary>
+    {groups.filter(([, list]) => list.length).map(([title, list]) => <details key={title} open><summary>{t(advanced && title === titles.box ? 'Inner spacing' : title)}</summary>
       {list.map((name) => {
         const side = /^(margin|padding|border)-(top|right|bottom|left)(-width)?$/.exec(name);
         if (side) return side[2] === 'top' ? <Sides key={name + key} kind={side[1]} end={side[3] ?? ''} own={own} inherited={inherited} put={put} /> : null;

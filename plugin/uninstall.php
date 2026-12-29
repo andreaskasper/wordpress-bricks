@@ -5,4 +5,5 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 delete_option( 'gwb_update_channel' );
 delete_option( 'gwb_full_roles' );
 delete_option( 'gwb_meta_keys' );
+delete_option( 'gwb_welcome' );
 delete_metadata( 'user', 0, 'gwb_design_draft', '', true );

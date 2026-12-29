@@ -20,5 +20,9 @@ foreach ( [ 'goo1-builder', 'goo1-base' ] as $slug ) {
 		fwrite( STDERR, "$slug: signature or checksum is wrong. Does the signing key belong to Updater::KEYS?\n" );
 		exit( 1 );
 	}
+	if ( 'goo1-builder' === $slug && ! hash_equals( $manifest->sha256, (string) hash_file( 'sha256', "$dir/goo1-bricks.zip" ) ) ) {
+		fwrite( STDERR, "goo1-bricks.zip is not the signed plugin.\n" );
+		exit( 1 );
+	}
 	echo "$slug $manifest->version ok\n";
 }

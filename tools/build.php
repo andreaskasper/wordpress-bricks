@@ -78,5 +78,7 @@ foreach ( $packages as $slug => [ $dir, $main ] ) {
 	];
 	file_put_contents( "$out/$slug.json", json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR ) . "\n" );
 }
-file_put_contents( "$out/notes.md", "$changelog\n" );
+// The same file under the name of the product. Sites with a version before 0.1.0-alpha.8 still update from the other one.
+copy( "$out/goo1-builder.zip", "$out/goo1-bricks.zip" ) || fail( 'Cannot copy the plugin' );
+file_put_contents( "$out/notes.md", "$changelog\n\n**Install: goo1-bricks.zip** (plugin) and goo1-base.zip (theme). goo1-builder.zip is the same plugin, needed for updates of older versions.\n" );
 echo "$version\n";

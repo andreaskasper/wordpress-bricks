@@ -16,6 +16,9 @@ final class Updater {
 	private const PLUGIN = 'goo1-builder';
 	private const THEME  = 'goo1-base';
 
+	/** The plugin under the name people download. The updater of versions before 0.1.0-alpha.8 only knows the other one. */
+	private const DOWNLOAD = 'goo1-bricks';
+
 	/**
 	 * Base64 Ed25519 public keys. To rotate: add the new key, release, switch the
 	 * signing secret, drop the old key in a later release.
@@ -99,10 +102,11 @@ final class Updater {
 		if ( false !== $reply || ! is_string( $package ) || ! str_starts_with( $package, $this->base() . 'download/' ) ) {
 			return $reply;
 		}
-		$slug = basename( $package, '.zip' );
+		$name = basename( $package, '.zip' );
+		$slug = self::DOWNLOAD === $name ? self::PLUGIN : $name;
 		// Every release carries its own manifest, so this also works for a version the channel does not offer.
-		$manifest = in_array( $slug, [ self::PLUGIN, self::THEME ], true ) ? $this->load( $slug, substr( $package, 0, -4 ) . '.json' ) : null;
-		if ( ! $manifest || $this->base() . "download/v$manifest->version/$slug.zip" !== $package ) {
+		$manifest = in_array( $slug, [ self::PLUGIN, self::THEME ], true ) ? $this->load( $slug, dirname( $package ) . "/$slug.json" ) : null;
+		if ( ! $manifest || $this->base() . "download/v$manifest->version/$name.zip" !== $package ) {
 			return new \WP_Error( 'gwb_update', __( 'The signature of this version could not be loaded, so it was not installed.', 'goo1-builder' ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';

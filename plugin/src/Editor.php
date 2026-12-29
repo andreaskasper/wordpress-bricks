@@ -25,7 +25,7 @@ final class Editor {
 		return admin_url( 'admin.php?action=' . self::EDIT . "&post=$id" );
 	}
 
-	private static function new_url(): string {
+	public static function new_url(): string {
 		return wp_nonce_url( admin_url( 'admin.php?action=' . self::NEW ), self::NEW );
 	}
 
@@ -69,8 +69,8 @@ final class Editor {
 	}
 
 	public function button( \WP_Post $post ): void {
-		if ( Pages::built( $post ) && Pages::editable( $post->ID ) ) {
-			printf( '<p style="margin:16px 0"><a class="button button-primary button-hero" href="%s">%s</a></p>', esc_url( self::url( $post->ID ) ), esc_html__( 'Edit with Bricks', 'goo1-builder' ) );
+		if ( Pages::editable( $post->ID ) ) {
+			printf( '<p style="margin:16px 0"><a class="button button-primary%s" href="%s">%s</a></p>', Pages::built( $post ) ? ' button-hero' : ' button-large', esc_url( self::url( $post->ID ) ), esc_html__( 'Edit with Bricks', 'goo1-builder' ) );
 		}
 	}
 
@@ -113,6 +113,12 @@ final class Editor {
 		$post = get_post( $id );
 		if ( ! $post || ! Pages::editable( $id ) ) {
 			wp_die( esc_html__( 'You are not allowed to edit this page.', 'goo1-builder' ), 403 );
+		}
+		if ( 'auto-draft' === $post->post_status ) {
+			// The page was just created and WordPress would throw it away.
+			wp_update_post( [ 'ID' => $id, 'post_status' => 'draft', 'post_title' => __( 'New page', 'goo1-builder' ) ] );
+			$post = get_post( $id );
+			assert( $post instanceof \WP_Post );
 		}
 		$page   = ( new Pages() )->load( $id );
 		$sample = Blocks::sample( $id );

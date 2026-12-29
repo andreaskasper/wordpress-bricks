@@ -51,6 +51,7 @@ w theme install "$REL/download/v0.0.1/goo1-base.zip" --activate >/dev/null
 pv() { w plugin get goo1-builder --field=version; }; tv() { w theme get goo1-base --field=version; }
 check() { w eval 'Goo1\Builder\Updater\Updater::forget(); wp_update_plugins(); wp_update_themes();'; }
 offer() { check; w eval 'echo get_site_transient("update_plugins")->response["goo1-builder/goo1-builder.php"]->new_version ?? "none", " ", get_site_transient("update_themes")->response["goo1-base"]["new_version"] ?? "none";'; }
+is 'a hint is waiting after activation' "$(w option get gwb_welcome)" 1
 is 'packages install' "$(pv) $(tv)" '0.0.1 0.0.1'
 is 'no offer for the installed version' "$(offer)" 'none none'
 
@@ -65,7 +66,7 @@ release 0.1.0-beta.1 download/channel-beta
 is 'stable channel ignores previews' "$(offer)" 'none none'
 out=$(w plugin install "${BASE}download/v0.1.0-beta.1/goo1-builder.zip" --force 2>&1 || true)
 is 'a preview can be installed by hand on the stable channel' "$(pv)" '0.1.0-beta.1'
-w plugin install "${BASE}download/v0.0.2/goo1-builder.zip" --force >/dev/null
+w plugin install "${BASE}download/v0.0.2/goo1-bricks.zip" --force >/dev/null
 is 'an older version can be installed by hand' "$(pv)" '0.0.2'
 w option update gwb_update_channel beta >/dev/null
 is 'beta channel offers previews' "$(offer)" '0.1.0-beta.1 0.1.0-beta.1'
@@ -74,6 +75,9 @@ is 'details window shows escaped changelog' "$(w eval 'require_once ABSPATH."wp-
 # a ZIP changed after signing
 cp "$REL/download/v0.1.0-beta.1/goo1-builder.zip" "$WORK/good.zip"; echo x >>"$REL/download/v0.1.0-beta.1/goo1-builder.zip"
 out=$(w plugin update goo1-builder 2>&1 || true)
+cp "$REL/download/v0.1.0-beta.1/goo1-builder.zip" "$REL/download/v0.1.0-beta.1/goo1-bricks.zip"
+bad=$(w plugin install "${BASE}download/v0.1.0-beta.1/goo1-bricks.zip" --force 2>&1 || true)
+grep -q 'does not match its signature' <<<"$bad" && ok 'changed ZIP is refused under its other name too' || die "changed ZIP: $bad"
 grep -q 'does not match its signature' <<<"$out" && ok 'changed ZIP is refused' || die "changed ZIP: $out"
 is 'installed version is untouched' "$(pv) $(w plugin get goo1-builder --field=status)" '0.0.2 active'
 cp "$WORK/good.zip" "$REL/download/v0.1.0-beta.1/goo1-builder.zip"

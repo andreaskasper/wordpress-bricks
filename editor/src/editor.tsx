@@ -33,7 +33,11 @@ function App() {
   const siteVersion = useRef(data.design.version), siteSaved = useRef(data.design.design);
   const [selected, setSelected] = useState(''), [hovered, setHovered] = useState('');
   const [breakpoint, setBreakpoint] = useState<Breakpoint>('base');
-  const [tab, setTab] = useState<'content' | 'design'>('content');
+  const [tab, setTab] = useState<'content' | 'design' | 'advanced'>('content');
+  // Elements to add, or the settings of the selected one, share the panel on the left.
+  const [adding, setAdding] = useState(false), [query, setQuery] = useState('');
+  const [structure, setStructure] = useState(() => (localStorage.getItem('gwb-structure') ?? String(innerWidth >= 1600)) === 'true');
+  const showStructure = (open: boolean) => { setStructure(open); localStorage.setItem('gwb-structure', String(open)); };
   const [title, setTitle] = useState(data.title), [status, setStatus] = useState(data.status);
   const [message, setMessage] = useState(''), [problem, setProblem] = useState<'' | 'conflict' | 'theme'>('');
   const [dirty, setDirty] = useState(false), [saving, setSaving] = useState(false);
@@ -122,12 +126,12 @@ function App() {
     change(insert(tree.latest(), [added], place));
     select(added.id);
   }
-  function select(id: string) { setSelected(id); setSiteOpen(false); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
+  function select(id: string) { setSelected(id); setSiteOpen(false); setAdding(false); if (id) requestAnimationFrame(() => canvas?.reveal(id)); }
   function drag(event: PointerEvent, id: string, type = '', part?: Part) {
     if (!data.full) return;
     startDrag(event, {
       dragged: () => (id ? find(tree.latest(), id) : null), root: tree.latest, canvas: () => canvas, frame: () => frame.current, show: setDrop,
-      drop: (place: Place) => { if (part) addPart(part, place); else if (type) add(type, place); else { change(move(tree.latest(), id, place)); setSelected(id); } },
+      drop: (place: Place) => { if (part) addPart(part, place); else if (type) add(type, place); else { change(move(tree.latest(), id, place)); setSelected(id); setAdding(false); } },
     });
   }
   function erase() {
@@ -188,7 +192,7 @@ function App() {
   /* ---------- page in the frame ---------- */
 
   const live = useRef<any>({});
-  live.current = { select: (id: string) => { setSelected(id); if (id) setSiteOpen(false); }, drag, type, shortcut, clipboard, selected, typing };
+  live.current = { select: (id: string) => { setSelected(id); setAdding(false); if (id) setSiteOpen(false); }, drag, type, shortcut, clipboard, selected, typing };
 
   function open() {
     const doc = frame.current!.contentDocument!, now = () => live.current;
@@ -366,13 +370,26 @@ function App() {
       <Icon type={n.type} /><span>{label(n, parts)}</span></button>
     {n.children?.length ? Rows({ nodes: n.children, level: level + 1 }) : null}</li>)}</ul>;
 
+  const wanted = (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
+  const Palette = () => {
+    const elements = data.definition.elements.filter((d) => d.type !== 'part' && wanted(t(d.label))), sections = parts.filter((p) => p.id !== data.id && wanted(p.title));
+    return <><h2>{t('Elements')}</h2>
+      {root.length ? null : <p>{t('The page is empty. Click an element or drag it onto the page.')}</p>}
+      <input class="search" type="search" aria-label={t('Search elements')} placeholder={t('Search elements')} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
+      <div class="add">{elements.map((d) => <button key={d.type} onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} /><span>{t(d.label)}</span></button>)}</div>
+      {sections.length ? <><h2>{t('Sections')}</h2><div class="sections">{sections.map((p) => <button key={p.id} onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></> : null}
+      {elements.length || sections.length ? null : <p>{t('Nothing found.')}</p>}</>;
+  };
+
   return <>
     <header>
       <a class="button" href={data.back}>{t('Back')}</a>
+      {data.full ? <button aria-pressed={!siteOpen && (adding || !node)} onClick={() => { setSiteOpen(false); setAdding(true); }}>+ {t('Elements')}</button> : null}
       <input class="title" aria-label={t('Page title')} value={title} onInput={(e) => { setTitle(e.currentTarget.value); setDirty(true); }} />
       <div class="buttons" role="group" aria-label={t('Screen size')}>{sizes.map(([size, name]) => <button aria-pressed={size === breakpoint} onClick={() => setBreakpoint(size)}>{t(name)}</button>)}</div>
       <div class="buttons"><button onClick={() => step('undo')} disabled={!history.canUndo}>{t('Undo')}</button><button onClick={() => step('redo')} disabled={!history.canRedo}>{t('Redo')}</button></div>
       {data.full ? <button aria-pressed={siteOpen} onClick={() => setSiteOpen(!siteOpen)}>{t('Design of the website')}</button> : null}
+      <button aria-pressed={structure} onClick={() => showStructure(!structure)}>{t('Structure')}</button>
       <output class={problem ? 'bad' : ''}>{message || (dirty ? t('Unsaved changes') : '')}</output>
       <a class="button" href={data.view} target="_blank" rel="noopener">{t(status === 'publish' ? 'View page' : 'Preview')}</a>
       <button class={status === 'publish' || !data.publish ? 'primary' : ''} disabled={saving} onClick={() => save()}>{t('Save')}</button>
@@ -388,13 +405,20 @@ function App() {
         <button onClick={() => save({ overwrite: true })}>{t('Overwrite with my version')}</button>
         <button onClick={() => { setDirty(false); setTimeout(() => location.reload()); }}>{t('Load the other version')}</button></p> : null}
     </div>
-    <nav aria-label={t('Elements')}>
-      {data.full ? <><h2>{t('Add')}</h2>
-      <div class="add">{data.definition.elements.filter((d) => d.type !== 'part').map((d) => <button onClick={() => add(d.type)} onPointerDown={(e) => drag(e, '', d.type)}><Icon type={d.type} /><span>{t(d.label)}</span></button>)}</div>
-      {parts.length ? <details><summary>{t('Sections')}</summary><div class="sections">{parts.filter((p) => p.id !== data.id).map((p) => <button onClick={() => addPart(p)} onPointerDown={(e) => drag(e, '', 'part', p)}><Icon type="part" /><span>{p.title}</span></button>)}</div></details> : null}</> : null}
-      <h2>{t('Structure')}</h2>
-      {root.length ? Rows({ nodes: root, level: 0 }) : <p>{t('The page is empty. Click an element above or drag it onto the page.')}</p>}
-    </nav>
+    <aside aria-label={t('Settings')}>{siteOpen ? <SitePanel site={site} set={changeSite} /> : node && !adding ? <>
+      <h2>{t(def?.label ?? node.type)}</h2>
+      {data.full ? <div class="buttons"><button onClick={() => shift(-1)}>{t('Up')}</button><button onClick={() => shift(1)}>{t('Down')}</button><button onClick={duplicate}>{t('Duplicate')}</button><button onClick={erase}>{t('Delete')}</button>
+        {node.type === 'part' ? null : <button onClick={() => setNaming(true)}>{t('Save as section')}</button>}</div> : null}
+      {node.type === 'part' ? <><p>{t('This section can be used on several pages. Changes to it show everywhere.')}</p>
+        <div class="buttons"><a class="button" href={`${data.edit}${node.props.ref}`} target="_blank" rel="noopener">{t('Edit section')}</a>{data.full ? <button onClick={detach}>{t('Turn into a copy')}</button> : null}</div></>
+      : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button><button aria-pressed={tab === 'advanced'} onClick={() => setTab('advanced')}>{t('Advanced')}</button></div> : null}
+        {def.anchor && node.anchor ? <p>{t('Links to %s open it.', `#${node.anchor}`)}</p> : null}
+        {tab === 'content' ? <Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />
+          : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
+            <Design key={`${selected} ${styled} ${tab}`} advanced={tab === 'advanced'} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} set={setStyle} />
+            {tab === 'advanced' ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>}</>
+        : <p>{t('The plugin this element belongs to is not active. Its data is kept.')}</p>}
+    </> : data.full ? Palette() : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</aside>
     <main>
       <div class="stage" ref={stage}>
         <div class="page" style={px({ width: width * scale, height: space.height })}>
@@ -411,19 +435,10 @@ function App() {
         </div>
       </div>
     </main>
-    <aside aria-label={t('Settings')}>{siteOpen ? <SitePanel site={site} set={changeSite} /> : node ? <>
-      <h2>{t(def?.label ?? node.type)}</h2>
-      {data.full ? <div class="buttons"><button onClick={() => shift(-1)}>{t('Up')}</button><button onClick={() => shift(1)}>{t('Down')}</button><button onClick={duplicate}>{t('Duplicate')}</button><button onClick={erase}>{t('Delete')}</button>
-        {node.type === 'part' ? null : <button onClick={() => setNaming(true)}>{t('Save as section')}</button>}</div> : null}
-      {node.type === 'part' ? <><p>{t('This section can be used on several pages. Changes to it show everywhere.')}</p>
-        <div class="buttons"><a class="button" href={`${data.edit}${node.props.ref}`} target="_blank" rel="noopener">{t('Edit section')}</a>{data.full ? <button onClick={detach}>{t('Turn into a copy')}</button> : null}</div></>
-      : def ? <>{data.full ? <div class="tabs" role="group" aria-label={t('Settings')}><button aria-pressed={tab === 'content'} onClick={() => setTab('content')}>{t('Content')}</button><button aria-pressed={tab === 'design'} onClick={() => setTab('design')}>{t('Design')}</button></div> : null}
-        {def.anchor && node.anchor ? <p>{t('Links to %s open it.', `#${node.anchor}`)}</p> : null}
-        {tab === 'content' ? <><Content key={selected} node={node} def={def} set={(value, key) => setProp(key.split(' ')[0], value, key)} />{data.full ? <More key={`${selected} more`} node={node} set={(fields, key) => change(edit(tree.latest(), selected, (n) => ({ ...n, ...fields })), `${selected} ${key}`)} /> : null}</>
-          : <><Classes list={node.classes ?? []} known={site.classes.map((c) => c.name)} target={styled} choose={setTarget} set={setClasses} />
-            <Design key={`${selected} ${styled}`} node={styled ? { styles: site.classes.find((c) => c.name === styled)?.styles ?? {} } : node} def={styled ? { styles: { '': def.styles[''] ?? [] }, base: {} } : def} breakpoint={breakpoint} site={site} set={setStyle} /></>}</>
-        : <p>{t('The plugin this element belongs to is not active. Its data is kept.')}</p>}
-    </> : <p>{t('Select an element on the page. Double-click a text to change it.')}</p>}</aside>
+    {structure ? <nav aria-label={t('Structure')}>
+      <h2>{t('Structure')}</h2>
+      {root.length ? Rows({ nodes: root, level: 0 }) : <p>{t('The page is empty.')}</p>}
+    </nav> : null}
     {linking ? <LinkDialog done={link} /> : null}
     {naming ? <NameDialog done={saveAsPart} /> : null}
   </>;
@@ -456,7 +471,7 @@ function NameDialog({ done }: { done: (name: string) => void }) {
 }
 
 function More({ node, set }: { node: Node; set: (fields: Partial<Node>, key: string) => void }) {
-  return <details><summary>{t('Name and anchor')}</summary>
+  return <details open><summary>{t('Name and anchor')}</summary>
     <div class="row"><label for="more-name">{t('Name in the structure')}</label><input id="more-name" value={node.name ?? ''} onInput={(e) => set({ name: e.currentTarget.value || undefined }, 'name')} /></div>
     <div class="row"><label for="more-anchor">{t('Anchor')}</label><input id="more-anchor" value={node.anchor ?? ''} pattern="[a-zA-Z][a-zA-Z0-9_\-]*" onInput={(e) => { const v = e.currentTarget.value; if (/^([a-zA-Z][a-zA-Z0-9_-]{0,99})?$/.test(v)) set({ anchor: v || undefined }, 'anchor'); }} /></div>
   </details>;

@@ -1099,3 +1099,63 @@ msgstr "Die Nachricht konnte nicht gesendet werden. Bitte einen anderen Kontaktw
 
 msgid "Your message looks like spam and was not sent. Please wait a moment and try again."
 msgstr "Die Nachricht sieht nach Spam aus und wurde nicht gesendet. Bitte kurz warten und noch einmal versuchen."
+
+msgid "(no title)"
+msgstr "(kein Titel)"
+
+msgid "All pages"
+msgstr "Alle Seiten"
+
+msgid "Bricks is ready."
+msgstr "Bricks ist bereit."
+
+msgid "Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the right."
+msgstr "Lege eine neue Seite an oder öffne eine vorhandene. Im Editor ziehst du Elemente auf die Seite, schreibst Texte direkt an Ort und Stelle und wählst rechts Farben, Schriften und Abstände."
+
+msgid "Create the first page"
+msgstr "Erste Seite anlegen"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Header, footer and templates for posts, and who gets the whole editor, are under Settings."
+msgstr "Kopfbereich, Fußbereich, Vorlagen für Beiträge und wer den vollständigen Editor bekommt, stellst du in den Einstellungen ein."
+
+msgid "Made with"
+msgstr "Erstellt mit"
+
+msgid "More"
+msgstr "Mehr"
+
+msgid "Pages changed last"
+msgstr "Zuletzt geänderte Seiten"
+
+msgid "Pages made with Elementor cannot be taken over yet."
+msgstr "Mit Elementor erstellte Seiten lassen sich noch nicht übernehmen."
+
+msgid "Show the start page"
+msgstr "Startseite von Bricks zeigen"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "There are no pages yet."
+msgstr "Es gibt noch keine Seiten."
+
+msgid "Your website stays as it is until you build a page with it."
+msgstr "Deine Website bleibt, wie sie ist, bis du eine Seite damit baust."
+
+msgid "Advanced"
+msgstr "Erweitert"
+
+msgid "Inner spacing"
+msgstr "Innenabstand"
+
+msgid "Search elements"
+msgstr "Elemente suchen"
+
+msgid "The page is empty. Click an element or drag it onto the page."
+msgstr "Die Seite ist leer. Klick auf ein Element oder zieh es auf die Seite."
+
+msgid "The page is empty."
+msgstr "Die Seite ist leer."

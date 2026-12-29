@@ -79,6 +79,7 @@ jobs:
             curl -fsSL --retry 5 --retry-all-errors -o "public/$f.zip" "${BASE}download/v$VERSION/$f.zip"
             curl -fsSL --retry 5 --retry-all-errors -o "public/$f.json" "${BASE}download/v$VERSION/$f.json"
           done
+          curl -fsSL --retry 5 --retry-all-errors -o public/goo1-bricks.zip "${BASE}download/v$VERSION/goo1-bricks.zip"
           php tools/verify.php public "$BASE"
           gh release view channel-beta >/dev/null 2>&1 || gh release create channel-beta --prerelease --title 'Preview channel' --notes 'Points sites on the preview channel to the newest version. Not a release.'
           gh release upload channel-beta public/*.json --clobber
