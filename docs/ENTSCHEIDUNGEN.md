@@ -24,8 +24,7 @@ Folgen aus dem langfristigen Ziel (Vorschlag für die Umsetzung):
   spätere Import keinen Umbau erzwingt.
 - Der Builder läuft neben Elementor oder Bricks auf derselben Website. So lässt sich
   Seite für Seite umstellen, und jede Seite kann zurück.
-- Der Import aus Elementor (M8) folgt direkt nach Version 1.0, der Import aus
-  Bricks danach.
+- Der Import gehört zu Version 1.0, siehe Entscheidung 5.
 
 ### 2. Zielgruppe: Agenturen und Freelancer, offen für Entwickler (29.12.2026)
 
@@ -54,6 +53,14 @@ Eigene CSS-Klassen lassen sich an jedem Element eintragen und im Editor gestalte
 Die Schnittstelle entsteht in M2 zusammen mit den ersten Elementen und wird mit
 Version 1.0 dokumentiert und zugesagt.
 
+### 3. Bauweise: eigener Editor, eigenes Format (29.12.2026)
+
+Weg A aus dem Plan. Der Builder bekommt einen eigenen Editor und ein eigenes
+Datenformat. Beim Speichern übersetzt er die Seite in HTML und CSS.
+
+Nicht gewählt: eine eigene Oberfläche über WordPress-Blöcken und eine reine
+Erweiterung von Gutenberg.
+
 ### 4. Plugin und eigenes Theme (29.12.2026)
 
 Der Builder ist ein Plugin. Dazu kommt ein eigenes, sehr schlankes Theme, das
@@ -73,6 +80,21 @@ Vorschlag für die Umsetzung:
 
 Das Theme entsteht in M1 als Gerüst und wird in M6 fertig.
 
+### 5. Umfang von Version 1.0: alles, mit Shop und Import (29.12.2026)
+
+Version 1.0 umfasst die ganze Website (Seiten, Kopf- und Fußzeile, Vorlagen,
+Formulare, Popups), WooCommerce und den Import bestehender Seiten. Sie erscheint
+dadurch deutlich später als eine Fassung ohne Shop.
+
+Vorschlag für die Umsetzung:
+
+- Vor 1.0 gibt es öffentliche Vorabversionen, die erste, sobald einzelne Seiten
+  laufen. Shop und Import kommen in späteren Vorabversionen dazu.
+- Der Import beginnt mit Elementor, danach folgt Bricks.
+- Der Shop-Teil ist ein eigenes Modul. Ohne WooCommerce lädt er nichts.
+- Warenkorb, Kasse und Kundenkonto sind immer dynamisch und werden nicht beim
+  Speichern übersetzt.
+
 ## Neu zu klären
 
 ### Vertrieb und Auto-Updater
@@ -90,5 +112,5 @@ Quelle: [Detailed Plugin Guidelines](https://developer.wordpress.org/plugins/wor
 
 ## Noch offen
 
-3 Bauweise, 5 Umfang von Version 1, 6 Name und Slug, 7 Lizenz und Vertrieb,
-8 Mindestversionen, 9 Sprache der Oberfläche, 10 Testumgebung.
+6 Name und Slug, 7 Lizenz und Vertrieb, 8 Mindestversionen,
+9 Sprache der Oberfläche, 10 Testumgebung.
