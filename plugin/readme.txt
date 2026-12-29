@@ -8,6 +8,13 @@ Icons: Bootstrap Icons, MIT License, https://icons.getbootstrap.com
 
 == Changelog ==
 
+= 0.1.0-alpha.9 =
+
+* Import from Elementor: Bricks → Import from Elementor turns pages, posts, templates and popups into pages of Bricks, with colors and fonts of the website.
+* The import works on a copy and lists what could not be taken over. Your website changes only when you choose "Use this version", and you can go back at any time.
+* Lengths can use calc(), min() and max(). Corners can have four different radii.
+* Pages whose template came from a former theme can be saved.
+
 = 0.1.0-alpha.8 =
 
 * Bricks has its own entry in the menu, with a start page that lists your pages and opens them in the editor.

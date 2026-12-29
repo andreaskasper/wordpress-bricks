@@ -200,7 +200,22 @@ How often settings occur in the published Elementor data of four sites with abou
 | Dynamic values | 273 | M6 |
 | Custom CSS | 143 | M5 |
 | Background video | 56 | video element with `position: absolute` in a container |
-| Entrance animation | 53 | not planned for the format yet |
-| Background slideshow | 4 | not planned |
+| Entrance animation | 53 | not planned, reported by the import |
+| Background slideshow | 4 | not planned, the import keeps the first picture |
 
-The last five rows need a new format version or a decision before the Elementor import.
+The import reports entrance animations and background slideshows, it does not take them over.
+
+## Import from Elementor
+
+`Import\Elementor` turns `_elementor_data` into this format without touching WordPress, `Import\Kit`
+does the same for the colors and fonts of the website, and `Import\Importer` does the rest: copies,
+the report and the way back.
+
+- A page becomes a draft copy, a template becomes a published section (`gwb_part`). The source of a
+  copy is stored in `_gwb_source`, its report in `_gwb_notes`.
+- "Use this version" writes the copy into the original page, which keeps its address. The old content,
+  template and mode are kept in `_gwb_elementor` until "Back to Elementor" restores them.
+  `_elementor_data` is never changed.
+- Colors become `--gwb-color-e-<id>`, fonts become classes `e-<name>`. Taking them over again replaces
+  only names that start with `e-`.
+- Widgets without a counterpart leave an empty container with their name, so the place is easy to find.

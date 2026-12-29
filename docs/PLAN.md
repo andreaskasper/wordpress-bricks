@@ -215,7 +215,11 @@ Jede Etappe endet mit etwas, das sich ausprobieren lässt.
 - [x] **M7 Interaktion.** Formular mit Versand und Spamschutz, Popup, Akkordeon, Karussell.
       Eingänge werden nur per E-Mail verschickt, nicht gespeichert. Akkordeon ganz ohne JavaScript,
       die anderen laden ihr Skript nur auf Seiten, die sie benutzen.
-- [ ] **M8 Elementor-Import.**
+- [x] **M8 Elementor-Import.** Eigene Seite unter Bricks → Import aus Elementor. Jede Seite
+      wird als Kopie importiert, mit einem Bericht über alles, was nicht übernommen werden konnte.
+      Erst "Diese Version verwenden" ändert die Website, und der Weg zurück bleibt offen.
+      Farben, Schriften, Abschnitte und Popups kommen mit. Einblend-Animationen und
+      Hintergrund-Slideshows werden nicht übernommen und im Bericht genannt.
 - [ ] **M9 Shop.** Produktseite, Produktlisten, Gestaltung von Warenkorb, Kasse und Konto.
 - [ ] **M10 Bricks-Import, Einrichtungsassistent, Dokumentation.** Danach Version 1.0.
 - [ ] **M11 Claude-Anbindung.** Seiten über goo1-mcp lesen und ändern, mit demselben Schema wie der Editor.

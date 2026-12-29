@@ -6,7 +6,7 @@
     "label": { "label": "Name for screen readers", "kind": "text" }
   },
   "view": [{ "tag": { "prop": "tag" }, "attrs": { "aria-label": { "prop": "label" } }, "body": [{ "children": true }] }],
-  "base": { "": { "display": "flex", "flex-direction": "column" } },
+  "base": { "": { "box-sizing": "border-box", "display": "flex", "flex-direction": "column" } },
   "start": { "base": { "padding-top": "24px", "padding-right": "24px", "padding-bottom": "24px", "padding-left": "24px", "row-gap": "16px", "column-gap": "16px" } },
   "styles": { "": ["@place", "@layout", "@box", "@text"] }
 }

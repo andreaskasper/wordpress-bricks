@@ -228,7 +228,7 @@ export function Fonts({ site, own = true }: { site: Site; own?: boolean }) {
     {['system-ui, sans-serif', 'Georgia, serif', 'ui-monospace, monospace'].map((f) => <option value={f} />)}</datalist>;
 }
 
-const groupOf: Record<string, 'colors' | 'fonts' | 'sizes'> = { color: 'colors', font: 'fonts', length: 'sizes', lengthauto: 'sizes', lengthnone: 'sizes', spacing: 'sizes' };
+const groupOf: Record<string, 'colors' | 'fonts' | 'sizes'> = { color: 'colors', font: 'fonts', length: 'sizes', lengthauto: 'sizes', lengthnone: 'sizes', radius: 'sizes', spacing: 'sizes' };
 
 export function Color({ value, label, set }: { value: string; label: string; set: (v: string) => void }) {
   const hex = /^#[0-9a-f]{6}/i.test(value) ? value.slice(0, 7) : /^#[0-9a-f]{3,4}$/i.test(value) ? `#${[...value.slice(1, 4)].map((c) => c + c).join('')}` : '#000000';

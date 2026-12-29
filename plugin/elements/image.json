@@ -21,6 +21,6 @@
       "attrs": { "src": { "prop": "image.url" }, "srcset": { "prop": "image.srcset" }, "sizes": { "prop": "image.sizes" }, "alt": { "prop": "image.alt", "keep": true }, "width": { "prop": "image.width" }, "height": { "prop": "image.height" } }
     }]
   }],
-  "base": { "": { "max-width": "100%", "height": "auto" }, "img": { "display": "block", "width": "100%", "height": "100%", "object-fit": "inherit" } },
+  "base": { "": { "box-sizing": "border-box", "max-width": "100%", "height": "auto" }, "img": { "display": "block", "width": "100%", "height": "100%", "object-fit": "inherit" } },
   "styles": { "": ["@place", "@box", "height", "aspect-ratio", "object-fit"] }
 }

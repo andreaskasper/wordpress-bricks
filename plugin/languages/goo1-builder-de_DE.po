@@ -1159,3 +1159,171 @@ msgstr "Die Seite ist leer. Klick auf ein Element oder zieh es auf die Seite."
 
 msgid "The page is empty."
 msgstr "Die Seite ist leer."
+
+msgid "%1$s of %2$s imported"
+msgstr "%1$s von %2$s importiert"
+
+msgid "A background video from YouTube or Vimeo was replaced by its picture: %s."
+msgstr "Ein Hintergrundvideo von YouTube oder Vimeo wurde durch sein Bild ersetzt: %s."
+
+msgid "A container that is a link as a whole lost its link: %s."
+msgstr "Ein Container, der als Ganzes ein Link ist, hat seinen Link verloren: %s."
+
+msgid "A list of posts was set up anew. Please check its selection and design."
+msgstr "Eine Beitragsliste wurde neu angelegt. Bitte Auswahl und Gestaltung prüfen."
+
+msgid "A popup opens through its link. Set other triggers in the editor."
+msgstr "Ein Popup öffnet sich über seinen Link. Andere Auslöser stellst du im Editor ein."
+
+msgid "A video no longer starts by itself: %s."
+msgstr "Ein Video startet nicht mehr von selbst: %s."
+
+msgid "An element that sticks to the bottom no longer does: %s."
+msgstr "Ein Element, das am unteren Rand haften blieb, tut das nicht mehr: %s."
+
+msgid "An icon could not be taken over: %s."
+msgstr "Ein Icon konnte nicht übernommen werden: %s."
+
+msgid "Animations and motion effects are left out: %s."
+msgstr "Animationen und Bewegungseffekte fallen weg: %s."
+
+msgid "Back to Elementor"
+msgstr "Zurück zu Elementor"
+
+msgid "Captions from the media library are left out: %s."
+msgstr "Bildunterschriften aus der Mediathek fallen weg: %s."
+
+msgid "Colors and fonts of the website are taken over with the first page. Leave Elementor switched on until all pages have been switched over."
+msgstr "Farben und Schriften der Website kommen mit der ersten Seite mit. Lass Elementor eingeschaltet, bis alle Seiten umgestellt sind."
+
+msgid "Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the left."
+msgstr "Lege eine neue Seite an oder öffne eine vorhandene. Im Editor ziehst du Elemente auf die Seite, schreibst Texte direkt an Ort und Stelle und wählst links Farben, Schriften und Abstände."
+
+msgid "Edit copy"
+msgstr "Kopie bearbeiten"
+
+msgid "Elementor"
+msgstr "Elementor"
+
+msgid "Import again"
+msgstr "Erneut importieren"
+
+msgid "Import from Elementor"
+msgstr "Import aus Elementor"
+
+msgid "Import selected"
+msgstr "Ausgewählte importieren"
+
+msgid "Import this page again? Your changes to the copy are lost."
+msgstr "Diese Seite erneut importieren? Deine Änderungen an der Kopie gehen verloren."
+
+msgid "Import this page first."
+msgstr "Importiere diese Seite zuerst."
+
+msgid "Import"
+msgstr "Importieren"
+
+msgid "Imported as copy"
+msgstr "Als Kopie importiert"
+
+msgid "Imported as section"
+msgstr "Als Abschnitt importiert"
+
+msgid "In use"
+msgstr "In Verwendung"
+
+msgid "Next step"
+msgstr "Nächster Schritt"
+
+msgid "Of a background slideshow only the first picture is shown: %s."
+msgstr "Von einer Hintergrund-Slideshow ist nur das erste Bild zu sehen: %s."
+
+msgid "Own CSS was taken over, please check it: %s. Names of Elementor inside it have no effect."
+msgstr "Eigenes CSS wurde übernommen, bitte prüfen: %s. Namen von Elementor darin haben keine Wirkung."
+
+msgid "Pictures no longer open enlarged on the page: %s."
+msgstr "Bilder öffnen sich nicht mehr vergrößert auf der Seite: %s."
+
+msgid "Position or size of a background picture was simplified: %s."
+msgstr "Position oder Größe eines Hintergrundbilds wurde vereinfacht: %s."
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "Social icons in the colors of the networks became dark ones."
+msgstr "Social-Icons in den Farben der Netzwerke sind jetzt dunkel."
+
+msgid "Tabs became an accordion."
+msgstr "Aus Tabs wurde ein Akkordeon."
+
+msgid "Take over colors and fonts again"
+msgstr "Farben und Schriften erneut übernehmen"
+
+msgid "Take over the colors and fonts again? Changes to the imported ones are lost, your own stay."
+msgstr "Farben und Schriften erneut übernehmen? Änderungen an den importierten gehen verloren, deine eigenen bleiben."
+
+msgid "The design was simplified: %s."
+msgstr "Die Gestaltung wurde vereinfacht: %s."
+
+msgid "The form sends an email. This other action is missing: %s."
+msgstr "Das Formular verschickt eine E-Mail. Diese weitere Aktion fehlt: %s."
+
+msgid "The map loads from Google as before. Visitors should agree to that first."
+msgstr "Die Karte lädt wie bisher von Google. Besucher sollten dem vorher zustimmen."
+
+msgid "The old version could not be kept, so nothing was changed."
+msgstr "Die alte Version konnte nicht gesichert werden, deshalb wurde nichts geändert."
+
+msgid "The template %s was not found."
+msgstr "Das Template %s wurde nicht gefunden."
+
+msgid "There is no older version of this page."
+msgstr "Von dieser Seite gibt es keine ältere Version."
+
+msgid "There is nothing to import here."
+msgstr "Hier gibt es nichts zu importieren."
+
+msgid "This did not work:"
+msgstr "Das hat nicht geklappt:"
+
+msgid "This value cannot be used: %s."
+msgstr "Dieser Wert kann nicht verwendet werden: %s."
+
+msgid "Use this version"
+msgstr "Diese Version verwenden"
+
+msgid "View copy"
+msgstr "Kopie ansehen"
+
+msgid "From the new Elementor element \"%s\" only the content was taken over, not its design."
+msgstr "Vom neuen Elementor-Element \"%s\" wurde nur der Inhalt übernommen, nicht die Gestaltung."
+
+msgid "Important: \"%s\" was shown only to certain visitors. Everyone sees the copy. Protect or remove it before you use this version."
+msgstr "Wichtig: \"%s\" war nur für bestimmte Besucher sichtbar. Die Kopie sehen alle. Schütze oder entferne den Inhalt, bevor du diese Version verwendest."
+
+msgid "Settings for the extra screen size \"%s\" are left out."
+msgstr "Einstellungen für die zusätzliche Bildschirmgröße \"%s\" fallen weg."
+
+msgid "The contents of \"%s\" are shown one below the other."
+msgstr "Die Inhalte von \"%s\" stehen untereinander."
+
+msgid "The custom field \"%s\" must be allowed under Settings → Bricks."
+msgstr "Das benutzerdefinierte Feld \"%s\" muss unter Einstellungen → Bricks erlaubt werden."
+
+msgid "The dynamic value \"%s\" is not known. The fixed text of Elementor is shown instead."
+msgstr "Der dynamische Wert \"%s\" ist nicht bekannt. Stattdessen steht dort der feste Text aus Elementor."
+
+msgid "The font \"%s\" is not installed. Add it under Appearance → Fonts, then it comes from your own server."
+msgstr "Die Schrift \"%s\" ist nicht installiert. Füge sie unter Design → Schriften hinzu, dann kommt sie von deinem eigenen Server."
+
+msgid "The form field of the type \"%s\" does not exist here."
+msgstr "Das Formularfeld vom Typ \"%s\" gibt es hier nicht."
+
+msgid "The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose \"Use this version\". The page then keeps its address, and you can go back to the version of Elementor at any time."
+msgstr "Der Import legt von jeder Seite eine Kopie an. Vergleiche sie mit dem Original und ändere, was nötig ist. Deine Website ändert sich erst, wenn du \"Diese Version verwenden\" wählst. Die Seite behält dann ihre Adresse, und du kannst jederzeit zur Version von Elementor zurück."
+
+msgid "The menu \"%s\" was not found."
+msgstr "Das Menü \"%s\" wurde nicht gefunden."
+
+msgid "The widget \"%s\" has no counterpart. An empty container marks its place."
+msgstr "Für das Widget \"%s\" gibt es kein Gegenstück. Ein leerer Container markiert die Stelle."

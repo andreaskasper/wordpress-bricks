@@ -244,6 +244,38 @@ $call( 'POST', $around, [ 'version' => '', 'root' => [ $ref( $shared['id'] ) ] ]
 $secret = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Hidden form' ] );
 $call( 'POST', $secret, [ 'version' => '', 'root' => [ [ 'id' => 'form03', 'type' => 'form' ] ] ] );
 
+// import from Elementor
+register_post_type( 'elementor_library', [ 'public' => true ] );
+$widget    = fn( string $type, array $settings ) => [ 'id' => 'w', 'elType' => 'widget', 'widgetType' => $type, 'settings' => $settings, 'elements' => [] ];
+$elementor = function ( string $type, string $title, array $widgets, array $meta = [] ): int {
+	$data = [ [ 'id' => 'c', 'elType' => 'container', 'settings' => [], 'elements' => $widgets ] ];
+	return wp_insert_post( [ 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $title, 'post_content' => 'Old text', 'meta_input' => wp_slash( [ '_elementor_edit_mode' => 'builder', '_elementor_data' => wp_json_encode( $data ) ] + $meta ) ] );
+};
+$kit = wp_insert_post( [ 'post_type' => 'elementor_library', 'post_status' => 'publish', 'post_title' => 'Kit', 'meta_input' => [ '_elementor_template_type' => 'kit', '_elementor_page_settings' => [ 'system_colors' => [ [ '_id' => 'accent', 'title' => 'Accent', 'color' => '#ff8800' ] ] ] ] ] );
+update_option( 'elementor_active_kit', $kit );
+$popup   = $elementor( 'elementor_library', 'Offer', [ $widget( 'heading', [ 'title' => 'Special offer' ] ) ], [ '_elementor_template_type' => 'popup' ] );
+$section = $elementor( 'elementor_library', 'Contact', [ $widget( 'heading', [ 'title' => 'Call "us" \\o/' ] ) ], [ '_elementor_template_type' => 'section' ] );
+$tag     = '[elementor-tag id="" name="popup" settings="' . rawurlencode( wp_json_encode( [ 'popup' => (string) $popup ] ) ) . '"]';
+$old     = $elementor( 'page', 'From Elementor', [ $widget( 'heading', [ 'title' => 'Imported', '__globals__' => [ 'title_color' => 'globals/colors?id=accent' ] ] ), $widget( 'template', [ 'template_id' => (string) $section ] ), $widget( 'button', [ 'text' => 'Open', '__dynamic__' => [ 'link' => $tag ] ] ) ], [ '_wp_page_template' => 'elementor_canvas' ] );
+$made    = $rest( 'POST', "import/$old/import" );
+$copy    = get_posts( [ 'post_type' => 'page', 'post_status' => 'draft', 'meta_key' => '_gwb_source', 'meta_value' => (string) $old ] )[0] ?? null;
+$check( 'the import makes a hidden copy', [ $made->get_status(), $copy?->post_status, get_post( $old )->post_content ], [ 200, 'draft', 'Old text' ] );
+$check( 'sections and popups come along', [ count( get_posts( [ 'post_type' => Parts::TYPE, 'meta_key' => '_gwb_source', 'meta_compare' => 'EXISTS' ] ) ), substr_count( $copy->post_content, "#popup-$popup" ) ], [ 2, 1 ] );
+$check( 'the colors of Elementor belong to the design', in_array( 'e-accent', array_column( Design::get()['colors'], 'id' ), true ) );
+$rest( 'POST', "import/$old/import" );
+$check( 'importing again replaces the copy', count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_gwb_source', 'meta_value' => (string) $old ] ) ), 1 );
+$check( 'the version of Bricks can be used', $rest( 'POST', "import/$old/use" )->get_status(), 200 );
+$shown = apply_filters( 'the_content', get_post( $old )->post_content );
+$check( 'the page shows the import with its section and popup', [ substr_count( $shown, 'Imported</h2>' ), substr_count( $shown, ' \\o/</h2>' ), substr_count( $shown, 'Special offer' ) ], [ 1, 1, 1 ] );
+$check( 'Elementor leaves the page alone', [ get_post_meta( $old, '_elementor_edit_mode', true ), get_post_meta( $old, '_wp_page_template', true ) ], [ '', 'gwb-blank' ] );
+$check( 'no import over a page in use', $rest( 'POST', "import/$old/import" )->get_status(), 400 );
+$check( 'the way back', $rest( 'POST', "import/$old/back" )->get_status(), 200 );
+$check( 'everything is as before', [ get_post( $old )->post_content, get_post_meta( $old, '_elementor_edit_mode', true ), get_post_meta( $old, '_wp_page_template', true ), str_contains( get_post_meta( $old, '_elementor_data', true ), 'Imported' ) ], [ 'Old text', 'builder', 'elementor_canvas', true ] );
+$admin = get_current_user_id();
+wp_set_current_user( wp_insert_user( [ 'user_login' => 'importer', 'user_pass' => wp_generate_password(), 'role' => 'editor' ] ) );
+$check( 'only administrators import', [ $rest( 'POST', "import/$old/import" )->get_status(), $rest( 'POST', 'import/design' )->get_status() ], [ 403, 403 ] );
+wp_set_current_user( $admin );
+
 // a realistic page for the performance limits: 40 sections with 8 elements each
 $sections = [];
 for ( $i = 0; $i < 40; $i++ ) {

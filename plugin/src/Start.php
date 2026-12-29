@@ -84,7 +84,7 @@ final class Start {
 				<a class="page-title-action" href="<?php echo esc_url( Editor::new_url() ); ?>"><?php esc_html_e( 'New page', 'goo1-builder' ); ?></a>
 			<?php endif; ?>
 			<hr class="wp-header-end">
-			<p style="max-width:60em"><?php esc_html_e( 'Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the right.', 'goo1-builder' ); ?></p>
+			<p style="max-width:60em"><?php esc_html_e( 'Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the left.', 'goo1-builder' ); ?></p>
 			<h2><?php esc_html_e( 'Pages changed last', 'goo1-builder' ); ?></h2>
 			<table class="wp-list-table widefat striped" style="max-width:60em">
 				<thead><tr><th scope="col"><?php esc_html_e( 'Title', 'goo1-builder' ); ?></th><th scope="col"><?php esc_html_e( 'Made with', 'goo1-builder' ); ?></th><th scope="col"><?php esc_html_e( 'Edit', 'goo1-builder' ); ?></th></tr></thead>
@@ -97,8 +97,8 @@ final class Start {
 						<td>
 							<?php if ( Pages::editable( $post->ID ) ) : ?>
 								<a class="button" href="<?php echo esc_url( Editor::url( $post->ID ) ); ?>"><?php esc_html_e( 'Edit with Bricks', 'goo1-builder' ); ?></a>
-							<?php elseif ( $elementor ) : ?>
-								<?php esc_html_e( 'Pages made with Elementor cannot be taken over yet.', 'goo1-builder' ); ?>
+							<?php elseif ( $elementor && current_user_can( 'manage_options' ) ) : ?>
+								<a class="button" href="<?php echo esc_url( Import\Importer::url() ); ?>"><?php esc_html_e( 'Import from Elementor', 'goo1-builder' ); ?></a>
 							<?php endif; ?>
 						</td>
 					</tr>

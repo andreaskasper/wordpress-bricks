@@ -10,7 +10,7 @@
     "attrs": { "href": { "prop": "link.url" }, "target": { "prop": "link.target" }, "rel": { "prop": "link.rel" } },
     "body": [{ "prop": "text" }]
   }],
-  "base": { "": { "display": "inline-block", "align-self": "flex-start", "padding": "0.75em 1.5em", "text-decoration": "none" } },
+  "base": { "": { "box-sizing": "border-box", "display": "inline-block", "align-self": "flex-start", "padding": "0.75em 1.5em", "text-decoration": "none" } },
   "start": {
     "base": { "background-color": "#1f2024", "color": "#ffffff", "border-radius": "6px" },
     "base:hover": { "background-color": "#43454d" }

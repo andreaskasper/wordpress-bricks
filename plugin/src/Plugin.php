@@ -16,6 +16,7 @@ final class Plugin {
 		( new Site() )->register();
 		( new Editor() )->register();
 		( new Start() )->register();
+		( new Import\Importer() )->register();
 		if ( is_admin() ) {
 			( new Settings() )->register();
 		}

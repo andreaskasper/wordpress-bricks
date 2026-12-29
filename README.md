@@ -10,7 +10,7 @@ HTML and one small stylesheet.
 > elements, from containers and grids to menus, post lists, forms and popups. Colors, fonts, sizes and classes
 > apply to the whole site, sections can be reused on many pages, and clients get a simple
 > view for texts and images. Headers, footers and templates for posts and archives can be
-> built as well, also in other themes. An import from Elementor and the shop follow, see the
+> built as well, also in other themes. Pages made with Elementor can be imported. The shop follows, see the
 > [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
 >

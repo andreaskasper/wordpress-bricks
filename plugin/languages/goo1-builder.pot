@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T06:27:41+00:00\n"
-"Project-Id-Version: Bricks 0.1.0-alpha.8\n"
+"POT-Creation-Date: 2026-12-29T06:55:30+00:00\n"
+"Project-Id-Version: Bricks 0.1.0-alpha.9\n"
 "Report-Msgid-Bugs-To: https://github.com/andreaskasper/wordpress-bricks/issues\n"
 "X-Domain: goo1-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -161,6 +161,239 @@ msgstr ""
 msgid "New message from %s"
 msgstr ""
 
+msgid "Import from Elementor"
+msgstr ""
+
+msgid "Import this page again? Your changes to the copy are lost."
+msgstr ""
+
+#. translators: 1: number of pages done, 2: number of all pages
+#, php-format
+msgid "%1$s of %2$s imported"
+msgstr ""
+
+msgid "This did not work:"
+msgstr ""
+
+msgid "Take over the colors and fonts again? Changes to the imported ones are lost, your own stay."
+msgstr ""
+
+msgid "There is nothing to import here."
+msgstr ""
+
+msgid "Import this page first."
+msgstr ""
+
+msgid "The old version could not be kept, so nothing was changed."
+msgstr ""
+
+msgid "There is no older version of this page."
+msgstr ""
+
+msgid "The import makes a copy of each page. Compare it with the original and change what is needed. Your website changes only when you choose \"Use this version\". The page then keeps its address, and you can go back to the version of Elementor at any time."
+msgstr ""
+
+msgid "Colors and fonts of the website are taken over with the first page. Leave Elementor switched on until all pages have been switched over."
+msgstr ""
+
+msgid "Import selected"
+msgstr ""
+
+msgid "Take over colors and fonts again"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "In use"
+msgstr ""
+
+msgid "Back to Elementor"
+msgstr ""
+
+msgid "Imported as section"
+msgstr ""
+
+msgid "Imported as copy"
+msgstr ""
+
+msgid "View copy"
+msgstr ""
+
+msgid "Edit copy"
+msgstr ""
+
+msgid "Use this version"
+msgstr ""
+
+msgid "Import again"
+msgstr ""
+
+msgid "Elementor"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+#. translators: %s: number of remarks
+#, php-format
+msgid "%s remark"
+msgid_plural "%s remarks"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "(no title)"
+msgstr ""
+
+#. translators: %s: name of a widget
+#, php-format
+msgid "The widget \"%s\" has no counterpart. An empty container marks its place."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "From the new Elementor element \"%s\" only the content was taken over, not its design."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Animations and motion effects are left out: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Important: \"%s\" was shown only to certain visitors. Everyone sees the copy. Protect or remove it before you use this version."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Own CSS was taken over, please check it: %s. Names of Elementor inside it have no effect."
+msgstr ""
+
+#. translators: %s: name of a font
+#, php-format
+msgid "The font \"%s\" is not installed. Add it under Appearance → Fonts, then it comes from your own server."
+msgstr ""
+
+#. translators: %s: name of an icon
+#, php-format
+msgid "An icon could not be taken over: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "A background video from YouTube or Vimeo was replaced by its picture: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Of a background slideshow only the first picture is shown: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Position or size of a background picture was simplified: %s."
+msgstr ""
+
+#. translators: %s: type of a form field
+#, php-format
+msgid "The form field of the type \"%s\" does not exist here."
+msgstr ""
+
+#. translators: %s: name of a service
+#, php-format
+msgid "The form sends an email. This other action is missing: %s."
+msgstr ""
+
+#. translators: %s: name of a dynamic tag
+#, php-format
+msgid "The dynamic value \"%s\" is not known. The fixed text of Elementor is shown instead."
+msgstr ""
+
+#. translators: %s: name of a custom field
+#, php-format
+msgid "The custom field \"%s\" must be allowed under Settings → Bricks."
+msgstr ""
+
+#. translators: %s: number of a template
+#, php-format
+msgid "The template %s was not found."
+msgstr ""
+
+#. translators: %s: name of a menu
+#, php-format
+msgid "The menu \"%s\" was not found."
+msgstr ""
+
+#. translators: %s: name of a screen size
+#, php-format
+msgid "Settings for the extra screen size \"%s\" are left out."
+msgstr ""
+
+#. translators: %s: name and value of a setting
+#, php-format
+msgid "This value cannot be used: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "A container that is a link as a whole lost its link: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "The design was simplified: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "An element that sticks to the bottom no longer does: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Pictures no longer open enlarged on the page: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "Captions from the media library are left out: %s."
+msgstr ""
+
+#. translators: %s: name of an element
+#, php-format
+msgid "A video no longer starts by itself: %s."
+msgstr ""
+
+#. translators: %s: name of a widget
+#, php-format
+msgid "The contents of \"%s\" are shown one below the other."
+msgstr ""
+
+msgid "Tabs became an accordion."
+msgstr ""
+
+msgid "Social icons in the colors of the networks became dark ones."
+msgstr ""
+
+msgid "The map loads from Google as before. Visitors should agree to that first."
+msgstr ""
+
+msgid "A list of posts was set up anew. Please check its selection and design."
+msgstr ""
+
+msgid "A popup opens through its link. Set other triggers in the editor."
+msgstr ""
+
 msgid "The changes could not be stored."
 msgstr ""
 
@@ -285,7 +518,7 @@ msgstr ""
 msgid "Show the start page"
 msgstr ""
 
-msgid "Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the right."
+msgid "Create a new page or open an existing one. In the editor you drag elements onto the page, type texts right where they stand and choose colors, fonts and spacing on the left."
 msgstr ""
 
 msgid "Pages changed last"
@@ -295,12 +528,6 @@ msgid "Made with"
 msgstr ""
 
 msgid "Edit"
-msgstr ""
-
-msgid "(no title)"
-msgstr ""
-
-msgid "Pages made with Elementor cannot be taken over yet."
 msgstr ""
 
 msgid "There are no pages yet."
@@ -1012,9 +1239,6 @@ msgstr ""
 msgid "Spacer"
 msgstr ""
 
-msgid "State"
-msgstr ""
-
 msgid "Status"
 msgstr ""
 
@@ -1087,9 +1311,6 @@ msgid "Track"
 msgstr ""
 
 msgid "Turn into a copy"
-msgstr ""
-
-msgid "Type"
 msgstr ""
 
 msgid "Typography"

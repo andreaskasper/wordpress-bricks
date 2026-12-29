@@ -26,6 +26,7 @@
   ],
   "base": {
     "": {
+      "box-sizing": "border-box",
       "display": "grid"
     }
   },

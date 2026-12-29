@@ -227,7 +227,7 @@ final class Pages {
 					// WordPress keeps no revision of a first version. Restoring the page needs it.
 					wp_save_post_revision( $saved );
 				}
-				$saved = wp_update_post( wp_slash( [ 'ID' => $id, 'post_content' => $content ] + $fields ), true );
+				$saved = wp_update_post( wp_slash( [ 'ID' => $id, 'post_content' => $content, 'page_template' => '' ] + $fields ), true );
 			}
 			return $saved;
 		} );
@@ -264,7 +264,7 @@ final class Pages {
 	 * @param \Closure(): T $change
 	 * @return T
 	 */
-	private static function unfiltered( \Closure $change ): mixed {
+	public static function unfiltered( \Closure $change ): mixed {
 		$filtered = has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 		kses_remove_filters();
 		try {

@@ -10,7 +10,7 @@ namespace Goo1\Builder;
  */
 final class Design {
 
-	private const OPTION = 'gwb_design';
+	public const OPTION  = 'gwb_design';
 	private const FILE   = 'gwb_design_css';
 	private const DRAFT  = 'gwb_design_draft';
 
