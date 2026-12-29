@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Canvas, type Box } from './canvas';
 import { cleanPaste, holdsChildren } from './clean';
 import { read, type Breakpoint, type Node, type Value } from './compiler';
-import { onBlock } from './dynamic';
+import { onBlock, refresh } from './dynamic';
 import { startDrag, type Drop } from './drag';
 import { compiler, data, partsCss, request, siteCss, t, type Part, type Site } from './env';
 import { Content, Design } from './fields';
@@ -80,7 +80,9 @@ function App() {
   // Sections are edited in another tab. Show their new state when somebody comes back.
   useEffect(() => {
     const back = () => {
-      if (document.visibilityState !== 'visible' || !compiler.parts.size) return;
+      if (document.visibilityState !== 'visible') return;
+      refresh();
+      if (!compiler.parts.size) return;
       request<Part[]>(`${data.site}/parts`).then((list) => {
         compiler.parts = new Map(list.map((part) => [part.id, part.root]));
         setParts(list);

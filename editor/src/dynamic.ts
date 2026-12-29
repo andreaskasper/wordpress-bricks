@@ -13,18 +13,22 @@ const waiting = new Set<() => void>();
 /** Calls back when the server has sent what a block shows. */
 export const onBlock = (run: () => void) => { waiting.add(run); return () => { waiting.delete(run); }; };
 
+const load = (key: string) => {
+  const [name, attributes] = JSON.parse(key);
+  return request<{ html?: string; items?: Values[] }>(`${data.site}/blocks`, 'POST', { page: data.id, name, attributes }).then((result) => {
+    known.set(key, result);
+    waiting.forEach((run) => run());
+  });
+};
 compiler.block = (name, attributes, body) => {
   const key = JSON.stringify([name, attributes]);
   if (!known.has(key)) {
     known.set(key, null);
-    request<{ html?: string; items?: Values[] }>(`${data.site}/blocks`, 'POST', { page: data.id, name, attributes }).then((result) => {
-      known.set(key, result);
-      waiting.forEach((run) => run());
-    }, () => known.delete(key));
+    load(key).catch(() => known.delete(key));
   }
   const result = known.get(key);
   if (name !== 'gwb/posts') return result?.html ?? '';
   return (result?.items?.length ? result.items : [data.values]).map((values, i) => fill(body, values, i === 0)).join('');
 };
-/** Menus and posts may have changed in another tab. */
-export const forget = () => known.clear();
+/** Menus and posts may have changed in another tab. The old state stays visible until the new one is here. */
+export const refresh = () => known.forEach((_, key) => { load(key).catch(() => {}); });

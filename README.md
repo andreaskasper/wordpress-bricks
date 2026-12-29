@@ -10,7 +10,7 @@ HTML and one small stylesheet.
 > elements, from containers and grids to menus and post lists. Colors, fonts, sizes and classes
 > apply to the whole site, sections can be reused on many pages, and clients get a simple
 > view for texts and images. Headers, footers and templates for posts and archives can be
-> built too, in any theme. Forms and the shop follow, see the
+> built too, in other themes too. Forms and the shop follow, see the
 > [plan](docs/PLAN.md) and the [decisions](docs/ENTSCHEIDUNGEN.md) (German). The
 > format may still change, so please do not use it on live websites yet.
 >

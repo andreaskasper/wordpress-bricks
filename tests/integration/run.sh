@@ -41,6 +41,7 @@ PHP
 w config create --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="${DB_HOST:-localhost}" --skip-check --extra-php <<PHP
 define( 'WP_DEBUG', true ); define( 'WP_DEBUG_DISPLAY', false ); define( 'WP_DEBUG_LOG', '$WORK/php.log' );
 define( 'DISABLE_WP_CRON', true );
+define( 'NEVE_IGNORE_SOURCE_CHECK', true ); // Neve from its repository switches to another theme otherwise.
 define( 'GWB_UPDATE_BASE', '$BASE' ); define( 'GWB_UPDATE_KEYS', '$PUB' );
 PHP
 w db reset --yes >/dev/null
@@ -150,6 +151,7 @@ for theme in goo1-base ${THEMES:-}; do
 	is "$theme: single template" "$(curl -s "http://localhost:$SPORT/?p=$SECOND" | grep -oE '<h1[^>]*>Second|Body of the second post|id="commentform"' | sed 's/<h1[^>]*>/h1 /' | tr '\n' '|')" 'h1 Second|Body of the second post|id="commentform"|'
 	is "$theme: archive lists posts" "$(curl -s "http://localhost:$SPORT/?cat=1" | grep -oE '<h3[^>]*><a[^>]*>Second' | wc -l)" 1
 	is "$theme: page without header" "$(curl -s "http://localhost:$SPORT/?page_id=$BLANK" | grep -cE '<header|<footer|Menu entry')" 0
+	is "$theme: still active" "$(w option get stylesheet)" "$theme"
 	# Notices of foreign themes are not ours.
 	if [ "$theme" != goo1-base ] && [ -e "$WORK/php.log" ]; then
 		if grep -q 'plugins/goo1-builder' "$WORK/php.log"; then die "$theme: PHP log"; fi

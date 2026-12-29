@@ -341,6 +341,10 @@ await test('header made with the builder', async () => {
     await page.frameLocator('iframe').locator('.gwb-menu .gp-link').first().waitFor();
     await page.locator('nav [data-row]').filter({ hasText: 'Menu' }).click();
     await field('Menu').selectOption(String(menu.id));
+    await page.frameLocator('iframe').getByText('About us').first().waitFor();
+    await api('/wp/v2/menu-items', 'POST', { title: 'Added later', url: `${url}/#later`, menus: menu.id, status: 'publish' });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.frameLocator('iframe').getByText('Added later').first().waitFor();
     await canvas.getByText('About us').waitFor();
     await shot('header');
     await page.keyboard.press('Control+s');
